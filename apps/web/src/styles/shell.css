@@ -76,7 +76,7 @@
   text-decoration: none;
 }
 .nav__group:hover {
-  background: var(--color-surface-subtle);
+  background: var(--color-brand-tint);
 }
 .nav__group--active {
   background: var(--color-brand-tint);
@@ -119,16 +119,21 @@
   border-radius: 50%;
   background: var(--color-text-secondary);
 }
-.nav__leaf:hover {
-  background: var(--color-surface-subtle);
+/* Highlighted (hover) and current entries are a light orange with orange-brown text (5.8:1). */
+.nav__leaf:hover,
+.nav__leaf--active {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-text);
 }
 .nav__leaf--active {
-  background: var(--color-brand);
-  color: var(--color-text-on-dark);
-  font-weight: 600;
+  font-weight: 700;
 }
+.nav__leaf--active:hover {
+  background: var(--color-brand-tint-strong);
+}
+.nav__leaf:hover::before,
 .nav__leaf--active::before {
-  background: var(--color-text-on-dark);
+  background: var(--color-brand);
 }
 
 .main {

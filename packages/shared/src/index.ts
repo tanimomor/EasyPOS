@@ -15,3 +15,4 @@ export * from './clients/client.dto';
 export * from './trade/trade.dto';
 export * from './trade/totals';
 export * from './purchases/purchase.dto';
+export * from './sales/sale.dto';

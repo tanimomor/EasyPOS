@@ -129,6 +129,20 @@ A purchase brings stock in, sets the item's purchase, retail and wholesale price
 
 The shared parts of purchases and sales are `db/document-columns.ts`, `db/document-repository.ts`, `lib/document.ts` and, for the sums, `packages/shared/src/trade/`.
 
+## Sales API
+
+All routes are under `/api/sales`, with `sale.read` / `sale.create`.
+
+| Route | What it does |
+|---|---|
+| `GET /?kind=&search=&from=&to=&status=&delivered=&page=&limit=`, `GET /:id` | `kind` is `sales-order`, `sale` or `sales-return`; held sales only with `status=Hold` |
+| `GET /next-invoice?kind=`, `GET /summary` | the next number; the Dashboard's figures |
+| `POST /` | `hold: true` parks a sale |
+| `POST /:id/resume` | hands a held sale back and removes it from the hold list |
+| `POST /:id/deliver` | marks a sale delivered, once |
+
+A sale takes stock out (stock may go below zero) and writes the money on the customer's account. An amount left due needs a customer, and a sale may not take the customer past the credit limit; the customer's row is locked while this is checked. A row with a negative qty is a piece taken back at the counter; the whole total may not go below zero. A sales return puts only the good pieces back in stock. An order turns `Billed` once a sale is made from it.
+
 ## Tenant data
 
 The decision and the reasons are in [adr/0001](adr/0001-shared-database-multitenancy.md). In short:

@@ -351,6 +351,10 @@
 .table th.num {
   text-align: right;
 }
+/* Table cells are in the normal text colour, like the name column. */
+.table .muted {
+  color: inherit;
+}
 /* A light line between columns, so wide rows are easy to follow without looking boxed in. */
 .table th + th,
 .table td + td {

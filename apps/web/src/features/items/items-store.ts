@@ -1,12 +1,10 @@
 import { create } from 'zustand';
 import { isoDate } from '@/shared/lib/format';
+import { fail, ok, type Result } from '@/shared/lib/result';
+import { makeRef } from '@/shared/lib/ref';
 import { BARCODE_CHANGES, CATEGORIES, COMPANIES, DEFAULT_LABEL_DESIGN, DEPARTMENTS, FIRST_NEW_CODE_NUMBER, IMEIS, ITEMS, UNITS } from './mock-data';
 import type { BarcodeChange, DiscountOffer, ImeiRecord, Item, LabelDesign, Named, NamedKind, Transfer } from './types';
 
-/** The result of an action: it worked, or here is what to tell the person. */
-export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string };
-const ok = <T>(value: T): Result<T> => ({ ok: true, value });
-const fail = (error: string): Result<never> => ({ ok: false, error });
 
 export const NAMED_LISTS = { category: 'categories', department: 'departments', company: 'companies', unit: 'units' } as const;
 const ITEM_FIELD = { category: 'categoryId', department: 'departmentId', company: 'companyId', unit: 'unitId' } as const;
@@ -61,13 +59,13 @@ interface Actions {
   addTransfer: (t: Omit<Transfer, 'id' | 'invoiceNo' | 'date'>) => Result<Transfer>;
   addDiscount: (d: Omit<DiscountOffer, 'id' | 'refNo'>) => Result<DiscountOffer>;
   saveLabelDesign: (design: LabelDesign) => void;
+  /** Stock moves from purchases, sales and returns: add `delta` (negative to take out). */
+  adjustStock: (itemId: string, delta: number) => void;
 }
 
 export type ItemsState = Data & Actions;
 
-const month = () => isoDate().slice(0, 7).replace('-', '');
-/** "T-202612.17.1": a prefix, the month, a running number. */
-export const makeRef = (prefix: string, seq: number) => `${prefix}-${month()}.${seq}.1`;
+export { makeRef };
 
 export const initialData = (): Data => ({
   items: structuredClone(ITEMS),
@@ -191,6 +189,8 @@ export const useItemsStore = create<ItemsState>((set, get) => ({
   },
 
   saveLabelDesign: (labelDesign) => set({ labelDesign }),
+
+  adjustStock: (itemId, delta) => set((s) => ({ items: s.items.map((i) => (i.id === itemId ? { ...i, stock: i.stock + delta } : i)) })),
 }));
 
 export const resetItemsStore = () => useItemsStore.setState({ ...initialData() });

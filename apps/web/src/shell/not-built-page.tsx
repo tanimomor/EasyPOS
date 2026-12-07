@@ -13,7 +13,7 @@ export function NotBuiltPage() {
       <PageHeader title={title} />
       <Card>
         {!leaf && <p>There is no screen at this address.</p>}
-        {leaf?.status === 'designed' && <p>This screen has a design and is not built yet. It is the next module after Items, once the Items module is confirmed.</p>}
+        {leaf?.status === 'designed' && <p>This screen has a design and is not built yet.</p>}
         {leaf?.status === 'none' && <p>There is no design picture for this screen, so it is a placeholder.</p>}
       </Card>
     </>

@@ -6,6 +6,7 @@ import { Field, NumberInput, TextInput } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
 import { formatFixed, isoDate } from '@/shared/lib/format';
+import { esc, POPUP_BLOCKED, printDocument } from '@/shared/lib/print';
 import { ItemPicker } from '../components/item-picker';
 import { makeRef, useItemsStore } from '../items-store';
 import type { Item, Transfer } from '../types';
@@ -80,12 +81,8 @@ export function TransferItemPage() {
     if (!last) return toastError('Submit a transfer first, then print it.');
     const from = items.find((i) => i.id === last.fromItemId);
     const to = items.find((i) => i.id === last.toItemId);
-    const w = window.open('', '_blank', 'width=480,height=600');
-    if (!w) return toastError('The browser blocked the print window. Allow pop-ups for this page.');
-    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    w.document.write(`<title>${esc(last.invoiceNo)}</title><body style="font-family:sans-serif"><h3>Item Transfer ${esc(last.invoiceNo)}</h3><p>${esc(last.date)}</p><p>Out: ${esc(from?.name ?? '')} × ${last.outQty}</p><p>In: ${esc(to?.name ?? '')} × ${last.inQty}</p><p>${esc(last.remarks)}</p></body>`);
-    w.document.close();
-    w.print();
+    const body = `<h3>Item Transfer ${esc(last.invoiceNo)}</h3><p>${esc(last.date)}</p><p>Out: ${esc(from?.name ?? '')} × ${last.outQty}</p><p>In: ${esc(to?.name ?? '')} × ${last.inQty}</p><p>${esc(last.remarks)}</p>`;
+    if (!printDocument(last.invoiceNo, body)) toastError(POPUP_BLOCKED);
   };
 
   return (

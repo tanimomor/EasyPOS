@@ -79,3 +79,12 @@ export function CheckChip({ label, ...rest }: { label: ReactNode } & InputHTMLAt
     </label>
   );
 }
+
+/** An on/off switch with a label, for settings like "Edit Card Number". */
+export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (on: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)}>
+      <span className="switch__knob" />
+    </button>
+  );
+}

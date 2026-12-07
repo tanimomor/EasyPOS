@@ -119,7 +119,7 @@ apps/web/src/
   test/               test setup
 ```
 
-Features built so far: `items` (all 11 screens of Inventory > Item). The screens run on **mock data** held in a zustand store (`features/items/items-store.ts`); no API call is made yet. When a screen is connected, only its store changes, so the pages stay as they are. A menu entry whose screen is not built opens `NotBuiltPage`. A feature does not import another feature's internals; shared pieces move to `shared/`. Offline selling will live in `shared/offline/`.
+Features built so far: `items` (11 screens), `clients` (4 screens). The screens run on **mock data** held in a zustand store per feature (`features/items/items-store.ts`); no API call is made yet. When a screen is connected, only its store changes, so the pages stay as they are. A menu entry whose screen is not built opens `NotBuiltPage`. A feature does not import another feature's internals: it uses what the other's `index.ts` exports (for example `useClientsStore`, `ClientPicker`); shared pieces move to `shared/`. A client's balance is never typed: it is the opening balance plus the account lines that purchases, sales and returns add. Offline selling will live in `shared/offline/`.
 
 Screens come from the design pictures; `FEATURES.md` lists every screen, and what is only a placeholder is called out in the screen (a toast says "not in the design").
 

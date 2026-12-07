@@ -93,10 +93,10 @@ export const MENU: MenuSection[] = [
         icon: User,
         blocks: [
           [
-            leaf('Add Client', '/client/add', 'designed'),
-            leaf('Clients List', '/client/list', 'designed'),
-            leaf('Add Road Setup', '/client/road-setup', 'designed'),
-            leaf('Membership Card Registration', '/client/membership-card', 'designed'),
+            leaf('Add Client', '/client/add', 'built'),
+            leaf('Clients List', '/client/list', 'built'),
+            leaf('Add Road Setup', '/client/road-setup', 'built'),
+            leaf('Membership Card Registration', '/client/membership-card', 'built'),
           ],
           [leaf('Client Payment', '/client/payment', 'none'), leaf('Payment List', '/client/payment-list', 'none')],
           [leaf('Client Receive', '/client/receive', 'none'), leaf('Received List', '/client/received-list', 'none')],

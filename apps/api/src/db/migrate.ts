@@ -8,7 +8,8 @@ import { createDatabase } from './client';
 async function main() {
   const config = loadConfig();
   const logger = createLogger(config.LOG_LEVEL);
-  const { db, pool } = createDatabase(config.DATABASE_URL, 1);
+  // A migration should not go through a connection pooler: use the direct address when one is given.
+  const { db, pool } = createDatabase(process.env.DATABASE_URL_UNPOOLED || config.DATABASE_URL, 1);
   try {
     await migrate(db, { migrationsFolder: path.resolve(process.cwd(), 'drizzle') });
     logger.info('migrations applied');

@@ -36,6 +36,31 @@ Ask the hosting support: which Node versions are available, whether the plan inc
 
 Nothing here is tied to the hosting: the app reads its settings from environment variables and keeps no state on disk. Moving means a Dockerfile and a new host.
 
-## The web app on Vercel (optional)
+## Production on Vercel and Neon
 
-The React app is static, so it can also be served from Vercel. Import the repository, set the **Root Directory** to `apps/web`; `apps/web/vercel.json` holds the install and build commands and sends every address to `index.html`, so a refresh on `/sales/pos` works. No environment variable is needed while the screens run on mock data. When the app calls the API it will need `VITE_API_URL`, and the API's `CORS_ORIGINS` must name the Vercel address. The API itself stays on the host above: it is a long-running Express process, not a Vercel function.
+Two Vercel projects from the same repository, and one Neon database.
+
+**1. The database (Neon).** Make a project and copy two addresses: the **pooled** one (its host has `-pooler`) and the **direct** one. Nothing is created by hand: the migrations make the tables.
+
+**2. The API project.** Import the repository, set the **Root Directory** to `apps/api`. `apps/api/vercel.json` does the rest: it installs from the repository root, builds, runs the migrations (`node dist/db/migrate.js`) on every deploy, and sends every address to the function in `apps/api/api/index.js`. Set these environment variables for Production:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | the Neon **pooled** address |
+| `DATABASE_URL_UNPOOLED` | the Neon **direct** address (used only by the migration) |
+| `DB_POOL_MAX` | `2` (every warm function keeps its own connections) |
+| `JWT_SECRET` | 32 or more random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `NODE_ENV` | `production` |
+| `CORS_ORIGINS` | the address of the web project, for example `https://easypos.vercel.app` (several, comma separated) |
+
+Check it: open `https://<api-project>.vercel.app/health`; it says `{"status":"ok"}` when the database answers.
+
+**3. The web project.** Import the repository again, **Root Directory** `apps/web` (`apps/web/vercel.json` has the commands and sends every address to `index.html`). Set `VITE_API_URL` to `https://<api-project>.vercel.app/api` and deploy again after changing it (it is read when the app is built).
+
+**4. First use.** Open the web address, press **Open a shop**, then add items. Sign-in uses the shop code, email and password.
+
+Notes: the API is stateless (signed tokens, no disk), so it fits a function. The sign-in rate limit counts in memory, so it is per warm copy; move it to the database if abuse becomes a worry. The cron jobs in `jobs/` are not used yet; when one is needed, use Vercel Cron to call it. Neon sleeps when idle, so the first request after a quiet time takes a second or two longer. Change a secret and redeploy to apply it; changing `JWT_SECRET` signs everyone out.
+
+## The web app on Vercel only (while the API is on cPanel)
+
+The React app is static, so it can also be served from Vercel on its own. Import the repository, set the **Root Directory** to `apps/web`. Set `VITE_API_URL` to the API address, and the API's `CORS_ORIGINS` must name the Vercel address.

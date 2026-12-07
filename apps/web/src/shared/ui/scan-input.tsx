@@ -50,6 +50,8 @@ export function SearchBox({ id, value, onChange, onSearch, placeholder = 'Search
         placeholder={placeholder}
         aria-label={label}
         onChange={(e) => onChange(e.target.value)}
+        // What is in the box is selected, so typing starts a new search.
+        onFocus={(e) => e.target.select()}
         onKeyDown={(e) => e.key === 'Enter' && onSearch?.(value)}
       />
       <Button variant="outline" icon={<Search size={18} />} aria-label={`Search ${label}`} onClick={() => onSearch?.(value)} />

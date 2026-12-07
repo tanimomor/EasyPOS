@@ -19,6 +19,10 @@ interface ItemPickerProps {
   extra?: ReactNode;
   scanPlaceholder?: string;
   searchPlaceholder?: string;
+  /** The name of the chosen item, shown in the search box until the person types again. */
+  chosen?: string;
+  /** The person started typing over the chosen name. */
+  onUnchoose?: () => void;
 }
 
 /**
@@ -35,6 +39,8 @@ export function ItemPicker({
   extra,
   scanPlaceholder = 'Scan here',
   searchPlaceholder = 'Search here',
+  chosen,
+  onUnchoose,
 }: ItemPickerProps) {
   const { categories } = useGroups();
   const [scan, setScan] = useState('');
@@ -98,8 +104,11 @@ export function ItemPicker({
             <SearchBox
               id={id}
               label={searchLabel}
-              value={query}
-              onChange={setQuery}
+              value={chosen || query}
+              onChange={(text) => {
+                if (chosen) onUnchoose?.();
+                setQuery(text);
+              }}
               placeholder={searchPlaceholder}
               onSearch={() => {
                 if (results.length === 1) pick(results[0]!);

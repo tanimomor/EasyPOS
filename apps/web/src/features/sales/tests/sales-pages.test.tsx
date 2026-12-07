@@ -43,6 +43,23 @@ describe('POS', () => {
     await waitFor(() => expect(api.trade.docs[0]).toMatchObject({ kind: 'sale', net: 250000, due: 0, status: 'Complete' }));
   });
 
+  it('choosing an item from the search shows its details, and Add Item takes the qty typed there', async () => {
+    const user = userEvent.setup();
+    show(<PosPage />);
+    await user.type(screen.getByLabelText('Search Item'), 'polo');
+    await user.click(await screen.findByRole('button', { name: /t shirt polo/i }));
+    expect(screen.getByLabelText(/^item code/i)).toHaveValue('I126183');
+    expect(screen.getByLabelText('Item Name')).toHaveValue('T Shirt Polo');
+    expect(screen.getByLabelText('Stock')).toHaveValue('12');
+    expect(screen.getByLabelText('Search Item')).toHaveValue('T Shirt Polo');
+    await user.clear(screen.getByLabelText('Qty'));
+    await user.type(screen.getByLabelText('Qty'), '3');
+    await user.click(screen.getByRole('button', { name: /add item/i }));
+    expect(netTotal()).toBe('3,750.00');
+    expect(screen.queryByLabelText(/^item code/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Search Item')).toHaveValue('');
+  });
+
   it('Hold parks the sale and it shows in the hold list, where it can be brought back', async () => {
     const user = userEvent.setup();
     show(<PosPage />);

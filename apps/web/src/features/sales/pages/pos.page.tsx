@@ -97,15 +97,17 @@ export function PosPage() {
           <PartyBlock kind="customer" client={client} onChange={setClient} quickLedgerLabel="Ledger" creditLimit compact />
           <section className="card">
             <div className="card__body stack">
-              <ItemPicker onSelect={choose} />
-              {additional && (
+              <ItemPicker onSelect={choose} chosen={current?.name} onUnchoose={() => setCurrent(null)} />
+              {current && (
                 <div className="grid grid--3">
+                  <Field label="Item Code" required>{(id) => <TextInput id={id} readOnly value={current.code} />}</Field>
+                  <Field label="Item Name">{(id) => <TextInput id={id} readOnly value={current.name} />}</Field>
                   <Field label="Qty">{(id) => <NumberInput id={id} min={0} value={qty || ''} onChange={(ev) => setQty(num(ev.target.value))} />}</Field>
-                  <Field label="Sales Price">{(id) => <NumberInput id={id} min={0} step="0.01" value={price || ''} onChange={(ev) => setPrice(num(ev.target.value))} />}</Field>
-                  <Field label="Disc.">{(id) => <NumberInput id={id} min={0} step="0.01" value={disc || ''} onChange={(ev) => setDisc(num(ev.target.value))} />}</Field>
+                  {additional && <Field label="Sales Price">{(id) => <NumberInput id={id} min={0} step="0.01" value={price || ''} onChange={(ev) => setPrice(num(ev.target.value))} />}</Field>}
+                  <Field label="Disc.">{(id) => <NumberInput id={id} min={0} step="0.01" value={disc || ''} placeholder="0" onChange={(ev) => setDisc(num(ev.target.value))} />}</Field>
+                  <Field label="Stock">{(id) => <TextInput id={id} readOnly className={current.stock <= 0 ? 'input--danger' : undefined} value={String(current.stock)} />}</Field>
                 </div>
               )}
-              {current && <p className="muted">Chosen: <b>{current.name}</b> ({current.code}), stock {current.stock}</p>}
               <div className="row">
                 <Button variant="brand-outline" icon={<CirclePlus size={16} />} onClick={addCurrent}>
                   Add Item

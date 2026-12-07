@@ -98,7 +98,8 @@
   flex: 1;
   min-width: 0;
 }
-.input--danger {
+.input.input--danger,
+.input.input--danger:read-only {
   color: var(--color-danger);
   font-weight: 700;
 }

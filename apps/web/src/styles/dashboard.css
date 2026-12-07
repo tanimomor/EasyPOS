@@ -355,8 +355,8 @@
 .dover__num b {
   font-size: var(--text-heading);
 }
-.dover__sales { color: var(--chart-sales); font-weight: 600; }
-.dover__return { color: var(--chart-expense); font-weight: 600; }
+.dover__sales { color: var(--color-success); font-weight: 600; }
+.dover__return { color: var(--color-brand-text); font-weight: 600; }
 .dbadge {
   display: inline-flex;
   align-items: center;
@@ -461,8 +461,8 @@
   gap: var(--space-4);
   font-size: var(--text-title);
 }
-.dchip--rev b { color: var(--chart-sales); }
-.dchip--exp b { color: var(--chart-expense); }
+.dchip--rev b { color: var(--color-success); }
+.dchip--exp b { color: var(--color-brand-text); }
 .dtabs {
   display: flex;
   margin-bottom: var(--space-5);

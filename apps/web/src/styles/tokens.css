@@ -34,7 +34,7 @@
   --color-brand-tint: #fff1e7; /* peach card */
   --color-brand-tint-strong: #ffe3d1;
   --gradient-brand: linear-gradient(180deg, #ee6326 0%, #c9430d 100%); /* the logo tile */
-  --gradient-button: linear-gradient(180deg, #d4480f 0%, #b93a08 100%); /* a primary button */
+  --gradient-button: linear-gradient(180deg, #cc450e 0%, #b93a08 100%); /* a primary button */
 
   /* ---- semantic ---- */
   --color-danger: #b42318; /* required stars, negative stock: 6.5:1 on white */
@@ -69,16 +69,16 @@
 
   /* ---- coloured icon tiles (Menu Dashboard) ---- */
   --tile-violet: linear-gradient(135deg, #6a5acd 0%, #8e7bf0 100%);
-  --tile-pink: linear-gradient(135deg, #f0529c 0%, #ff8ac0 100%);
-  --tile-cyan: linear-gradient(135deg, #12b5e8 0%, #5fe0f5 100%);
-  --tile-green: linear-gradient(135deg, #1fbf8a 0%, #6df0b8 100%);
-  --tile-orange: linear-gradient(135deg, #f26a2e 0%, #ffb347 100%);
+  --tile-pink: linear-gradient(135deg, #d63384 0%, #ea5fa3 100%);
+  --tile-cyan: linear-gradient(135deg, #0a7fae 0%, #1ea6d6 100%);
+  --tile-green: linear-gradient(135deg, #0b8a60 0%, #1fae80 100%);
+  --tile-orange: linear-gradient(135deg, #d4521a 0%, #e8892e 100%);
   --tile-blue: linear-gradient(135deg, #3b5bdb 0%, #6f8cf5 100%);
   /* ---- stat cards on the Dashboard ---- */
-  --stat-green: linear-gradient(135deg, #14946b 0%, #3fd1a0 100%);
-  --stat-red: linear-gradient(135deg, #d92d2d 0%, #f27474 100%);
-  --stat-blue: linear-gradient(135deg, #2b59d6 0%, #6fa0f5 100%);
-  --stat-amber: linear-gradient(135deg, #d98a0b 0%, #f5c04a 100%);
+  --stat-green: linear-gradient(135deg, #0b7a56 0%, #1fa377 100%);
+  --stat-red: linear-gradient(135deg, #c42222 0%, #e04f4f 100%);
+  --stat-blue: linear-gradient(135deg, #2347b8 0%, #4a7be0 100%);
+  --stat-amber: linear-gradient(135deg, #9a5b00 0%, #c98412 100%);
   /* ---- chart series ---- */
   --chart-sales: #14946b;
   --chart-purchase: #3b82f6;

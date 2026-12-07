@@ -29,7 +29,7 @@ Body text needs 4.5:1. Every pair in the mockup passes except three, which the t
 |---|---|---|
 | `#B7B7BE` on white | 2.0 | Decoration only (chart axis ticks, placeholders). Never for information. Named `--color-text-muted`. |
 | White on `#EE6326` | 3.3 | Never put white text on the bright orange. The logo tile is an icon, not text. Buttons use the deeper gradient. |
-| White on `#D4480F` (top of the button gradient) | 4.4 | The button text is bold and 14px or larger, and the bottom of the gradient is 5.7. Keep the button label 15px bold. |
+| White on the top of the button gradient (was `#D4480F`, 4.4) | 4.8 | The top is now `#CC450E` (4.8) and the bottom `#B93A08` (5.7), so white text passes everywhere on the button. |
 
 Colour is never the only signal: a status pill always has a word ("Paid", "Held"), an over-limit bar has a number.
 
@@ -51,6 +51,7 @@ Colour is never the only signal: a status pill always has a word ("Paid", "Held"
 
 | Pattern | Look |
 |---|---|
+| **Selected chip, range button, page number** | Filled with the deeper `--color-brand` with **white** text. Never dark text or icons on an orange or dark fill; never white on the bright orange. The coloured stat cards and icon tiles (`--stat-*`, `--tile-*`) are dark enough for white text on every part of the gradient. A figure in text colour uses `--color-success` or `--color-brand-text`, not the chart colours. |
 | **Stat card** | White card, small label and a percent on one line, a 30px figure, a striped progress bar below (orange, green or yellow by meaning). |
 | **Soft number card** | A tint fill, the label in its ink, a bold figure, a small arrow button at the corner. |
 | **Counter card** | Dark (`--color-dark`), the counter name, a status pill, who is on it, and its takings at the bottom right. |

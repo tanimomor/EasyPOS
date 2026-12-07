@@ -154,8 +154,8 @@
   height: 36px;
   border: 0;
   border-radius: 50%;
-  background: var(--color-brand-bright);
-  color: var(--color-text);
+  background: var(--color-brand);
+  color: var(--color-text-on-dark);
 }
 .topbar__search {
   display: flex;

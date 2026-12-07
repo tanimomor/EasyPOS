@@ -296,9 +296,9 @@
   font-size: var(--text-small);
 }
 .toggle-chip[aria-pressed='true'] {
-  border-color: var(--color-brand-bright);
-  background: var(--color-brand-bright);
-  color: var(--color-text);
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-text-on-dark);
 }
 
 /* ---------- data table ---------- */

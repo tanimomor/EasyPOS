@@ -11,6 +11,13 @@
 .party:has(> .field:nth-child(3)) {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
 }
+.party--compact,
+.party--compact:has(> .field:nth-child(3)) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.party--compact .party__search {
+  grid-column: 1 / -1;
+}
 .trade__fields .field {
   min-width: 0;
 }

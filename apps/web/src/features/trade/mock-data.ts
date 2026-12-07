@@ -23,6 +23,12 @@ export const START: Record<DocKind, number> = {
   'sales-return': 20,
 };
 
+export const EMPLOYEES = [
+  { id: 'E-01', name: 'Amzad' },
+  { id: 'E-02', name: 'Rakib' },
+  { id: 'E-03', name: 'Sumon' },
+];
+
 export const invoiceNo = (kind: DocKind, seq: number, date = isoDate()) => `${PREFIX[kind]}-${date.slice(0, 7).replace('-', '')}.${seq}.18.12`;
 
 /** A date n days before today. */
@@ -54,6 +60,27 @@ const MOCK: MockDoc[] = [
   { kind: 'purchase', ago: 6, client: 'Cosmetics Hub', cashPct: 0.5, lines: [['8904006307359', 24, 383], ['8904006307427', 24, 350]] },
   { kind: 'purchase', ago: 3, client: 'Hikvision BD', cashPct: 0, transport: 300, lines: [['I2589418', 10, 450]] },
   { kind: 'purchase-return', ago: 5, client: 'Cosmetics Hub', cashPct: 0, lines: [['8904006307359', 2, 383, { damageQty: 1 }]] },
+  // Sales. The first ten waiting for delivery are the rows of the Sales Delivery design.
+  { kind: 'sale', ago: 2, client: 'Jawad Bin Amzad (1248)', lines: [['I126183', 2, 1250]] },
+  { kind: 'sale', ago: 2, client: '', lines: [['I2650103', 1, 20]] },
+  { kind: 'sale', ago: 5, client: '', lines: [['I1218177', 1, 400]] },
+  { kind: 'sale', ago: 5, client: '', lines: [['I1218176', 2, 900]] },
+  { kind: 'sale', ago: 5, client: '', lines: [['I2589418', 4, 985.75]] },
+  { kind: 'sale', ago: 7, client: '', lines: [['I126183', 1, 1250], ['I1218181', 2, 155]] },
+  { kind: 'sale', ago: 7, client: '', lines: [['I1218181', 2, 400], ['I2650102', 1, 440]] },
+  { kind: 'sale', ago: 7, client: 'Asif', cashPct: 0, lines: [['I2650103', 1, 20]] },
+  { kind: 'sale', ago: 8, client: '', lines: [['I2650103', 10, 20]] },
+  { kind: 'sale', ago: 9, client: '', lines: [['I2650103', 2, 20]] },
+  { kind: 'sale', ago: 70, client: 'Mijanur Rahman', delivered: true, lines: [['I126183', 2, 1250]] },
+  { kind: 'sale', ago: 75, client: 'Kasem', delivered: true, lines: [['I2650101', 20, 90]] },
+  { kind: 'sale', ago: 80, client: 'Rahim Store', delivered: true, lines: [['I2650102', 100, 38]] },
+  { kind: 'sale', ago: 85, client: '', delivered: true, lines: [['I1218177', 6, 500]] },
+  { kind: 'sale', ago: 1, client: '', status: 'Hold', cashPct: 0, lines: [['I1218177', 1, 400]] },
+  { kind: 'sales-order', ago: 6, client: 'Karim Traders', status: 'Pending', lines: [['I2650101', 50, 90], ['I2650102', 100, 38]] },
+  { kind: 'sales-order', ago: 3, client: 'Nila Boutique', status: 'Pending', lines: [['I126183', 4, 1250]] },
+  { kind: 'sales-order', ago: 12, client: 'Rahim Store', status: 'Billed', lines: [['I1218181', 30, 60]] },
+  { kind: 'sales-return', ago: 4, client: 'Kasem', cashPct: 1, lines: [['I2650101', 2, 90]] },
+  { kind: 'sales-return', ago: 10, client: '', cashPct: 1, lines: [['I1218177', 1, 500, { damageQty: 1 }]] },
 ];
 
 export function buildDocs(): { docs: Doc[]; counters: Record<DocKind, number> } {
@@ -102,6 +129,7 @@ export function buildDocs(): { docs: Doc[]; counters: Record<DocKind, number> } 
       orderId: '',
       refId: '',
       employee: '',
+      payMode: 'Cash',
       delivered: m.delivered ?? false,
     });
   }

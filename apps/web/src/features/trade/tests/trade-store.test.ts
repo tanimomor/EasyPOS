@@ -90,3 +90,56 @@ describe('purchase return', () => {
     expect(item().stock).toBe(before - 3);
   });
 });
+
+describe('sale', () => {
+  const sale = (over: Partial<DocDraft> = {}) => draft('sale', { clientId: '', lines: [line(2, 100)], cash: 200, ...over });
+  it('takes stock out and records the money for a customer', () => {
+    const before = item().stock;
+    const c = customer();
+    const r = t().submitDoc(sale({ clientId: c.id, cash: 150 }));
+    expect(r.ok && r.value.due).toBe(50);
+    expect(item().stock).toBe(before - 2);
+    expect(balanceOf(useClientsStore.getState(), c.id)).toBe(c.opening + 50);
+  });
+  it('a walk-in customer must pay in full', () => {
+    expect(t().submitDoc(sale({ cash: 100 })).ok).toBe(false);
+    expect(t().submitDoc(sale({ cash: 200 })).ok).toBe(true);
+  });
+  it('the account may not pass the credit limit', () => {
+    const c = useClientsStore.getState().clients.find((x) => x.creditLimit === 5000)!;
+    expect(t().submitDoc(sale({ clientId: c.id, lines: [line(100, 100)], cash: 0 })).ok).toBe(false);
+    expect(t().submitDoc(sale({ clientId: c.id, lines: [line(10, 100)], cash: 0 })).ok).toBe(true);
+  });
+  it('a supplier-only client cannot buy', () => {
+    expect(t().submitDoc(sale({ clientId: supplier().id })).ok).toBe(false);
+  });
+  it('a held sale moves nothing and can be taken back', () => {
+    const before = item().stock;
+    const r = t().submitDoc(sale({ hold: true, cash: 0 }));
+    expect(r.ok && r.value.status).toBe('Hold');
+    expect(item().stock).toBe(before);
+    const id = r.ok ? r.value.id : '';
+    expect(t().resumeHold(id)?.id).toBe(id);
+    expect(t().docs.some((d) => d.id === id)).toBe(false);
+  });
+  it('a row with a negative qty (a return at the till) puts the piece back', () => {
+    const before = item().stock;
+    t().submitDoc(sale({ lines: [line(-1, 100)], cash: 0 }));
+    expect(item().stock).toBe(before + 1);
+  });
+  it('delivery is marked once', () => {
+    const d = t().docs.find((x) => x.kind === 'sale' && !x.delivered && x.status !== 'Hold')!;
+    expect(t().markDelivered(d.id).ok).toBe(true);
+    expect(t().markDelivered(d.id).ok).toBe(false);
+  });
+});
+
+describe('sales return', () => {
+  it('puts good pieces back on the shelf, not the damaged ones, and gives the customer credit', () => {
+    const before = item().stock;
+    const c = customer();
+    t().submitDoc(draft('sales-return', { clientId: c.id, lines: [line(2, 100, { damageQty: 1 })], cash: 0 }));
+    expect(item().stock).toBe(before + 2);
+    expect(balanceOf(useClientsStore.getState(), c.id)).toBe(c.opening - 300);
+  });
+});

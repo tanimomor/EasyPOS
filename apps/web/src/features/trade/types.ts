@@ -51,6 +51,7 @@ export interface Doc {
   /** A return made against this invoice. */
   refId: string;
   employee: string;
+  payMode: string;
   delivered: boolean;
 }
 
@@ -69,6 +70,8 @@ export interface DocDraft {
   orderId: string;
   refId: string;
   employee: string;
+  /** Cash, Card ... Defaults to Cash. */
+  payMode?: string;
   /** Park it instead of completing it (POS and Add Sales). */
   hold?: boolean;
 }

@@ -37,7 +37,7 @@ export function PurchaseReturnPage() {
     printDoc(
       { id: 'draft', kind: 'purchase-return', invoiceNo, date: e.date, clientId, clientName: clientName, address: '', mobile: '', lines: e.lines, remarks: e.remarks,
         transport: e.transport, others: e.others, discountPct: e.discountPct, discount: e.discount, cash: e.cash, total: t.total, billingTotal: t.billingTotal, net: t.net, due: t.due,
-        status: 'Draft', entry: 'Demo', orderId: '', refId, employee: '', delivered: false },
+        status: 'Draft', entry: 'Demo', orderId: '', refId, employee: '', payMode: 'Cash', delivered: false },
       toastError,
     );
   };

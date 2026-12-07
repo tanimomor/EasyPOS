@@ -97,6 +97,7 @@ export const useTradeStore = create<TradeState>((set, get) => ({
       orderId: d.orderId,
       refId: d.refId,
       employee: d.employee,
+      payMode: d.payMode ?? 'Cash',
       delivered: false,
     };
 

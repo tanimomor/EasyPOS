@@ -2,12 +2,14 @@
 export { useTradeStore, docLabel } from './trade-store';
 export { totalsOf, pctOf, amountOf, lineAmount, round2 } from './calc';
 export { useEntry, type Entry } from './use-entry';
-export { LineEntryForm, type EntryField } from './components/line-entry-form';
+export { LineEntryForm, type EntryField, type EntryApi } from './components/line-entry-form';
 export { LinesTable, type LineCol } from './components/lines-table';
 export { TotalRow } from './components/total-row';
 export { ChargesPanel } from './components/charges-panel';
 export { InvoiceDetails } from './components/invoice-details';
 export { RemarksBlock } from './components/remarks-block';
+export { EmployeePick } from './components/employee-pick';
+export { HoldList } from './components/hold-list';
 export { PartyBlock } from './components/party-block';
 export { DocListPage, col, qtyOf } from './components/doc-list-page';
 export { DocViewModal } from './components/doc-view-modal';

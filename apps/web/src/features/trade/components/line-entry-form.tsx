@@ -1,5 +1,5 @@
 import { CirclePlus, Scissors } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useImperativeHandle, useState, type ReactNode, type Ref } from 'react';
 import { ItemPicker, nameOf, useItemsStore, type Item } from '@/features/items';
 import { Button } from '@/shared/ui/button';
 import { Field, NumberInput, TextInput } from '@/shared/ui/field';
@@ -18,6 +18,14 @@ interface Props {
   onCut: () => void;
   /** Buttons after Add and Cut, like "Return". */
   extraButtons?: ReactNode;
+  /** A return: the row is added with a negative qty, so it takes from the total. */
+  returnMode?: boolean;
+  /** Lets the screen choose an item itself (for "Search IMEI"). */
+  apiRef?: Ref<EntryApi>;
+}
+
+export interface EntryApi {
+  choose: (item: Item, how: 'scan' | 'search') => void;
 }
 
 const num = (v: string) => (v === '' ? 0 : Number(v));
@@ -25,7 +33,7 @@ const unitPrice = (item: Item, from: Props['priceFrom']) => (from === 'purchase'
 let lineKey = 1;
 
 /** The strip above every invoice list: find an item, fill its numbers, press Add (or Cut to take the chosen row out). */
-export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCut, extraButtons }: Props) {
+export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCut, extraButtons, returnMode, apiRef }: Props) {
   const units = useItemsStore((s) => s.units);
   const [item, setItem] = useState<Item | null>(null);
   const [qty, setQty] = useState(0);
@@ -50,6 +58,8 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
     setNote('');
   };
 
+  useImperativeHandle(apiRef, () => ({ choose }));
+
   // The Retail / Wholesale switch changes the price of the item that is already chosen.
   useEffect(() => {
     if (item) setPrice(unitPrice(item, priceFrom));
@@ -70,7 +80,7 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
       code: item.code,
       name: item.name,
       unit: nameOf(units, item.unitId),
-      qty,
+      qty: returnMode ? -Math.abs(qty) : qty,
       damageQty: damage,
       price,
       discount: disc,

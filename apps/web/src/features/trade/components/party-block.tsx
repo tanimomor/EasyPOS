@@ -14,10 +14,14 @@ interface Props {
   creditLimit?: boolean;
   quickLedgerLabel?: string;
   viewDetails?: boolean;
+  /** Sales Entry also has a "Custom" button here. */
+  custom?: boolean;
+  /** In a narrow column (POS): the search box on its own line. */
+  compact?: boolean;
 }
 
 /** "Search Supplier / Customer" with its Balance, and the ledger buttons. A supplier's balance is what we owe them. */
-export function PartyBlock({ kind, clientId, onChange, emptyText, creditLimit, quickLedgerLabel, viewDetails }: Props) {
+export function PartyBlock({ kind, clientId, onChange, emptyText, creditLimit, quickLedgerLabel, viewDetails, custom, compact }: Props) {
   const state = useClientsStore();
   const client = state.clients.find((c) => c.id === clientId);
   const raw = clientId ? balanceOf(state, clientId) : 0;
@@ -25,7 +29,7 @@ export function PartyBlock({ kind, clientId, onChange, emptyText, creditLimit, q
 
   return (
     <section className="card">
-      <div className="card__body party">
+      <div className={compact ? 'card__body party party--compact' : 'card__body party'}>
         <div className="party__search">
           <ClientPicker kind={kind} value={clientId} onChange={onChange} emptyText={emptyText} />
         </div>
@@ -42,6 +46,11 @@ export function PartyBlock({ kind, clientId, onChange, emptyText, creditLimit, q
           {(id) => (
             <div className="input-group">
               <TextInput id={id} readOnly value={formatFixed(balance || 0)} />
+              {custom && (
+                <Button variant="brand-outline" onClick={() => notInDesign('Custom')}>
+                  Custom
+                </Button>
+              )}
               {viewDetails && (
                 <Button variant="brand-outline" icon={<Info size={16} />} onClick={() => notInDesign('View Details')}>
                   View Details

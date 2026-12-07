@@ -50,10 +50,18 @@ interface Props {
   /** Extra buttons in every row, after View and Print. */
   rowActions?: (d: Doc) => ReactNode;
   header?: ReactNode;
+  /** No search card above the table (the Delivered List). */
+  noFilters?: boolean;
+  /** Leave out the eye button. */
+  noView?: boolean;
+  /** Replaces the add button, like "Back to pending for delivery list". */
+  action?: ReactNode;
+  /** A line of badges under the search boxes. */
+  badges?: (rows: Doc[], all: Doc[]) => ReactNode;
 }
 
 /** A saved-documents list: the search card, the table, and View / Print on each row. */
-export function DocListPage({ kind, title, description, brandTitle, breadcrumb, addLabel, addTo, placeholder, submitLabel, showAll, reset, dates = true, or, columns, filter, rowActions, header }: Props) {
+export function DocListPage({ kind, title, description, brandTitle, breadcrumb, addLabel, addTo, placeholder, submitLabel, showAll, reset, dates = true, or, columns, filter, rowActions, header, noFilters, noView, action, badges }: Props) {
   const docs = useTradeStore((s) => s.docs);
   const [applied, setApplied] = useState<Applied>(NO_FILTER);
   const [viewing, setViewing] = useState<Doc | null>(null);
@@ -72,7 +80,7 @@ export function DocListPage({ kind, title, description, brandTitle, breadcrumb, 
     header: 'Actions',
     cell: (d) => (
       <div className="table-actions">
-        <Button small icon={<Eye size={16} />} aria-label={`View ${d.invoiceNo}`} onClick={() => setViewing(d)} />
+        {!noView && <Button small icon={<Eye size={16} />} aria-label={`View ${d.invoiceNo}`} onClick={() => setViewing(d)} />}
         <Button small icon={<Printer size={16} />} aria-label={`Print ${d.invoiceNo}`} onClick={() => printDoc(d, toastError)} />
         {rowActions?.(d)}
       </div>
@@ -87,15 +95,20 @@ export function DocListPage({ kind, title, description, brandTitle, breadcrumb, 
         brandTitle={brandTitle}
         breadcrumb={breadcrumb}
         actions={
-          <ButtonLink variant="primary" to={addTo} icon={<Plus size={16} />}>
-            {addLabel}
-          </ButtonLink>
+          action ?? (
+            <ButtonLink variant="primary" to={addTo} icon={<Plus size={16} />}>
+              {addLabel}
+            </ButtonLink>
+          )
         }
       />
       <div className="stack">
-        <ListFilters placeholder={placeholder} dates={dates} or={or} submitLabel={submitLabel} reset={reset} showAll={showAll} onApply={setApplied} onClear={() => setTableKey((k) => k + 1)}>
-          {header}
-        </ListFilters>
+        {!noFilters && (
+          <ListFilters placeholder={placeholder} dates={dates} or={or} submitLabel={submitLabel} reset={reset} showAll={showAll} onApply={setApplied} onClear={() => setTableKey((k) => k + 1)}>
+            {header}
+            {badges?.(rows, docs)}
+          </ListFilters>
+        )}
         <DataTable key={tableKey} columns={[...columns(docs), actions]} rows={rows} rowKey={(d) => d.id} />
       </div>
       {viewing && <DocViewModal doc={viewing} onClose={() => setViewing(null)} />}

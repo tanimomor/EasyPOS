@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ClientsRoutes } from './features/clients/clients-routes';
 import { PurchaseRoutes } from './features/purchase/purchase-routes';
+import { SalesRoutes } from './features/sales/sales-routes';
 import { ItemsRoutes } from './features/items/items-routes';
 import { AppLayout } from './shell/app-layout';
 import { ALL_LEAVES } from './shell/menu-data';
@@ -16,6 +17,7 @@ export function App() {
         {ItemsRoutes()}
         {ClientsRoutes()}
         {PurchaseRoutes()}
+        {SalesRoutes()}
         {ALL_LEAVES.filter((l) => !built.has(l.path)).map((l) => (
           <Route key={l.path} path={l.path} element={<NotBuiltPage />} />
         ))}

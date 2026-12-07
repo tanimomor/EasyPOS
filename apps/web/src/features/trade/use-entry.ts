@@ -48,7 +48,7 @@ export function useEntry(kind: DocKind) {
     setDate(isoDate());
   };
 
-  const draft = (extra: Pick<DocDraft, 'clientId' | 'orderId' | 'refId' | 'employee'> & { hold?: boolean }): DocDraft => ({
+  const draft = (extra: Pick<DocDraft, 'clientId' | 'orderId' | 'refId' | 'employee'> & { hold?: boolean; payMode?: string }): DocDraft => ({
     kind,
     date,
     lines,
@@ -74,8 +74,21 @@ export function useEntry(kind: DocKind) {
     return r.value;
   };
 
+  /** Fill the screen from a saved document, for a sale that was put on hold. */
+  const load = (d: Doc) => {
+    setLines(d.lines);
+    setSelected('');
+    setTransport(d.transport);
+    setOthers(d.others);
+    setDisc({ mode: 'amount', value: d.discount });
+    setCashInput(d.cash);
+    setAuto(false);
+    setRemarks(d.remarks);
+    setDate(d.date);
+  };
+
   return {
-    save, lines, setLines, selected, setSelected, add, cut, reset, draft, totals, base,
+    load, save, lines, setLines, selected, setSelected, add, cut, reset, draft, totals, base,
     transport, setTransport, others, setOthers, discount, discountPct, setDisc, cash, setCashInput, auto, setAuto,
     remarks, setRemarks, sendSms, setSendSms, date, setDate,
   };

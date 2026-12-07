@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Easy POS — Dashboard</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#B53C08}a:hover{color:#8F2F06}
+</style>
+</helmet>
+<div style="min-height: 1160px; background: #F1F1EE; color: #18181B; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; box-sizing: border-box; font-feature-settings: 'tnum'">
+
+  <nav aria-label="Main" style="flex: 1 1 240px; max-width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 22px; padding: 20px 14px 14px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+      <div style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(180deg, #EE6326 0%, #C9430D 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 16px -8px rgba(201,67,13,0.8); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h10M5 17h14"></path></svg></div>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.03em">Easy <span style="color: #C2410C">POS</span></span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 600; color: #6B6B72; padding: 0 6px">Store</span>
+      <button type="button" style="min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 14px; border: 1px solid #E6E6E1; background: #FFFFFF; color: #18181B; font: 600 14px 'Plus Jakarta Sans', sans-serif; text-align: left">
+        <span style="width: 38px; height: 38px; border-radius: 10px; background: #FFF1E7; color: #B53C08; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 18px">Main store<span style="font-size: 12px; font-weight: 500; color: #6B6B72">Counter 1</span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"></path></svg>
+      </button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; color: #6B6B72; padding: 0 6px">Menu</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="Dashboard.dc.html" aria-current="page" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 600; color: #FFFFFF; background: linear-gradient(180deg, #D4480F 0%, #B93A08 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 18px -10px rgba(185,58,8,0.9)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Dashboard</a>
+        <a href="Purchase.dc.html" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="17" cy="20" r="1.2"></circle></svg>Register<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: #6B6B72; border: 1px solid #E6E6E1; border-radius: 6px; padding: 1px 6px">F1</span></a>
+        <a href="Items.dc.html" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Items</a>
+        <a href="#" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Stock purchases</a>
+        <a href="#" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Sales orders</a>
+        <a href="#" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg>Customers</a>
+        <a href="#" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Reports</a>
+      </div>
+    </div>
+    <div style="height: 1px; background: #ECECE8; margin: 0 6px"></div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; color: #6B6B72; padding: 0 6px">Others</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="#" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"></path></svg>Help</a>
+        <a href="#" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 500; color: #3F3F46"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Settings</a>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 10px; border-radius: 16px; border: 1px solid #ECECE8">
+      <div style="position: relative; flex: none"><div style="width: 38px; height: 38px; border-radius: 50%; background: #FFE3D1; color: #9A3307; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">RH</div><span style="position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #84C441; border: 2px solid #FFFFFF"></span></div>
+      <div style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span style="font-size: 14px; font-weight: 700">Rafiq Hasan</span><span style="font-size: 12px; color: #6B6B72">Store manager</span></div>
+      <button type="button" aria-label="Account options" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #6B6B72; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="12" cy="19" r="1.7"></circle></svg></button>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+    <header style="background: #FFFFFF; border-radius: 22px; padding: 14px 14px 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px; margin-right: auto">
+        <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em">Dashboard</h1>
+        <span style="font-size: 13px; color: #6B6B72">Welcome back, Rafiq · Monday, 7 December</span>
+      </div>
+      <div style="height: 44px; flex: 0 1 300px; min-width: 200px; border-radius: 999px; border: 1px solid #8C8C86; background: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; box-sizing: border-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <label for="d-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</label>
+        <input id="d-search" placeholder="Search sales, items, customers" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 400 15px 'Plus Jakarta Sans', sans-serif; color: #18181B">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #6B6B72; background: #F3F3F1; border-radius: 999px; padding: 3px 9px">/</span>
+      </div>
+      <button type="button" aria-label="Notifications, 3 new" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E6E6E1; background: #FFFFFF; color: #18181B; display: inline-flex; align-items: center; justify-content: center; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path></svg>
+        <span style="position: absolute; top: -2px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #C2410C; color: #FFFFFF; border: 2px solid #FFFFFF; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center">3</span>
+      </button>
+      <a href="Purchase.dc.html" style="height: 44px; padding: 0 20px 0 16px; border-radius: 999px; background: linear-gradient(180deg, #D4480F 0%, #B93A08 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 10px 18px -10px rgba(185,58,8,0.9); color: #FFFFFF; font: 700 15px/1 'Plus Jakarta Sans', sans-serif; display: inline-flex; align-items: center; gap: 8px; text-decoration: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New sale</a>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+      <div style="flex: 3 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+          <div style="background: #FFFFFF; border-radius: 20px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="width: 34px; height: 34px; border-radius: 11px; background: #FFF1E7; color: #C2410C; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 10 13l4 4 6-8"></path><path d="M15 9h5v5"></path></svg></span>
+              <span style="font-size: 14px; font-weight: 600; flex: 1">Today's sales</span>
+              <span style="display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 8px; border-radius: 999px; background: #E8F5DC; color: #2E6B0E; font-size: 12px; font-weight: 700"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>12.4%</span>
+            </div>
+            <div style="font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.03em">৳ 84,320</div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B6B72"><span>Daily target ৳ 1,00,000</span><span style="font-weight: 700; color: #18181B">84%</span></div>
+            <div role="img" aria-label="84% of daily target" style="height: 28px; border-radius: 9px; background: #F3F3F1; overflow: hidden"><div style="width: 84%; height: 100%; border-radius: 9px; background: repeating-linear-gradient(-45deg, #F7C843 0 6px, #FAD875 6px 12px)"></div></div>
+          </div>
+          <div style="background: #FFFFFF; border-radius: 20px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="width: 34px; height: 34px; border-radius: 11px; background: #FFF1E7; color: #C2410C; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="m9 11 2 2 4-4"></path></svg></span>
+              <span style="font-size: 14px; font-weight: 600; flex: 1">Paid sales</span>
+              <span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; background: #E8F5DC; color: #2E6B0E; font-size: 12px; font-weight: 700">+6</span>
+            </div>
+            <div style="font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.03em">43</div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B6B72"><span>of 48 · 3 returns · 2 held</span><span style="font-weight: 700; color: #18181B">90%</span></div>
+            <div role="img" aria-label="90% of transactions paid" style="height: 28px; border-radius: 9px; background: #F3F3F1; overflow: hidden"><div style="width: 90%; height: 100%; border-radius: 9px; background: repeating-linear-gradient(-45deg, #84C441 0 6px, #9DD164 6px 12px)"></div></div>
+          </div>
+          <div style="background: #FFFFFF; border-radius: 20px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="width: 34px; height: 34px; border-radius: 11px; background: #FFF1E7; color: #C2410C; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span>
+              <span style="font-size: 14px; font-weight: 600; flex: 1">Cash in drawer</span>
+              <span style="display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 999px; background: #EEEFFC; color: #4146B8; font-size: 12px; font-weight: 700"><span style="width: 6px; height: 6px; border-radius: 50%; background: #4146B8"></span>Open</span>
+            </div>
+            <div style="font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.03em">৳ 31,600</div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B6B72"><span>Drop to safe at ৳ 50,000</span><span style="font-weight: 700; color: #18181B">63%</span></div>
+            <div role="img" aria-label="63% of drawer limit" style="height: 28px; border-radius: 9px; background: #F3F3F1; overflow: hidden"><div style="width: 63%; height: 100%; border-radius: 9px; background: repeating-linear-gradient(-45deg, #EC5E22 0 6px, #F27D45 6px 12px)"></div></div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; flex: 1">
+          <section aria-labelledby="sales-h" style="flex: 2 1 420px; min-width: 0; background: #FFFFFF; border-radius: 20px; padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <div style="display: flex; flex-direction: column; gap: 2px; margin-right: auto">
+                <h2 id="sales-h" style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Sales</h2>
+                <span style="font-size: 13px; color: #6B6B72">{{ chartSub }}</span>
+              </div>
+              <div role="group" aria-label="Range" style="display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: #F3F3F1">
+                <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: {{ r.bg }}; color: {{ r.fg }}; box-shadow: {{ r.sh }}; font: 600 13px 'Plus Jakarta Sans', sans-serif">{{ r.label }}</button>
+                </sc-for>
+              </div>
+              <a href="#" aria-label="Open sales report" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E6E6E1; color: #18181B; display: inline-flex; align-items: center; justify-content: center; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
+            </div>
+            <div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding-top: 52px">
+              <div style="display: flex; flex-direction: column; justify-content: space-between; height: 210px; font-size: 12px; color: #6B6B72; text-align: right">
+                <sc-for list="{{ axis }}" as="a" hint-placeholder-count="4"><span style="line-height: 12px">{{ a }}</span></sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+                <div style="height: 210px; display: flex; align-items: flex-end; gap: 10px">
+                  <sc-for list="{{ bars }}" as="b" hint-placeholder-count="12">
+                    <div style="flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative">
+                      <sc-if value="{{ b.sel }}" hint-placeholder-val="{{ false }}">
+                        <div style="position: absolute; bottom: {{ b.tipBottom }}; left: 50%; transform: translateX(-50%); background: #18181B; color: #FFFFFF; border-radius: 12px; padding: 8px 12px; white-space: nowrap; box-shadow: 0 12px 24px -10px rgba(24,24,27,0.55); display: flex; flex-direction: column; gap: 2px; z-index: 2; pointer-events: none">
+                          <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 800"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FF7A3D"></span>{{ b.val }}</span>
+                          <span style="font-size: 11px; color: #B7B7BE">{{ b.note }}</span>
+                        </div>
+                      </sc-if>
+                      <button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.pressed }}" aria-label="{{ b.aria }}" style="width: 100%; max-width: 38px; height: {{ b.h }}; min-height: 12px; border: 0; padding: 0; border-radius: 999px; background: {{ b.bg }}; box-shadow: {{ b.sh }}; cursor: pointer"></button>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display: flex; gap: 10px">
+                  <sc-for list="{{ bars }}" as="b" hint-placeholder-count="12">
+                    <span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; color: {{ b.lc }}; font-weight: {{ b.lw }}">{{ b.l }}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="glance-h" style="flex: 1 1 240px; min-width: 0; background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px">
+              <h2 id="glance-h" style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">At a glance</h2>
+              <span style="font-size: 12px; font-weight: 600; color: #6B6B72; background: #F3F3F1; border-radius: 999px; padding: 4px 10px">Today</span>
+            </div>
+            <a href="#" style="flex: 1; text-decoration: none; color: #18181B; background: #EEEFFC; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px">
+              <span style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #45454E">Customers served<span style="width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #18181B; display: inline-flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></span>
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4146B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg>38</span>
+            </a>
+            <a href="#" style="flex: 1; text-decoration: none; color: #18181B; background: #FFF1E7; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px">
+              <span style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #45454E">Open sales orders<span style="width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #18181B; display: inline-flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></span>
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B53C08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>12</span>
+            </a>
+            <a href="#" style="flex: 1; text-decoration: none; color: #18181B; background: #EBF3EC; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px">
+              <span style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #45454E">Average basket<span style="width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #18181B; display: inline-flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></span>
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E6B0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="17" cy="20" r="1.2"></circle></svg>৳ 1,757</span>
+            </a>
+            <a href="Items.dc.html" style="flex: 1; text-decoration: none; color: #18181B; background: #FFF7DD; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px">
+              <span style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #45454E">Items running low<span style="width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #18181B; display: inline-flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></span>
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>6</span>
+            </a>
+          </section>
+        </div>
+      </div>
+
+      <section aria-labelledby="counters-h" style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px">
+          <h2 id="counters-h" style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Counters</h2>
+          <a href="#" aria-label="Manage counters" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E6E6E1; color: #18181B; display: inline-flex; align-items: center; justify-content: center; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
+        </div>
+        <sc-for list="{{ counters }}" as="c" hint-placeholder-count="4">
+          <div style="flex: 1; min-height: 100px; border-radius: 16px; background: {{ c.bg }}; color: #FFFFFF; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; position: relative; overflow: hidden">
+            <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: -14px; bottom: -22px; opacity: 0.09"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M6 11V5h12v6M9 8h6M7 15h2M11 15h2M15 15h2M7 18h10"></path></svg>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; position: relative">
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{ c.name }}</span><span style="font-size: 12px; color: #B7B7BE">{{ c.role }}</span></div>
+              <span style="display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; background: {{ c.pBg }}; color: {{ c.pFg }}; font-size: 11px; font-weight: 800; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{ c.pFg }}"></span>{{ c.status }}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #D4D4D8; position: relative"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg>{{ c.who }}<span style="margin-left: auto; font-weight: 700; color: #FFFFFF">{{ c.cash }}</span></div>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px">
+      <section aria-labelledby="recent-h" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 20px; padding: 18px 20px 8px; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px">
+          <h2 id="recent-h" style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Recent sales</h2>
+          <a href="#" aria-label="All sales" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E6E6E1; color: #18181B; display: inline-flex; align-items: center; justify-content: center; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
+        </div>
+        <sc-for list="{{ sales }}" as="s" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid #F0F0EC">
+            <span style="width: 46px; height: 46px; border-radius: 50%; background: {{ s.tint }}; color: {{ s.ink }}; display: inline-flex; align-items: center; justify-content: center; flex: none">
+              <sc-if value="{{ s.kDisplay }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"></rect><path d="M8 20h8M12 16v4"></path></svg></sc-if>
+              <sc-if value="{{ s.kMemory }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="1.5"></rect><path d="M6 7v10M10 7v10M14 7v10M18 7v10M4 17v3M20 17v3"></path></svg></sc-if>
+              <sc-if value="{{ s.kNet }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M2 9.5a15 15 0 0 1 20 0"></path><path d="M12 20h.01"></path></svg></sc-if>
+              <sc-if value="{{ s.kPeri }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"></rect><path d="M12 7v4"></path></svg></sc-if>
+              <sc-if value="{{ s.kStorage }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M7 14h.01M11 14h6"></path></svg></sc-if>
+            </span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.who }}</span>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: #6B6B72">
+                <span style="font-weight: 700; color: #18181B">{{ s.total }}</span>
+                <span style="font-family: 'Geist Mono', monospace; font-size: 12px">{{ s.id }}</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{ s.time }} · {{ s.pay }}</span>
+              </span>
+            </div>
+            <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; background: {{ s.pBg }}; color: {{ s.pFg }}; font-size: 12px; font-weight: 800; white-space: nowrap">{{ s.status }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="top-h" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 20px; padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px">
+          <h2 id="top-h" style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Top sellers</h2>
+          <button type="button" style="height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #E6E6E1; background: #FFFFFF; color: #18181B; font: 600 13px 'Plus Jakarta Sans', sans-serif; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>This month<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </div>
+        <sc-for list="{{ top }}" as="t" hint-placeholder-count="7">
+          <div style="display: grid; grid-template-columns: 38px minmax(0, 1.1fr) 46px minmax(0, 1.4fr); align-items: center; gap: 12px; padding: 7px 0">
+            <span style="width: 38px; height: 38px; border-radius: 11px; background: {{ t.tint }}; color: {{ t.ink }}; display: inline-flex; align-items: center; justify-content: center">
+              <sc-if value="{{ t.kDisplay }}" hint-placeholder-val="{{ false }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"></rect><path d="M8 20h8M12 16v4"></path></svg></sc-if>
+              <sc-if value="{{ t.kMemory }}" hint-placeholder-val="{{ false }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="1.5"></rect><path d="M6 7v10M10 7v10M14 7v10M18 7v10M4 17v3M20 17v3"></path></svg></sc-if>
+              <sc-if value="{{ t.kNet }}" hint-placeholder-val="{{ false }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M2 9.5a15 15 0 0 1 20 0"></path><path d="M12 20h.01"></path></svg></sc-if>
+              <sc-if value="{{ t.kPeri }}" hint-placeholder-val="{{ false }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"></rect><path d="M12 7v4"></path></svg></sc-if>
+              <sc-if value="{{ t.kStorage }}" hint-placeholder-val="{{ false }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M7 14h.01M11 14h6"></path></svg></sc-if>
+              <sc-if value="{{ t.kPrint }}" hint-placeholder-val="{{ false }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="7"></rect></svg></sc-if>
+            </span>
+            <span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.name }}</span>
+            <span style="font-size: 15px; font-weight: 800; text-align: right">{{ t.qty }}</span>
+            <div aria-hidden="true" style="height: 14px; border-radius: 999px; background: #F6F6F3; padding-right: 8px">
+              <div style="width: {{ t.w }}; height: 100%; border-radius: 999px; background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.38) 0 4px, rgba(255,255,255,0) 4px 8px), linear-gradient(90deg, #FCE3D3 0%, #F0662B 100%); position: relative">
+                <span style="position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: #E2541A; transform: rotate(45deg); border-radius: 3px; box-shadow: 0 0 0 2px #FFFFFF"></span>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+        <span style="font-size: 12px; color: #6B6B72; padding-top: 6px">Units sold, 1–7 December</span>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { range: 'today', sel: null };
+  }
+  renderVals() {
+    const inr = (n) => n.toLocaleString('en-IN');
+    const R = {
+      today: {
+        label: 'Today', max: 15, unit: 'k', axis: ['15k', '10k', '5k', '0'],
+        labels: ['9a', '10a', '11a', '12p', '1p', '2p', '3p', '4p', '5p', '6p', '7p', '8p'],
+        names: ['9 am', '10 am', '11 am', '12 pm', '1 pm', '2 pm', '3 pm', '4 pm', '5 pm', '6 pm', '7 pm', '8 pm'],
+        vals: [3.2, 5.1, 6.8, 9.4, 7.2, 6.1, 8.3, 10.6, 14.9, 12.2, 8.8, 4.6],
+        counts: [2, 3, 4, 5, 3, 3, 4, 5, 8, 6, 3, 2],
+        sub: 'By hour · 48 sales so far'
+      },
+      week: {
+        label: 'Week', max: 120, unit: 'k', axis: ['1.2 L', '80k', '40k', '0'],
+        labels: ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'],
+        names: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'],
+        vals: [62.4, 71.8, 58.9, 80.2, 104.6, 96.1, 84.3],
+        counts: [37, 41, 35, 46, 58, 54, 48],
+        sub: 'Last 7 days · ৳ 5,58,300'
+      },
+      months: {
+        label: '6 months', max: 30, unit: 'L', axis: ['30 L', '20 L', '10 L', '0'],
+        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        names: ['July', 'August', 'September', 'October', 'November', 'December so far'],
+        vals: [18.6, 21.2, 19.4, 23.8, 26.5, 5.6],
+        counts: [1012, 1144, 1067, 1290, 1418, 319],
+        sub: 'July to December · ৳ 1.15 crore'
+      }
+    };
+    const key = this.state.range;
+    const r = R[key];
+    const peak = r.vals.indexOf(Math.max.apply(null, r.vals));
+    const sel = this.state.sel == null ? peak : this.state.sel;
+    const money = (v) => r.unit === 'L' ? '৳ ' + v.toFixed(1) + ' L' : '৳ ' + inr(Math.round(v * 1000));
+    const bars = r.vals.map((v, i) => {
+      const on = i === sel;
+      const pct = (v / r.max * 100).toFixed(1);
+      return {
+        h: pct + '%', tipBottom: 'calc(' + pct + '% + 10px)',
+        sel: on, pressed: on ? 'true' : 'false',
+        bg: on ? 'repeating-linear-gradient(-45deg, #E8561B 0 5px, #F2773F 5px 10px)' : 'repeating-linear-gradient(-45deg, #E2E2DC 0 4px, #F2F2EF 4px 8px)',
+        sh: on ? '0 12px 20px -10px rgba(232,86,27,0.85)' : 'none',
+        l: r.labels[i], lc: on ? '#B53C08' : '#6B6B72', lw: on ? '800' : '500',
+        val: money(v), note: inr(r.counts[i]) + ' sales · ' + r.names[i],
+        aria: r.names[i] + ', ' + money(v) + ', ' + inr(r.counts[i]) + ' sales',
+        pick: () => this.setState({ sel: i })
+      };
+    });
+    const ranges = Object.keys(R).map((k) => {
+      const on = k === key;
+      return {
+        label: R[k].label, on: on ? 'true' : 'false',
+        bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#18181B' : '#5F5F66',
+        sh: on ? '0 1px 2px rgba(24,24,27,0.08), 0 2px 8px -2px rgba(24,24,27,0.12)' : 'none',
+        pick: () => this.setState({ range: k, sel: null })
+      };
+    });
+    const T = {
+      lav: { tint: '#EEEFFC', ink: '#4146B8' }, peach: { tint: '#FFF1E7', ink: '#B53C08' },
+      mint: { tint: '#EBF3EC', ink: '#2E6B0E' }, butter: { tint: '#FFF7DD', ink: '#8A5A00' }
+    };
+    const paid = { status: 'Paid', pBg: '#84C441', pFg: '#1B3A07' };
+    const held = { status: 'Held', pBg: '#F7C843', pFg: '#4A3500' };
+    const refund = { status: 'Refunded', pBg: '#EFEFEC', pFg: '#45454E' };
+    const sales = [
+      Object.assign({ who: 'Walk-in customer', total: '৳ 12,480', id: '#004812', time: '5:42 pm', pay: 'Cash', kDisplay: true }, paid, T.lav),
+      Object.assign({ who: 'Nusrat Jahan', total: '৳ 3,250', id: '#004811', time: '5:31 pm', pay: 'bKash', kNet: true }, paid, T.mint),
+      Object.assign({ who: 'Tanvir Ahmed', total: '৳ 18,900', id: '#004810', time: '5:18 pm', pay: 'Card', kDisplay: true }, held, T.butter),
+      Object.assign({ who: 'Walk-in customer', total: '৳ 650', id: '#004809', time: '4:56 pm', pay: 'Cash', kPeri: true }, refund, T.peach),
+      Object.assign({ who: 'Sadia Rahman', total: '৳ 26,300', id: '#004808', time: '4:40 pm', pay: 'Card + Cash', kMemory: true }, paid, T.lav)
+    ];
+    const topRaw = [
+      ['USB-C Cable 2m', 142, 'kPeri', 'peach'],
+      ['Fury 16GB DDR4 3200', 64, 'kMemory', 'lav'],
+      ['A4Tech KR-85 Keyboard', 58, 'kPeri', 'mint'],
+      ['980 NVMe SSD 1TB', 41, 'kStorage', 'butter'],
+      ['Archer C6 Router', 37, 'kNet', 'mint'],
+      ['HP 680 Black Ink', 33, 'kPrint', 'peach'],
+      ['Dell P2422H Monitor', 19, 'kDisplay', 'lav']
+    ];
+    const top = topRaw.map(([name, qty, kind, tint]) => {
+      const o = Object.assign({ name, qty, w: Math.max(8, Math.round(qty / 142 * 100)) + '%' }, T[tint]);
+      o[kind] = true;
+      return o;
+    });
+    const counters = [
+      { name: 'Counter 1', role: 'Front desk', who: 'Rafiq Hasan', cash: '৳ 31,600', status: 'Open', pBg: '#84C441', pFg: '#1B3A07', bg: '#18181B' },
+      { name: 'Counter 2', role: 'Accessories', who: 'Sumaiya Akter', cash: '৳ 18,250', status: 'Open', pBg: '#84C441', pFg: '#1B3A07', bg: '#18181B' },
+      { name: 'Service desk', role: 'Warranty and repairs', who: 'Imran Hossain', cash: '৳ 4,100', status: 'On break', pBg: '#F7C843', pFg: '#4A3500', bg: '#26262A' },
+      { name: 'Counter 3', role: 'Weekend overflow', who: 'Not signed in', cash: '৳ 0', status: 'Closed', pBg: '#3F3F46', pFg: '#E4E4E7', bg: '#2E2E33' }
+    ];
+    return { ranges, bars, axis: r.axis, chartSub: r.sub, sales, top, counters };
+  }
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ A multi-tenant point-of-sale SaaS: Express + TypeScript API, React + TypeScript 
 - **Message style:** a short subject in the imperative, up to 72 characters (`Add product search by barcode`); a body only when the reason is not obvious from the subject.
 - **Do not push** unless asked. Do not commit `.env` files, keys or passwords.
 - Docs that a feature changes go in the same commit as the feature.
+- **Screens follow `docs/design-system.md`** (colours, type, shape, patterns come from `apps/web/src/styles/tokens.css`; never a raw colour in a component).
 
 ## Rules that must not break
 

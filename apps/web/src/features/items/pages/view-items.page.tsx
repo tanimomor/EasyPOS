@@ -1,5 +1,6 @@
 import { Barcode, Plus, RefreshCw, Search, SquarePen, Printer, ListFilter } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { formatNumber } from '@/shared/lib/format';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
@@ -23,6 +24,7 @@ const SHOW_ONLY = [
 type Flag = (typeof SHOW_ONLY)[number][0];
 
 export function ViewItemsPage() {
+  const navigate = useNavigate();
   const { items, categories, departments, companies, labelDesign } = useItemsStore();
   const [text, setText] = useState('');
   const [flags, setFlags] = useState<Flag[]>([]);
@@ -68,7 +70,7 @@ export function ViewItemsPage() {
       header: 'Actions',
       cell: (i) => (
         <div className="table-actions">
-          <Button small icon={<SquarePen size={16} />} aria-label={`Edit ${i.name}`} onClick={() => notInDesign('Edit item')} />
+          <Button small icon={<SquarePen size={16} />} aria-label={`Edit ${i.name}`} onClick={() => navigate(`/inventory/item/add-item?id=${i.id}`)} />
           <Button small icon={<Printer size={16} />} aria-label={`Print the label of ${i.name}`} onClick={() => printLabel(i)} />
         </div>
       ),

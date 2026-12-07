@@ -1,9 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ToastHost } from '@/shared/ui/toast';
 import { resetItemsStore, useItemsStore } from '../items-store';
+import { AddItemPage } from '../pages/add-item.page';
 import { BarcodeChangePage } from '../pages/barcode-change.page';
 import { BarcodeGeneratorPage } from '../pages/barcode-generator.page';
 import { ImeiCheckPage } from '../pages/imei-check.page';
@@ -116,5 +117,30 @@ describe('Offer & Discount', () => {
     show(<OfferDiscountPage />);
     await user.click(screen.getByRole('button', { name: /value wise/i }));
     expect(screen.getByText(/not in the design pictures/i)).toBeInTheDocument();
+  });
+});
+
+describe('Edit item', () => {
+  it('the Edit button opens the Add Item form filled with that item, and saving updates it', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/inventory/item/view-items']}>
+        <Routes>
+          <Route path="/inventory/item/view-items" element={<ViewItemsPage />} />
+          <Route path="/inventory/item/add-item" element={<AddItemPage />} />
+        </Routes>
+        <ToastHost />
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Edit T Shirt Polo' }));
+    expect(screen.getByRole('heading', { name: 'Edit Item' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/item code\/barcode/i)).toHaveValue('I126183');
+    expect(screen.getByLabelText(/item code\/barcode/i)).toHaveAttribute('readonly');
+    const name = screen.getByLabelText(/^item name/i);
+    await user.clear(name);
+    await user.type(name, 'T Shirt Polo Blue');
+    await user.click(screen.getByRole('button', { name: /update item/i }));
+    expect(useItemsStore.getState().items.find((i) => i.code === 'I126183')?.name).toBe('T Shirt Polo Blue');
+    expect(await screen.findByRole('heading', { name: /product list/i })).toBeInTheDocument();
   });
 });

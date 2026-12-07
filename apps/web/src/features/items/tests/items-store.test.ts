@@ -50,6 +50,20 @@ describe('addItem', () => {
   });
 });
 
+describe('updateItem', () => {
+  it('changes the details but keeps the code and the stock', () => {
+    const item = s().items[0]!;
+    const r = s().updateItem(item.id, { ...draft(), code: 'IGNORED', name: 'Renamed item', salesPrice: 999 });
+    expect(r.ok).toBe(true);
+    const after = s().items.find((i) => i.id === item.id)!;
+    expect(after).toMatchObject({ name: 'Renamed item', salesPrice: 999, code: item.code, stock: item.stock });
+    expect(s().items).toHaveLength(useItemsStore.getState().items.length);
+  });
+  it('refuses a blank name', () => {
+    expect(s().updateItem(s().items[0]!.id, { ...draft(), name: ' ' }).ok).toBe(false);
+  });
+});
+
 describe('named lists', () => {
   it('adds, renames and refuses a duplicate', () => {
     const added = s().addNamed('category', 'Gadgets');

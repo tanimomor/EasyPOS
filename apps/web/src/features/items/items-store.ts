@@ -51,6 +51,8 @@ interface Actions {
   /** The code the next item gets when it is not given a barcode. */
   nextCode: () => string;
   addItem: (draft: ItemDraft) => Result<Item>;
+  /** Change an item's details. Its code stays: that is Item Barcode Change's job. */
+  updateItem: (id: string, draft: ItemDraft) => Result<Item>;
   addNamed: (kind: NamedKind, name: string) => Result<Named>;
   renameNamed: (kind: NamedKind, id: string, name: string) => Result;
   removeNamed: (kind: NamedKind, id: string) => Result;
@@ -82,6 +84,20 @@ export const initialData = (): Data => ({
   idCounter: 1000,
 });
 
+/** What is wrong with a draft, in words, or an empty string. */
+const checkDraft = (draft: ItemDraft): string => {
+  if (!draft.code.trim()) return 'Item Code/Barcode is required.';
+  if (!draft.name.trim()) return 'Item Name is required.';
+  if (!draft.categoryId) return 'Category is required.';
+  if (!draft.companyId) return 'Company is required.';
+  if (!draft.departmentId) return 'Department is required.';
+  if (!draft.unitId) return 'Unit is required.';
+  for (const [label, v] of [['Purchase Price', draft.purchasePrice], ['Sales Price', draft.salesPrice], ['Whole Sales Price', draft.wholesalePrice]] as const) {
+    if (!Number.isFinite(v) || v < 0) return `${label} must be zero or more.`;
+  }
+  return '';
+};
+
 export const useItemsStore = create<ItemsState>((set, get) => ({
   ...initialData(),
 
@@ -89,22 +105,26 @@ export const useItemsStore = create<ItemsState>((set, get) => ({
 
   addItem: (draft) => {
     const s = get();
+    const bad = checkDraft(draft);
+    if (bad) return fail(bad);
     const code = draft.code.trim();
-    if (!code) return fail('Item Code/Barcode is required.');
-    if (!draft.name.trim()) return fail('Item Name is required.');
-    if (!draft.categoryId) return fail('Category is required.');
-    if (!draft.companyId) return fail('Company is required.');
-    if (!draft.departmentId) return fail('Department is required.');
-    if (!draft.unitId) return fail('Unit is required.');
-    for (const [label, v] of [['Purchase Price', draft.purchasePrice], ['Sales Price', draft.salesPrice], ['Whole Sales Price', draft.wholesalePrice]] as const) {
-      if (!Number.isFinite(v) || v < 0) return fail(`${label} must be zero or more.`);
-    }
     if (s.items.some((i) => i.code.toLowerCase() === code.toLowerCase())) return fail(`The code ${code} is already used by another item.`);
 
     const item: Item = { ...draft, code, name: draft.name.trim(), id: `item${s.idCounter}`, stock: 0, entry: 'Demo' };
     // Only a generated code uses up the counter.
     const usedGenerated = code === `I${s.nextCodeNumber}`;
     set({ items: [item, ...s.items], idCounter: s.idCounter + 1, nextCodeNumber: usedGenerated ? s.nextCodeNumber + 1 : s.nextCodeNumber });
+    return ok(item);
+  },
+
+  updateItem: (id, draft) => {
+    const s = get();
+    const current = s.items.find((i) => i.id === id);
+    if (!current) return fail('This item no longer exists.');
+    const bad = checkDraft({ ...draft, code: current.code });
+    if (bad) return fail(bad);
+    const item: Item = { ...current, ...draft, code: current.code, name: draft.name.trim() };
+    set({ items: s.items.map((i) => (i.id === id ? item : i)) });
     return ok(item);
   },
 

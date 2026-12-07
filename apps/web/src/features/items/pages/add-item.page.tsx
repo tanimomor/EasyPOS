@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, Download, List, Lock, Plus, Printer, Unlock } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { Check, Field, NumberInput, Select, TextInput } from '@/shared/ui/field';
@@ -9,7 +9,7 @@ import { notInDesign, toast, toastError } from '@/shared/ui/toast';
 import { QuickAddModal } from '../components/quick-add-modal';
 import { nameOf, useItemsStore, type ItemDraft } from '../items-store';
 import { printRoll } from '../label';
-import type { NamedKind } from '../types';
+import type { Item, NamedKind } from '../types';
 
 const FLAGS = [
   ['active', 'Active'],
@@ -45,6 +45,12 @@ const blank = (code: string): ItemDraft => ({
   color: false,
 });
 
+const draftOf = (i: Item): ItemDraft => ({
+  code: i.code, name: i.name, description: i.description, categoryId: i.categoryId, companyId: i.companyId, departmentId: i.departmentId, unitId: i.unitId,
+  purchasePrice: i.purchasePrice, salesPrice: i.salesPrice, wholesalePrice: i.wholesalePrice, active: i.active, expireDate: i.expireDate, boxOrPack: i.boxOrPack,
+  warranty: i.warranty, nonCountStock: i.nonCountStock, imei: i.imei, yard: i.yard, vehicle: i.vehicle, color: i.color,
+});
+
 const LISTS = [
   { kind: 'category', label: 'Category', field: 'categoryId', list: 'categories' },
   { kind: 'company', label: 'Company', field: 'companyId', list: 'companies' },
@@ -52,11 +58,20 @@ const LISTS = [
   { kind: 'unit', label: 'Unit', field: 'unitId', list: 'units' },
 ] as const;
 
+/** A new key starts the form again when the address changes between Add and Edit. */
 export function AddItemPage() {
+  const id = useSearchParams()[0].get('id') ?? '';
+  return <AddItemForm key={id} />;
+}
+
+function AddItemForm() {
   const navigate = useNavigate();
   const store = useItemsStore();
+  // /add-item?id=... is the same form filled with that item (Edit in the item list).
+  const editId = useSearchParams()[0].get('id');
+  const editing = editId ? store.items.find((i) => i.id === editId) : undefined;
   const [hasBarcode, setHasBarcode] = useState(false);
-  const [draft, setDraft] = useState<ItemDraft>(() => blank(store.nextCode()));
+  const [draft, setDraft] = useState<ItemDraft>(() => (editing ? draftOf(editing) : blank(store.nextCode())));
   const [locked, setLocked] = useState<Record<NamedKind, boolean>>({ category: false, company: false, department: false, unit: false });
   const [margin, setMargin] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
@@ -76,12 +91,16 @@ export function AddItemPage() {
   };
 
   const save = () => {
-    const result = store.addItem(draft);
+    const result = editing ? store.updateItem(editing.id, draft) : store.addItem(draft);
     if (!result.ok) {
       setError(result.error);
       return null;
     }
-    toast(`Item ${result.value.code} saved.`);
+    toast(`Item ${result.value.code} ${editing ? 'updated' : 'saved'}.`);
+    if (editing) {
+      navigate('/inventory/item/view-items');
+      return result.value;
+    }
     // A locked drop-down keeps its choice for the next item.
     const next = blank(useItemsStore.getState().nextCode());
     for (const l of LISTS) if (locked[l.kind]) next[l.field] = draft[l.field];
@@ -102,11 +121,13 @@ export function AddItemPage() {
     <>
       <header className="page-head">
         <div className="row" style={{ alignItems: 'baseline' }}>
-          <h1 className="page-head__title page-head__title--brand">Add New Item</h1>
-          <p className="page-head__sub">Fill out details to register a product</p>
-          <Button variant="primary" small icon={<Download size={15} />} onClick={() => notInDesign('Import Items')}>
-            Import Items
-          </Button>
+          <h1 className="page-head__title page-head__title--brand">{editing ? 'Edit Item' : 'Add New Item'}</h1>
+          <p className="page-head__sub">{editing ? `Change the details of ${editing.name}` : 'Fill out details to register a product'}</p>
+          {!editing && (
+            <Button variant="primary" small icon={<Download size={15} />} onClick={() => notInDesign('Import Items')}>
+              Import Items
+            </Button>
+          )}
         </div>
         <div className="page-head__actions">
           <GuideButtons />
@@ -122,6 +143,7 @@ export function AddItemPage() {
             save();
           }}
         >
+          {!editing && (
           <Check
             label="If you have Barcode?"
             checked={hasBarcode}
@@ -131,9 +153,10 @@ export function AddItemPage() {
               else set('code', '');
             }}
           />
+          )}
           <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)' }}>
-            <Field label="Item Code/Barcode" required>
-              {(id) => <TextInput id={id} value={draft.code} readOnly={!hasBarcode} placeholder={hasBarcode ? 'Scan or type the barcode' : undefined} onChange={(e) => set('code', e.target.value)} />}
+            <Field label="Item Code/Barcode" required hint={editing ? 'To change the code use Item Barcode Change.' : undefined}>
+              {(id) => <TextInput id={id} value={draft.code} readOnly={editing ? true : !hasBarcode} placeholder={hasBarcode ? 'Scan or type the barcode' : undefined} onChange={(e) => set('code', e.target.value)} />}
             </Field>
           </div>
 
@@ -228,7 +251,7 @@ export function AddItemPage() {
 
           <div className="row" style={{ borderTop: '1px solid var(--color-border-soft)', paddingTop: 'var(--space-7)' }}>
             <Button variant="success" type="submit" icon={<Printer size={16} />}>
-              Submit Item
+              {editing ? 'Update Item' : 'Submit Item'}
             </Button>
             <Button variant="success" icon={<Printer size={16} />} onClick={saveAndPrint}>
               Save & Print Barcode

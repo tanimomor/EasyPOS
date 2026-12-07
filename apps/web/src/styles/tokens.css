@@ -141,10 +141,12 @@ body {
   font-feature-settings: 'tnum';
 }
 
-a {
+/* :where() gives these zero specificity: a link that a class has coloured (a stat card, a tile,
+   a button) keeps its own colour on hover. Plain links are orange. */
+:where(a) {
   color: var(--color-brand-text);
 }
-a:hover {
+:where(a:hover) {
   color: var(--color-brand-text-hover);
 }
 :focus-visible {

@@ -112,14 +112,14 @@ A counter must keep selling when the internet is gone. The React app keeps unsen
 ```text
 apps/web/src/
   main.tsx  app.tsx   entry and the routes
-  shell/              the frame on every screen: sidebar, top bar, menu data, layout
+  shell/              the frame on every screen: sidebar, top bar, menu data (sidebar) and all-menus (every entry of the Menu Dashboard, each with its icon), layout
   features/           one folder per feature: pages, components, store, mock data, tests
   shared/             ui kit (button, field, card, data table, toast, modal), lib
   styles/             tokens.css, base.css, ui.css, shell.css, one css file per feature
   test/               test setup
 ```
 
-Features built so far: `items` (11 screens), `clients` (4), `purchase` (6), `sales` (10), and `trade`, the invoice parts that Purchase and Sales share (the document store, the entry strip, the list of rows, the totals, the saved-document lists). A purchase or a sale saved in `trade` (a held sale only waits) moves stock through `items` and adds lines to the client's account through `clients`, each only through its `index.ts`. The screens run on **mock data** held in a zustand store per feature (`features/items/items-store.ts`); no API call is made yet. When a screen is connected, only its store changes, so the pages stay as they are. A menu entry whose screen is not built opens `NotBuiltPage`. A feature does not import another feature's internals: it uses what the other's `index.ts` exports (for example `useClientsStore`, `ClientPicker`); shared pieces move to `shared/`. A client's balance is never typed: it is the opening balance plus the account lines that purchases, sales and returns add. Offline selling will live in `shared/offline/`.
+Features built so far: `dashboard` (Dashboard and Menu Dashboard; every figure is worked out from the saved documents, items and clients, and the pinned favourites are kept in the browser), `items` (11 screens), `clients` (4), `purchase` (6), `sales` (10), and `trade`, the invoice parts that Purchase and Sales share (the document store, the entry strip, the list of rows, the totals, the saved-document lists). A purchase or a sale saved in `trade` (a held sale only waits) moves stock through `items` and adds lines to the client's account through `clients`, each only through its `index.ts`. The screens run on **mock data** held in a zustand store per feature (`features/items/items-store.ts`); no API call is made yet. When a screen is connected, only its store changes, so the pages stay as they are. A menu entry whose screen is not built opens `NotBuiltPage`. A feature does not import another feature's internals: it uses what the other's `index.ts` exports (for example `useClientsStore`, `ClientPicker`); shared pieces move to `shared/`. A client's balance is never typed: it is the opening balance plus the account lines that purchases, sales and returns add. Offline selling will live in `shared/offline/`.
 
 Screens come from the design pictures; `FEATURES.md` lists every screen, and what is only a placeholder is called out in the screen (a toast says "not in the design").
 

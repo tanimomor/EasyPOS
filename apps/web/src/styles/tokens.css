@@ -23,6 +23,7 @@
   --color-text-muted: #b7b7be; /* decoration only: axis ticks, placeholders. Never for information. */
   --color-text-on-dark: #ffffff;
   --color-text-on-dark-secondary: #a1a1aa;
+  --color-link-on-dark: #7cc4ff; /* a link on the dark banner: 9:1 */
 
   /* ---- brand orange ---- */
   --color-brand: #c9430d; /* white text on it is 4.9:1 */
@@ -65,6 +66,23 @@
   --tint-mint-ink: #2e6b0e;
   --tint-cream-bg: #fff7dd;
   --tint-cream-ink: #8a5a00;
+
+  /* ---- coloured icon tiles (Menu Dashboard) ---- */
+  --tile-violet: linear-gradient(135deg, #6a5acd 0%, #8e7bf0 100%);
+  --tile-pink: linear-gradient(135deg, #f0529c 0%, #ff8ac0 100%);
+  --tile-cyan: linear-gradient(135deg, #12b5e8 0%, #5fe0f5 100%);
+  --tile-green: linear-gradient(135deg, #1fbf8a 0%, #6df0b8 100%);
+  --tile-orange: linear-gradient(135deg, #f26a2e 0%, #ffb347 100%);
+  --tile-blue: linear-gradient(135deg, #3b5bdb 0%, #6f8cf5 100%);
+  /* ---- stat cards on the Dashboard ---- */
+  --stat-green: linear-gradient(135deg, #14946b 0%, #3fd1a0 100%);
+  --stat-red: linear-gradient(135deg, #d92d2d 0%, #f27474 100%);
+  --stat-blue: linear-gradient(135deg, #2b59d6 0%, #6fa0f5 100%);
+  --stat-amber: linear-gradient(135deg, #d98a0b 0%, #f5c04a 100%);
+  /* ---- chart series ---- */
+  --chart-sales: #14946b;
+  --chart-purchase: #3b82f6;
+  --chart-expense: #e8561b;
 
   /* ---- progress and chart stripes ---- */
   --stripe-orange: repeating-linear-gradient(-45deg, #ec5e22 0 6px, #f27d45 6px 12px);

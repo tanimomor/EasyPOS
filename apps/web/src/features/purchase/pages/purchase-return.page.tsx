@@ -35,7 +35,7 @@ export function PurchaseReturnPage() {
     if (e.lines.length === 0) return toastError('Add at least one item to the list first.');
     const t = e.totals;
     printDoc(
-      { id: 'draft', kind: 'purchase-return', invoiceNo, date: e.date, clientId, clientName: clientName, address: '', mobile: '', lines: e.lines, remarks: e.remarks,
+      { id: 'draft', kind: 'purchase-return', invoiceNo, date: e.date, time: '', clientId, clientName: clientName, address: '', mobile: '', lines: e.lines, remarks: e.remarks,
         transport: e.transport, others: e.others, discountPct: e.discountPct, discount: e.discount, cash: e.cash, total: t.total, billingTotal: t.billingTotal, net: t.net, due: t.due,
         status: 'Draft', entry: 'Demo', orderId: '', refId, employee: '', payMode: 'Cash', delivered: false },
       toastError,

@@ -109,6 +109,7 @@ export function buildDocs(): { docs: Doc[]; counters: Record<DocKind, number> } 
       kind: m.kind,
       invoiceNo: invoiceNo(m.kind, seq, date),
       date,
+      time: `${String(9 + (n % 9)).padStart(2, '0')}:${String((n * 7) % 60).padStart(2, '0')}`,
       clientId: client?.id ?? '',
       clientName: client?.name ?? 'Cash',
       address: client?.address ?? '',

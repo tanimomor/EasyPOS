@@ -27,6 +27,8 @@ export interface Doc {
   invoiceNo: string;
   /** "YYYY-MM-DD" */
   date: string;
+  /** "HH:MM" the document was saved, for the hourly chart. */
+  time: string;
   /** Empty for a customer who just walks in ("Cash"). */
   clientId: string;
   clientName: string;

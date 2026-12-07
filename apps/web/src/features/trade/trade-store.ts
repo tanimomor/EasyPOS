@@ -77,6 +77,7 @@ export const useTradeStore = create<TradeState>((set, get) => ({
       kind: d.kind,
       invoiceNo: invoiceNo(d.kind, seq, d.date),
       date: d.date,
+      time: new Date().toTimeString().slice(0, 5),
       clientId: client?.id ?? '',
       clientName: client?.name ?? 'Cash',
       address: client?.address ?? '',

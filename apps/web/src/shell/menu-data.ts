@@ -1,3 +1,4 @@
+import { ALL_ENTRIES, findEntry } from './all-menus';
 import {
   CalendarCheck,
   CreditCard,
@@ -56,7 +57,7 @@ export const MENU: MenuSection[] = [
         id: 'dashboard',
         label: 'Dashboard',
         icon: LayoutDashboard,
-        blocks: [[leaf('Dashboard', '/dashboard', 'designed'), leaf('Menu Dashboard', '/dashboard/menu', 'designed')]],
+        blocks: [[leaf('Dashboard', '/dashboard', 'built'), leaf('Menu Dashboard', '/dashboard/menu', 'built')]],
       },
     ],
   },
@@ -150,4 +151,13 @@ export const MENU: MenuSection[] = [
 
 export const ALL_LEAVES: MenuLeaf[] = MENU.flatMap((s) => s.groups.flatMap((g) => g.blocks.flat()));
 
-export const findLeaf = (path: string) => ALL_LEAVES.find((l) => l.path === path);
+/** A sidebar entry, or an entry only the Menu Dashboard lists (it opens the placeholder). */
+export const findLeaf = (path: string): MenuLeaf | undefined => {
+  const sidebar = ALL_LEAVES.find((l) => l.path === path);
+  if (sidebar) return sidebar;
+  const entry = findEntry(path);
+  return entry && { label: entry.label, path: entry.path, status: entry.status === 'built' ? 'built' : 'none' };
+};
+
+/** Placeholder routes for every menu entry that has no screen. */
+export const PLACEHOLDER_PATHS = [...new Set([...ALL_LEAVES.filter((l) => l.status !== 'built').map((l) => l.path), ...ALL_ENTRIES.filter((x) => x.status !== 'built').map((x) => x.path)])];

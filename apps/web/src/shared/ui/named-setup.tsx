@@ -19,7 +19,7 @@ export interface NamedSetupProps {
   hint: string;
   list: Array<{ id: string; name: string; /** Muted text after the name, like the category of a sub category. */ note?: string }>;
   /** A drop-down above the name box, for a list that belongs to another one (sub category → category). */
-  parent?: { label: string; value: string; options: Option[]; onChange: (value: string) => void };
+  parent?: { label: string; value: string; options: Option[]; onChange: (value: string) => void; onCreate?: () => void };
   /** Called when an entry of the list is chosen. */
   onSelect?: (id: string) => void;
   guide?: boolean;
@@ -81,7 +81,7 @@ export function NamedSetup({ title, description, label, boxLabel, rightTitle, pr
           >
             {parent && (
               <Field label={parent.label} required>
-                {(id) => <Select id={id} placeholder="Select" value={parent.value} options={parent.options} onChange={(e) => parent.onChange(e.target.value)} />}
+                {(id) => <Select id={id} placeholder="Select" value={parent.value} options={parent.options} onCreate={parent.onCreate} onChange={(e) => parent.onChange(e.target.value)} />}
               </Field>
             )}
             <Field label={box} required hint={hint}>

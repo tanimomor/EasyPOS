@@ -8,11 +8,13 @@ import { ClientListPage } from '../pages/client-list.page';
 import { MembershipCardPage } from '../pages/membership-card.page';
 import { RoadSetupPage } from '../pages/road-setup.page';
 import { resetRoadsStore } from '../roads-store';
+import { resetListOptionsStore } from '@/shared/lib/list-options-store';
 
 let api: FakeApi;
 beforeEach(() => {
   api = installFakeApi();
   resetRoadsStore();
+  resetListOptionsStore();
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -37,6 +39,21 @@ describe('client screens', () => {
     await user.click(screen.getByRole('button', { name: /submit client/i }));
     expect(await screen.findByText(/test person added as/i)).toBeInTheDocument();
     expect(api.trade.clients[0]).toMatchObject({ name: 'Test Person', type: 'customer', creditLimit: 50000 });
+  });
+
+  it('"+ Create new" adds a name, chooses it and keeps what was typed', async () => {
+    const user = userEvent.setup();
+    show(<AddClientPage />);
+    await user.type(screen.getByLabelText(/client name/i), 'Half Typed');
+    await user.selectOptions(screen.getByLabelText('Marketer Name'), '+ Create new');
+    await user.type(screen.getByLabelText(/^Marketer Name \*/), 'Akash{Enter}');
+    await waitFor(() => expect(screen.getByLabelText('Marketer Name')).toHaveValue('Akash'));
+    expect(screen.getByLabelText(/client name/i)).toHaveValue('Half Typed');
+
+    await user.selectOptions(screen.getByLabelText('Client Road'), '+ Create new');
+    await user.type(screen.getByLabelText(/^Road Name/), 'New Road{Enter}');
+    await waitFor(() => expect(screen.getByLabelText('Client Road')).toHaveDisplayValue('New Road'));
+    expect(screen.getByLabelText('Marketer Name')).toHaveValue('Akash');
   });
 
   it('shows what the server says is wrong', async () => {

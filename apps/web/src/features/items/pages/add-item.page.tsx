@@ -249,7 +249,7 @@ function AddItemForm() {
               >
                 {(id) => (
                   <div className="input-group">
-                    <Select id={id} placeholder="Select" value={draft[l.field]} options={groups[l.list].filter((n) => l.kind !== 'subcategory' || n.parentId === draft.categoryId).map((n) => ({ value: n.id, label: n.name }))} disabled={l.kind === 'subcategory' && !draft.categoryId} onChange={(e) => (l.field === 'categoryId' ? setDraft((d) => ({ ...d, categoryId: e.target.value, subcategoryId: '' })) : set(l.field, e.target.value))} />
+                    <Select id={id} placeholder="Select" value={draft[l.field]} options={groups[l.list].filter((n) => l.kind !== 'subcategory' || n.parentId === draft.categoryId).map((n) => ({ value: n.id, label: n.name }))} disabled={l.kind === 'subcategory' && !draft.categoryId} onCreate={() => setAdding(l.kind)} onChange={(e) => (l.field === 'categoryId' ? setDraft((d) => ({ ...d, categoryId: e.target.value, subcategoryId: '' })) : set(l.field, e.target.value))} />
                     <Button variant="brand-outline" icon={<Plus size={18} />} aria-label={`Add a new ${l.label.toLowerCase()}`} onClick={() => setAdding(l.kind)} />
                   </div>
                 )}

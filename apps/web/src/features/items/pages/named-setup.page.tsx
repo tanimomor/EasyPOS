@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NamedSetup } from '@/shared/ui/named-setup';
+import { QuickAddModal } from '../components/quick-add-modal';
 import { NAMED_LABEL, NAMED_LISTS, useGroups } from '../groups-store';
 import type { NamedKind } from '../types';
 
@@ -62,10 +63,12 @@ export function NamedSetupPage({ kind }: { kind: NamedKind }) {
   const words = WORDS[kind];
   const groups = useGroups();
   const [parentId, setParentId] = useState('');
+  const [addingCategory, setAddingCategory] = useState(false);
   const list = groups[NAMED_LISTS[kind]];
   const { add, rename, remove } = groups;
   const categoryName = (id?: string | null) => groups.categories.find((c) => c.id === id)?.name ?? '';
   return (
+    <>
     <NamedSetup
       title={words.title}
       description={words.description}
@@ -75,12 +78,14 @@ export function NamedSetupPage({ kind }: { kind: NamedKind }) {
       hint={words.hint}
       list={kind === 'subcategory' ? list.map((n) => ({ ...n, note: categoryName(n.parentId) })) : list}
       guide={kind === 'category'}
-      parent={kind === 'subcategory' ? { label: 'Category', value: parentId, options: groups.categories.map((c) => ({ value: c.id, label: c.name })), onChange: setParentId } : undefined}
+      parent={kind === 'subcategory' ? { label: 'Category', value: parentId, options: groups.categories.map((c) => ({ value: c.id, label: c.name })), onChange: setParentId, onCreate: () => setAddingCategory(true) } : undefined}
       onSelect={kind === 'subcategory' ? (id) => setParentId(list.find((n) => n.id === id)?.parentId ?? '') : undefined}
       listState={{ loading: groups.status === 'loading' || groups.status === 'idle', error: groups.status === 'error' ? groups.error : '' }}
       onAdd={(name) => (kind === 'subcategory' && !parentId ? { ok: false as const, error: 'Choose the category first.' } : add(kind, name, kind === 'subcategory' ? parentId : undefined))}
       onRename={(id, name) => rename(kind, id, name)}
       onRemove={(id) => remove(kind, id)}
     />
+    {addingCategory && <QuickAddModal kind="category" onClose={() => setAddingCategory(false)} onAdded={(c) => setParentId(c.id)} />}
+    </>
   );
 }

@@ -9,3 +9,24 @@ export const labelDesignSchema = z.object({
   branchName: z.string().trim().max(80),
 });
 export type LabelDesignDto = z.infer<typeof labelDesignSchema>;
+
+/** Drop-down lists a shop can add its own names to. */
+export const LIST_KINDS = ['customer-category', 'district', 'thana', 'marketer', 'employee', 'color', 'size'] as const;
+export type ListKind = (typeof LIST_KINDS)[number];
+
+export const createListOptionSchema = z
+  .object({
+    kind: z.enum(LIST_KINDS),
+    name: z.string().trim().min(1, 'Name is required').max(40),
+    /** A thana: the district it is in. */
+    parent: z.string().trim().max(40).default(''),
+  })
+  .refine((o) => (o.kind === 'thana') === !!o.parent, { path: ['parent'], message: 'A thana needs its district, and nothing else has one' });
+export type CreateListOptionDto = z.infer<typeof createListOptionSchema>;
+
+export interface ListOptionDto {
+  id: string;
+  kind: ListKind;
+  name: string;
+  parent: string;
+}

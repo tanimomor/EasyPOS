@@ -47,17 +47,26 @@ export interface Option {
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   options: Option[];
   placeholder?: string;
+  /** Ends the list with "+ Create new"; choosing it calls this and leaves the value as it was. */
+  onCreate?: () => void;
 }
 
-export function Select({ options, placeholder, className, ...rest }: SelectProps) {
+const CREATE_NEW = '__create_new__';
+
+export function Select({ options, placeholder, className, onCreate, onChange, ...rest }: SelectProps) {
   return (
-    <select className={cx('select', className)} {...rest}>
+    <select
+      className={cx('select', className)}
+      onChange={(e) => (onCreate && e.target.value === CREATE_NEW ? onCreate() : onChange?.(e))}
+      {...rest}
+    >
       {placeholder !== undefined && <option value="">{placeholder}</option>}
       {options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
         </option>
       ))}
+      {onCreate && <option value={CREATE_NEW}>+ Create new</option>}
     </select>
   );
 }

@@ -9,15 +9,14 @@ import { Field, Select } from '@/shared/ui/field';
 import { ListFilters } from '@/shared/ui/list-filters';
 import { PageHeader } from '@/shared/ui/page-header';
 import { notInDesign, toastError } from '@/shared/ui/toast';
+import { useListOptions } from '@/shared/lib/list-options-store';
 import { clientsApi } from '../clients-api';
-import { DISTRICTS, THANAS } from '../options';
 import { useRoads } from '../roads-store';
 import type { Client } from '../types';
 
-const ALL_THANAS = Object.values(THANAS).flat();
-
 export function ClientListPage() {
   const { roads } = useRoads();
+  const { names } = useListOptions();
   const [thana, setThana] = useState('');
   const [district, setDistrict] = useState('');
   const [road, setRoad] = useState('');
@@ -84,8 +83,8 @@ export function ClientListPage() {
           onClear={clear}
         >
           <div className="grid grid--3">
-            <Field label="Thana">{(id) => <Select id={id} value={thana} options={[{ value: '', label: 'All Thana' }, ...ALL_THANAS.map((t) => ({ value: t, label: t }))]} onChange={(e) => setThana(e.target.value)} />}</Field>
-            <Field label="District">{(id) => <Select id={id} value={district} options={[{ value: '', label: 'All District' }, ...DISTRICTS.map((d) => ({ value: d, label: d }))]} onChange={(e) => setDistrict(e.target.value)} />}</Field>
+            <Field label="Thana">{(id) => <Select id={id} value={thana} options={[{ value: '', label: 'All Thana' }, ...names('thana').map((t) => ({ value: t, label: t }))]} onChange={(e) => setThana(e.target.value)} />}</Field>
+            <Field label="District">{(id) => <Select id={id} value={district} options={[{ value: '', label: 'All District' }, ...names('district').map((d) => ({ value: d, label: d }))]} onChange={(e) => setDistrict(e.target.value)} />}</Field>
             <Field label="Route">{(id) => <Select id={id} value={road} options={[{ value: '', label: 'All Route' }, ...roads.map((r) => ({ value: r.id, label: r.name }))]} onChange={(e) => setRoad(e.target.value)} />}</Field>
           </div>
         </ListFilters>

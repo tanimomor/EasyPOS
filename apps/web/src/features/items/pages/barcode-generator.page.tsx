@@ -1,5 +1,7 @@
 import { Box, Building2, CircleAlert, Printer, RefreshCw, SlidersHorizontal, Tag, FileText, Type, Plus, Save, DollarSign, LayoutGrid, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useListOptions } from '@/shared/lib/list-options-store';
+import { AddNameModal } from '@/shared/ui/add-name-modal';
 import { Button } from '@/shared/ui/button';
 import { Field, NumberInput, Select, TextInput, Check } from '@/shared/ui/field';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
@@ -10,8 +12,6 @@ import { useLabelDesign } from '../label-design-store';
 import { A4_SHEET, cellSize, printRoll, printSheet, type Label, type SheetSettings } from '../label';
 import type { Item, LabelDesign } from '../types';
 
-const COLORS = ['Red', 'Blue', 'Black', 'White', 'Green'];
-const SIZES = ['S', 'M', 'L', 'XL'];
 const LINES = [
   ['department', 'Department', Building2],
   ['branch', 'Branch', Box],
@@ -51,6 +51,8 @@ export function BarcodeGeneratorPage() {
   const [item, setItem] = useState<Item | null>(null);
   const [color, setColor] = useState('');
   const [size, setSize] = useState('');
+  const { names, add: addName } = useListOptions();
+  const [adding, setAdding] = useState<'color' | 'size' | null>(null);
   const [footer, setFooter] = useState('No Change without receipt');
   const [copies, setCopies] = useState(1);
   const [rows, setRows] = useState<Row[]>([]);
@@ -142,8 +144,8 @@ export function BarcodeGeneratorPage() {
                 <Field label="Color / Size" note="(prints on its own line)">
                   {() => (
                     <div className="grid grid--2">
-                      <Select aria-label="Color" placeholder="— Color —" value={color} options={COLORS.map((c) => ({ value: c, label: c }))} onChange={(e) => setColor(e.target.value)} />
-                      <Select aria-label="Size" placeholder="— Size —" value={size} options={SIZES.map((s) => ({ value: s, label: s }))} onChange={(e) => setSize(e.target.value)} />
+                      <Select aria-label="Color" placeholder="— Color —" value={color} options={names('color').map((c) => ({ value: c, label: c }))} onCreate={() => setAdding('color')} onChange={(e) => setColor(e.target.value)} />
+                      <Select aria-label="Size" placeholder="— Size —" value={size} options={names('size').map((s) => ({ value: s, label: s }))} onCreate={() => setAdding('size')} onChange={(e) => setSize(e.target.value)} />
                     </div>
                   )}
                 </Field>
@@ -311,6 +313,9 @@ export function BarcodeGeneratorPage() {
           Bulk Select & Print
         </Button>
       </div>
+      {adding && (
+        <AddNameModal label={adding === 'color' ? 'Color' : 'Size'} onSave={(name) => addName(adding, name)} onAdded={adding === 'color' ? setColor : setSize} onClose={() => setAdding(null)} />
+      )}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { labelDesignSchema } from '@easypos/shared';
+import { createListOptionSchema, labelDesignSchema } from '@easypos/shared';
 import { Router, type RequestHandler } from 'express';
 import { authorize } from '../../middleware/authorize';
 import { tenant } from '../../middleware/tenant';
@@ -11,5 +11,8 @@ export function settingRoutes({ controller, authenticate }: { controller: Settin
   router.get('/label-design', authorize('product.read'), controller.getLabelDesign);
   // The label design belongs to the items, so whoever may change items may change it.
   router.put('/label-design', authorize('product.write'), validateBody(labelDesignSchema), controller.saveLabelDesign);
+  // These names are picked on the client and sales screens, so whoever may add a client may add one.
+  router.get('/list-options', authorize('customer.read'), controller.listOptions);
+  router.post('/list-options', authorize('customer.write'), validateBody(createListOptionSchema), controller.addOption);
   return router;
 }

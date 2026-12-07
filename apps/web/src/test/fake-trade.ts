@@ -31,6 +31,7 @@ export function fakeTrade(products: ProductDto[], json: Json, err: Err): FakeTra
     client('Rahim Store', 'customer', { creditLimit: 500000, balance: 120000, roadId: 'road-1' }),
   ];
   const cards: Array<Record<string, unknown>> = [];
+  const listOptions: Array<Record<string, unknown>> = [];
   const docs: DocumentDto[] = [];
 
   const doc = (kind: string, clientName: string, qty: number, over: Partial<DocumentDto> = {}): DocumentDto => {
@@ -75,6 +76,12 @@ export function fakeTrade(products: ProductDto[], json: Json, err: Err): FakeTra
       const c = client(String(body.name), body.type as ClientDto['type'], { ...(body as Partial<ClientDto>), balance: Number(body.openingBalance ?? 0) });
       clients.unshift(c);
       return json(201, c);
+    }
+    if (path === '/settings/list-options') {
+      if (method === 'GET') return json(200, listOptions);
+      const option = { id: `opt-${n++}`, parent: '', ...body };
+      listOptions.push(option);
+      return json(201, option);
     }
     if (path === '/clients/next-code') return json(200, { invoiceNo: `C-202612.${n}.1` });
     if (path === '/clients/stats') return json(200, { customers: clients.filter((c) => c.type !== 'supplier').length, suppliers: clients.filter((c) => c.type !== 'customer').length });

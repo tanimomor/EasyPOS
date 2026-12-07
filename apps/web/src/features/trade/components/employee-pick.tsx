@@ -1,19 +1,19 @@
+import { useState } from 'react';
+import { useListOptions } from '@/shared/lib/list-options-store';
+import { AddNameModal } from '@/shared/ui/add-name-modal';
 import { Field, Select, TextInput } from '@/shared/ui/field';
-
-/** A fixed list until the Employee screens exist. */
-const EMPLOYEES = [
-  { id: 'E-01', name: 'Amzad' },
-  { id: 'E-02', name: 'Rakib' },
-  { id: 'E-03', name: 'Sumon' },
-];
 
 /** "Select Employee" and the read-only "Employee ID" beside it. */
 export function EmployeePick({ value, onChange }: { value: string; onChange: (name: string) => void }) {
-  const emp = EMPLOYEES.find((x) => x.name === value);
+  const { names, add } = useListOptions();
+  const [adding, setAdding] = useState(false);
+  const employees = names('employee');
+  const at = employees.indexOf(value);
   return (
     <div className="grid emp">
-      <Field label="Select Employee">{(id) => <Select id={id} placeholder="Select" value={value} options={EMPLOYEES.map((x) => ({ value: x.name, label: x.name }))} onChange={(e) => onChange(e.target.value)} />}</Field>
-      <Field label="Employee ID">{(id) => <TextInput id={id} readOnly value={emp?.id ?? ''} />}</Field>
+      <Field label="Select Employee">{(id) => <Select id={id} placeholder="Select" value={value} options={employees.map((n) => ({ value: n, label: n }))} onCreate={() => setAdding(true)} onChange={(e) => onChange(e.target.value)} />}</Field>
+      <Field label="Employee ID">{(id) => <TextInput id={id} readOnly value={at < 0 ? '' : `E-${String(at + 1).padStart(2, '0')}`} />}</Field>
+      {adding && <AddNameModal label="Employee" onSave={(name) => add('employee', name)} onAdded={onChange} onClose={() => setAdding(false)} />}
     </div>
   );
 }

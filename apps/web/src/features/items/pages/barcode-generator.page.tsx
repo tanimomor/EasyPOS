@@ -1,11 +1,12 @@
 import { Box, Building2, CircleAlert, Printer, RefreshCw, SlidersHorizontal, Tag, FileText, Type, Plus, Save, DollarSign, LayoutGrid, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Field, NumberInput, Select, TextInput, Check } from '@/shared/ui/field';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
 import { ItemPicker } from '../components/item-picker';
 import { LabelPreview } from '../components/label-preview';
-import { nameOf, useItemsStore } from '../items-store';
+import { nameOf, useGroups } from '../groups-store';
+import { useLabelDesign } from '../label-design-store';
 import { A4_SHEET, cellSize, printRoll, printSheet, type Label, type SheetSettings } from '../label';
 import type { Item, LabelDesign } from '../types';
 
@@ -27,6 +28,12 @@ const SIZE_FIELDS = [
   ['footer', 'Footer'],
 ] as const;
 
+const START_DESIGN: LabelDesign = {
+  lines: { department: false, branch: true, name: true, price: true, footer: false },
+  fontSize: { department: 6, branch: 12, name: 12, price: 10, code: 8, footer: 10 },
+  branchName: '',
+};
+
 interface Row {
   key: number;
   item: Item;
@@ -39,7 +46,8 @@ interface Row {
 let rowKey = 1;
 
 export function BarcodeGeneratorPage() {
-  const { departments, labelDesign, saveLabelDesign } = useItemsStore();
+  const { departments } = useGroups();
+  const saved = useLabelDesign();
   const [item, setItem] = useState<Item | null>(null);
   const [color, setColor] = useState('');
   const [size, setSize] = useState('');
@@ -47,7 +55,11 @@ export function BarcodeGeneratorPage() {
   const [copies, setCopies] = useState(1);
   const [rows, setRows] = useState<Row[]>([]);
   const [generated, setGenerated] = useState(false);
-  const [design, setDesign] = useState<LabelDesign>(labelDesign);
+  // The saved design arrives from the server; until then the screen shows the starting one.
+  const [design, setDesign] = useState<LabelDesign>(START_DESIGN);
+  useEffect(() => {
+    if (saved.design) setDesign(saved.design);
+  }, [saved.design]);
   const [roll, setRoll] = useState({ width: 38, height: 25, qty: 1 });
   const [sheet, setSheet] = useState<SheetSettings>(A4_SHEET);
 
@@ -233,9 +245,10 @@ export function BarcodeGeneratorPage() {
                   variant="primary"
                   small
                   icon={<Save size={15} />}
-                  onClick={() => {
-                    saveLabelDesign(design);
-                    toast('Label design saved for this branch.');
+                  onClick={async () => {
+                    const r = await saved.save(design);
+                    if (r.ok) toast('Label design saved for this branch.');
+                    else toastError(r.error);
                   }}
                 >
                   Save (Font + Options)

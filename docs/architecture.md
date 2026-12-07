@@ -147,6 +147,18 @@ kebab-case, a dot and the role before the extension:
 
 Classes and React components are PascalCase (`ProductService`, `ProductCard`); a component's file is `product-card.tsx`, a hook's is `use-products.ts`, a page's is `product-list.page.tsx`.
 
+## Running it locally
+
+```bash
+docker compose up -d --wait          # PostgreSQL
+cp apps/api/.env.example apps/api/.env   # then put a 32+ character JWT_SECRET in it
+npm run db:migrate
+npm run dev:api                      # http://localhost:4000
+npm run dev:web                      # http://localhost:5173, passes /api to the API
+```
+
+Open `/register` to make a shop, then add items. The web app asks the API for every Items screen; the first Items screens use no made-up data. Clients, Purchase, Sales and the Dashboard's sales figures are still made-up data until their APIs exist (a purchase or a sale made there does not move the real stock). A password needs at least 4 characters.
+
 ## Checks
 
 ```bash

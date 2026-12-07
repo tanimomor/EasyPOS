@@ -1,4 +1,6 @@
 import { Bell, ChevronDown, ChevronsLeft, ChevronsRight, CircleHelp, Languages, LogOut, Mail, Monitor, Plus, ReceiptText, Search } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/features/auth/auth-store';
 import { ButtonLink, Button } from '@/shared/ui/button';
 import { notInDesign } from '@/shared/ui/toast';
 
@@ -18,6 +20,9 @@ function DropdownButton({ label, icon }: { label: string; icon?: React.ReactNode
 }
 
 export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
+  const navigate = useNavigate();
+  const shop = useAuth((s) => s.tenant?.name) ?? 'My shop';
+  const signOut = useAuth((s) => s.signOut);
   return (
     <header className="topbar">
       <button type="button" className="topbar__collapse" aria-label={sidebarOpen ? 'Close the menu' : 'Open the menu'} onClick={onToggleSidebar}>
@@ -46,7 +51,7 @@ export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
           Reports
         </ButtonLink>
         <DropdownButton label="Help" icon={<CircleHelp size={15} aria-hidden="true" />} />
-        <DropdownButton label="Main store" />
+        <DropdownButton label={shop} />
         <DropdownButton label="A5" />
         <DropdownButton label="En" icon={<Languages size={15} aria-hidden="true" />} />
         <Button variant="outline" small icon={<Bell size={15} aria-hidden="true" />} aria-label="Notifications" onClick={() => notInDesign('Notifications')} />
@@ -56,7 +61,7 @@ export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
             0
           </span>
         </span>
-        <Button variant="soft" small icon={<LogOut size={15} aria-hidden="true" />} aria-label="Sign out" onClick={() => notInDesign('Sign out')} />
+        <Button variant="soft" small icon={<LogOut size={15} aria-hidden="true" />} aria-label="Sign out" onClick={() => void signOut().then(() => navigate('/sign-in', { replace: true }))} />
       </div>
     </header>
   );

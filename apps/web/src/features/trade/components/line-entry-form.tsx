@@ -1,6 +1,6 @@
 import { CirclePlus, Scissors } from 'lucide-react';
 import { useEffect, useImperativeHandle, useState, type ReactNode, type Ref } from 'react';
-import { ItemPicker, nameOf, useItemsStore, type Item } from '@/features/items';
+import { ItemPicker, nameOf, useGroups, type Item } from '@/features/items';
 import { Button } from '@/shared/ui/button';
 import { Field, NumberInput, TextInput } from '@/shared/ui/field';
 import { toastError } from '@/shared/ui/toast';
@@ -34,7 +34,7 @@ let lineKey = 1;
 
 /** The strip above every invoice list: find an item, fill its numbers, press Add (or Cut to take the chosen row out). */
 export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCut, extraButtons, returnMode, apiRef }: Props) {
-  const units = useItemsStore((s) => s.units);
+  const { units, categories } = useGroups();
   const [item, setItem] = useState<Item | null>(null);
   const [qty, setQty] = useState(0);
   const [damage, setDamage] = useState(0);
@@ -80,6 +80,7 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
       code: item.code,
       name: item.name,
       unit: nameOf(units, item.unitId),
+      category: nameOf(categories, item.categoryId),
       qty: returnMode ? -Math.abs(qty) : qty,
       damageQty: damage,
       price,

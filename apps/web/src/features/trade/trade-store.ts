@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { useClientsStore, clientsOf } from '@/features/clients';
-import { useItemsStore } from '@/features/items';
 import { isoDate } from '@/shared/lib/format';
 import { fail, ok, type Result } from '@/shared/lib/result';
 import { totalsOf } from './calc';
@@ -137,22 +136,12 @@ const currentBalance = (clientId: string) => {
   return client ? client.opening + c.ledger.filter((l) => l.clientId === clientId).reduce((a, l) => a + l.amount, 0) : 0;
 };
 
-/** Stock and the client's account. Lines are only added, never edited. */
+/**
+ * The client's account. Lines are only added, never edited.
+ * Purchases and sales are made-up documents for now: they do not move the shop's real stock, which comes from the Items API.
+ */
 function applyEffects(doc: Doc) {
-  const items = useItemsStore.getState();
   const clients = useClientsStore.getState();
-  const stockSign: Partial<Record<DocKind, 1 | -1>> = { purchase: 1, 'purchase-return': -1, sale: -1, 'sales-return': 1 };
-  const sign = stockSign[doc.kind];
-  if (sign) {
-    for (const l of doc.lines) {
-      const item = items.items.find((i) => i.id === l.itemId);
-      if (!item || item.nonCountStock) continue;
-      // Damaged pieces of a sales return do not go back on the shelf.
-      const moved = doc.kind === 'purchase-return' ? l.qty + l.damageQty : l.qty;
-      items.adjustStock(l.itemId, sign * moved);
-      if (doc.kind === 'purchase') items.setPrices(l.itemId, { purchasePrice: l.price, salesPrice: l.rsPrice, wholesalePrice: l.wsPrice });
-    }
-  }
   if (!doc.clientId) return;
   const add = (kind: 'sale' | 'sale-return' | 'receipt' | 'purchase' | 'purchase-return' | 'payment', amount: number) => {
     if (amount !== 0) clients.addLedger({ clientId: doc.clientId, date: doc.date || isoDate(), kind, ref: doc.invoiceNo, amount });

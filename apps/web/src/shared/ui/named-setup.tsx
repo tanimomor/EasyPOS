@@ -19,9 +19,11 @@ export interface NamedSetupProps {
   hint: string;
   list: Array<{ id: string; name: string }>;
   guide?: boolean;
-  onAdd: (name: string) => Result<unknown>;
-  onRename: (id: string, name: string) => Result;
-  onRemove: (id: string) => Result;
+  onAdd: (name: string) => Result<unknown> | Promise<Result<unknown>>;
+  onRename: (id: string, name: string) => Result | Promise<Result>;
+  onRemove: (id: string) => Result | Promise<Result>;
+  /** Shown instead of the list while it loads, or when it could not load. */
+  listState?: { loading?: boolean; error?: string };
 }
 
 /**
@@ -29,7 +31,7 @@ export interface NamedSetupProps {
  * Choosing a name in the list puts it in the box; saving then renames it instead of adding.
  * Category, Company, Department, Unit and Road are all this screen.
  */
-export function NamedSetup({ title, description, label, boxLabel, rightTitle, primary, hint, list, guide, onAdd, onRename, onRemove }: NamedSetupProps) {
+export function NamedSetup({ title, description, label, boxLabel, rightTitle, primary, hint, list, guide, onAdd, onRename, onRemove, listState }: NamedSetupProps) {
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -41,16 +43,21 @@ export function NamedSetup({ title, description, label, boxLabel, rightTitle, pr
     setError('');
   };
 
-  const save = () => {
-    const result = selected ? onRename(selected, name) : onAdd(name);
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    if (busy) return;
+    setBusy(true);
+    const result = await (selected ? onRename(selected, name) : onAdd(name));
+    setBusy(false);
     if (!result.ok) return setError(result.error);
     toast(selected ? `${label} renamed.` : `${label} added.`);
     reset();
   };
 
-  const remove = () => {
+  const remove = async () => {
     if (!selected) return toastError(`Choose a ${label.toLowerCase()} from the list first.`);
-    const result = onRemove(selected);
+    const result = await onRemove(selected);
     if (!result.ok) return toastError(result.error);
     toast(`${label} deleted.`);
     reset();
@@ -65,7 +72,7 @@ export function NamedSetup({ title, description, label, boxLabel, rightTitle, pr
             className="stack"
             onSubmit={(e) => {
               e.preventDefault();
-              save();
+              void save();
             }}
           >
             <Field label={box} required hint={hint}>
@@ -89,10 +96,10 @@ export function NamedSetup({ title, description, label, boxLabel, rightTitle, pr
               </p>
             )}
             <div className="row">
-              <Button variant="dark" type="submit" icon={<Save size={16} />}>
+              <Button variant="dark" type="submit" disabled={busy} icon={<Save size={16} />}>
                 {primary}
               </Button>
-              <Button variant="soft" icon={<Trash2 size={16} />} onClick={remove}>
+              <Button variant="soft" icon={<Trash2 size={16} />} onClick={() => void remove()}>
                 Delete
               </Button>
               <Button variant="success" icon={<Plus size={16} />} onClick={reset}>
@@ -110,6 +117,25 @@ export function NamedSetup({ title, description, label, boxLabel, rightTitle, pr
               </tr>
             </thead>
             <tbody>
+              {listState?.loading && (
+                <tr>
+                  <td className="table__empty" role="status">
+                    Loading...
+                  </td>
+                </tr>
+              )}
+              {listState?.error && (
+                <tr>
+                  <td className="table__empty" role="alert">
+                    {listState.error}
+                  </td>
+                </tr>
+              )}
+              {!listState?.loading && !listState?.error && list.length === 0 && (
+                <tr>
+                  <td className="table__empty">Nothing added yet</td>
+                </tr>
+              )}
               {list.map((n) => (
                 <tr key={n.id}>
                   <td>

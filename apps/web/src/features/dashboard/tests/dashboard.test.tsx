@@ -1,9 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetClientsStore } from '@/features/clients';
-import { resetItemsStore } from '@/features/items/items-store';
+import { installFakeApi } from '@/test/fake-api';
+import { resetGroupsStore } from '@/features/items/groups-store';
+import { afterEach, vi } from 'vitest';
 import { resetTradeStore, useTradeStore } from '@/features/trade/trade-store';
 import { isoDate } from '@/shared/lib/format';
 import { ALL_ENTRIES, ALL_MENUS, DEFAULT_FAVORITES, findEntry } from '@/shell/all-menus';
@@ -17,7 +19,8 @@ const show = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter
 const docs = () => useTradeStore.getState().docs;
 
 beforeEach(() => {
-  resetItemsStore();
+  installFakeApi();
+  resetGroupsStore();
   resetClientsStore();
   resetTradeStore();
   resetPrefs();
@@ -65,7 +68,7 @@ describe('dashboard data', () => {
     expect(inPeriod('2000-01-01', 'All time', today)).toBe(true);
   });
   it('category sales and the customers overview count only what sold', () => {
-    expect(categorySales(docs(), () => 'X', 'Today', today)).toEqual([]);
+    expect(categorySales(docs(), 'Today', today)).toEqual([]);
     expect(customersOverview(docs(), 'Monthly', today).sales).toBeGreaterThan(0);
   });
 });
@@ -114,7 +117,7 @@ describe('Dashboard', () => {
   it('shows the first-steps card with 3/4 and hides it on request', async () => {
     const user = userEvent.setup();
     show(<DashboardPage />);
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3');
+    await waitFor(() => expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3'));
     await user.click(screen.getByRole('button', { name: 'আর দেখাবেন না' }));
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
@@ -132,10 +135,10 @@ describe('Dashboard', () => {
     await user.click(screen.getByRole('button', { name: '1M' }));
     expect(screen.getAllByRole('img').some((i) => i.getAttribute('aria-label')?.includes('for 1M'))).toBe(true);
   });
-  it('low stock lists the empty and negative items first', () => {
+  it('low stock lists the empty and negative items first', async () => {
     show(<DashboardPage />);
     const card = screen.getByLabelText('Low Stock Products');
-    expect(within(card).getByText('Nagra-ADC')).toBeInTheDocument();
+    expect(await within(card).findByText('Nagra-ADC')).toBeInTheDocument();
   });
   it('the Expenses tab says it is not in the design', async () => {
     const user = userEvent.setup();
@@ -144,3 +147,5 @@ describe('Dashboard', () => {
     expect(screen.getByText(/not in the design yet/i)).toBeInTheDocument();
   });
 });
+
+afterEach(() => vi.unstubAllGlobals());

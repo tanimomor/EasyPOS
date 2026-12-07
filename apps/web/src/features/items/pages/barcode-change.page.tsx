@@ -1,27 +1,40 @@
+import type { BarcodeChangeDto } from '@easypos/shared';
 import { Camera, Repeat } from 'lucide-react';
 import { useState } from 'react';
+import { messageOf } from '@/shared/api/http';
+import { formatFixed } from '@/shared/lib/format';
+import { usePaged } from '@/shared/lib/use-paged';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { DataTable } from '@/shared/ui/data-table';
 import { Field, TextInput } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
-import { formatFixed } from '@/shared/lib/format';
 import { ItemPicker } from '../components/item-picker';
-import { useItemsStore } from '../items-store';
+import { productsApi } from '../items-api';
+import type { Item } from '../types';
 
 export function BarcodeChangePage() {
-  const { items, barcodeChanges, changeItemCode } = useItemsStore();
-  const [itemId, setItemId] = useState('');
+  const [item, setItem] = useState<Item | null>(null);
   const [newCode, setNewCode] = useState('');
-  // Read the item again from the store so its code is the current one after a change.
-  const item = items.find((i) => i.id === itemId);
+  const [busy, setBusy] = useState(false);
+  const table = usePaged<BarcodeChangeDto>((p) => productsApi.barcodeChanges(p));
 
-  const change = () => {
-    const r = changeItemCode(itemId, newCode);
-    if (!r.ok) return toastError(r.error);
-    toast(`Barcode changed to ${r.value.newCode}.`);
-    setNewCode('');
+  const change = async () => {
+    if (!item) return toastError('Choose an item first.');
+    if (busy) return;
+    setBusy(true);
+    try {
+      const line = await productsApi.changeCode(item.id, newCode);
+      toast(`Barcode changed to ${line.newCode}.`);
+      setItem({ ...item, code: line.newCode });
+      setNewCode('');
+      table.reload();
+    } catch (err) {
+      toastError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -30,7 +43,7 @@ export function BarcodeChangePage() {
       <div className="stack">
         <Card>
           <div className="stack">
-            <ItemPicker onSelect={(i) => setItemId(i.id)} />
+            <ItemPicker onSelect={setItem} />
             <div className="grid grid--3">
               <Field label="Item Name">{(id) => <TextInput id={id} readOnly value={item?.name ?? ''} />}</Field>
               <Field label="Current Item Code">{(id) => <TextInput id={id} readOnly value={item?.code ?? ''} />}</Field>
@@ -53,23 +66,27 @@ export function BarcodeChangePage() {
                 <p className="barcode__figure barcode__figure--success">{item ? formatFixed(item.salesPrice) : '0.00'}</p>
               </div>
               <div className="barcode__go">
-                <Button variant="success" icon={<Repeat size={16} />} onClick={change}>Change Barcode</Button>
+                <Button variant="success" disabled={busy} icon={<Repeat size={16} />} onClick={() => void change()}>
+                  Change Barcode
+                </Button>
               </div>
             </div>
           </div>
         </Card>
         <Card>
           <DataTable
-            rows={barcodeChanges}
+            rows={table.rows}
             rowKey={(r) => r.id}
+            empty="No barcode has been changed yet"
+            remote={{ ...table, onPage: table.setPage, onSize: table.setSize, onSearch: table.setSearch, onRetry: table.reload }}
             columns={[
-              { header: 'Item Code', cell: (r) => <span className="code">{r.itemCode}</span>, text: (r) => r.itemCode },
-              { header: 'Item Name', cell: (r) => r.itemName, text: (r) => r.itemName },
-              { header: 'First ICode', cell: (r) => <span className="code">{r.firstCode}</span>, text: (r) => r.firstCode },
-              { header: 'Previous ICode', cell: (r) => <span className="code">{r.previousCode}</span>, text: (r) => r.previousCode },
-              { header: 'New ICode', cell: (r) => <span className="code">{r.newCode}</span>, text: (r) => r.newCode },
-              { header: 'Entry By', cell: (r) => r.entryBy, text: (r) => r.entryBy },
-              { header: 'Branch Name', cell: (r) => r.branch, text: (r) => r.branch },
+              { header: 'Item Code', cell: (r) => <span className="code">{r.newCode}</span> },
+              { header: 'Item Name', cell: (r) => r.itemName },
+              { header: 'First ICode', cell: (r) => <span className="code">{r.firstCode}</span> },
+              { header: 'Previous ICode', cell: (r) => <span className="code">{r.previousCode}</span> },
+              { header: 'New ICode', cell: (r) => <span className="code">{r.newCode}</span> },
+              { header: 'Entry By', cell: (r) => r.entryBy },
+              { header: 'Branch Name', cell: (r) => r.branch },
             ]}
           />
         </Card>

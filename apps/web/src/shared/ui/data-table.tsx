@@ -11,6 +11,20 @@ export interface Column<T> {
   text?: (row: T) => string;
 }
 
+/** Pass this when the server pages and searches: the table then only shows what it is given and says what the person asked for. */
+export interface RemoteTable {
+  page: number;
+  pages: number;
+  size: number;
+  search: string;
+  loading: boolean;
+  error: string;
+  onPage: (n: number) => void;
+  onSize: (n: number) => void;
+  onSearch: (text: string) => void;
+  onRetry: () => void;
+}
+
 interface DataTableProps<T> {
   columns: Column<T>[];
   rows: T[];
@@ -19,6 +33,7 @@ interface DataTableProps<T> {
   empty?: string;
   /** Hide the "Show N entries" and "Search:" row. */
   bare?: boolean;
+  remote?: RemoteTable;
 }
 
 /** The whole page window for the pager: ‹ 1 2 3 4 5 ... 10 › */
@@ -33,20 +48,26 @@ function pageWindow(current: number, pages: number): Array<number | '…'> {
   return out;
 }
 
-export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 100], empty = 'No data available in table', bare }: DataTableProps<T>) {
-  const [size, setSize] = useState(pageSizes[0]!);
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
+export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 100], empty = 'No data available in table', bare, remote }: DataTableProps<T>) {
+  const [localSize, setLocalSize] = useState(pageSizes[0]!);
+  const [localQuery, setLocalQuery] = useState('');
+  const [localPage, setLocalPage] = useState(1);
+  const size = remote ? remote.size : localSize;
+  const query = remote ? remote.search : localQuery;
+  const setSize = remote ? remote.onSize : setLocalSize;
+  const setQuery = remote ? remote.onSearch : setLocalQuery;
+  const setPage = remote ? remote.onPage : setLocalPage;
+  const page = remote ? remote.page : localPage;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return rows;
+    if (remote || !q) return rows;
     return rows.filter((r) => columns.some((c) => c.text?.(r).toLowerCase().includes(q)));
   }, [rows, query, columns]);
 
-  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  const pages = remote ? remote.pages : Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
-  const visible = filtered.slice((current - 1) * size, current * size);
+  const visible = remote ? filtered : filtered.slice((current - 1) * size, current * size);
 
   return (
     <section className="card table-card">
@@ -97,7 +118,24 @@ export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 1
             </tr>
           </thead>
           <tbody>
-            {visible.length === 0 && (
+            {remote?.error && (
+              <tr>
+                <td className="table__empty" colSpan={columns.length} role="alert">
+                  {remote.error}{' '}
+                  <button type="button" className="linkish" onClick={remote.onRetry}>
+                    Try again
+                  </button>
+                </td>
+              </tr>
+            )}
+            {remote?.loading && visible.length === 0 && !remote.error && (
+              <tr>
+                <td className="table__empty" colSpan={columns.length} role="status">
+                  Loading...
+                </td>
+              </tr>
+            )}
+            {visible.length === 0 && !remote?.loading && !remote?.error && (
               <tr>
                 <td className="table__empty" colSpan={columns.length}>
                   {empty}

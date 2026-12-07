@@ -1,8 +1,8 @@
 import { Calendar, CircleAlert, FileText, Gift, Info, Package, Rocket, ShoppingCart, Truck, TrendingUp, UserCheck, Users, Wallet, ShoppingBag, RotateCcw, ArrowUpLeft, ArrowDownRight, Flag, Layers } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { balanceOf, isCustomer, useClientsStore } from '@/features/clients';
-import { useItemsStore } from '@/features/items';
+import { productsApi, type Item } from '@/features/items';
 import { useTradeStore, type Doc } from '@/features/trade';
 import { cx } from '@/shared/lib/cx';
 import { formatFixed, formatNumber, isoDate } from '@/shared/lib/format';
@@ -80,8 +80,13 @@ function GettingStarted({ steps }: { steps: Array<{ text: string; done: boolean;
 
 export function DashboardPage() {
   const docs = useTradeStore((s) => s.docs);
-  const items = useItemsStore((s) => s.items);
-  const categories = useItemsStore((s) => s.categories);
+  // The items come from the server: the five with the least stock, and the counts.
+  const [lowStock, setLowStock] = useState<Item[] | null>(null);
+  const [counts, setCounts] = useState<{ products: number; categories: number } | null>(null);
+  useEffect(() => {
+    productsApi.list({ page: 1, limit: 5, sort: 'stock', flags: ['active'] }).then((p) => setLowStock(p.items)).catch(() => setLowStock([]));
+    productsApi.stats().then(setCounts).catch(() => setCounts({ products: 0, categories: 0 }));
+  }, []);
   const clientsState = useClientsStore();
   const { hideStart, reportSeen, markReportSeen } = usePrefs();
   const today = isoDate();
@@ -99,7 +104,6 @@ export function DashboardPage() {
   const series = useMemo(() => rangeSeries(docs, range, today), [docs, range, today]);
   const places = useMemo(() => new Map(clientsState.clients.map((c) => [c.id, c.district || c.address] as const)), [clientsState.clients]);
   const sold = useMemo(() => topSelling(docs), [docs]);
-  const lowStock = useMemo(() => [...items].filter((i) => i.active).sort((a, b) => a.stock - b.stock).slice(0, 5), [items]);
   const recent = useMemo(() => recentSaleLines(docs, recentOrder), [docs, recentOrder]);
   const stats = useMemo(() => monthly(docs, year), [docs, year]);
   const prevStats = useMemo(() => monthly(docs, String(Number(year) - 1)), [docs, year]);
@@ -108,8 +112,7 @@ export function DashboardPage() {
     () => clientsState.clients.map((c) => ({ c, due: balanceOf(clientsState, c.id) })).filter((x) => x.due > 0).sort((a, b) => b.due - a.due).slice(0, 4),
     [clientsState],
   );
-  const catOf = useMemo(() => new Map(items.map((i) => [i.id, categories.find((c) => c.id === i.categoryId)?.name ?? ''])), [items, categories]);
-  const cats = useMemo(() => categorySales(docs, (id) => catOf.get(id) ?? '', catPeriod, today), [docs, catOf, catPeriod, today]);
+  const cats = useMemo(() => categorySales(docs, catPeriod, today), [docs, catPeriod, today]);
   const ov = useMemo(() => customersOverview(docs, overview, today), [docs, overview, today]);
 
   const pendingDeliveries = docs.filter((d) => isSale(d) && !d.delivered).length;
@@ -117,7 +120,7 @@ export function DashboardPage() {
   const tabRows = docs.filter((d) => (tab === 'Sales' ? isSale(d) : tab === 'Purchase' ? d.kind === 'purchase' : false)).slice(0, 5);
 
   const steps = [
-    { text: '১. প্রথম আইটেম যোগ করুন', done: items.length > 0, to: '/inventory/item/add-item' },
+    { text: '১. প্রথম আইটেম যোগ করুন', done: (counts?.products ?? 0) > 0, to: '/inventory/item/add-item' },
     { text: '২. কাস্টমার যোগ করুন', done: clientsState.clients.some(isCustomer), to: '/client/add' },
     { text: '৩. প্রথম বিক্রয় করুন', done: docs.some(isSale), to: '/sales/add' },
     { text: '৪. বিক্রয় রিপোর্ট দেখুন', done: reportSeen, to: '/reports', onClick: markReportSeen },
@@ -266,7 +269,9 @@ export function DashboardPage() {
 
         <SectionCard icon={CircleAlert} tone="red" title="Low Stock Products" actions={<ReportLink />}>
           <ul className="dlist">
-            {lowStock.map((i) => (
+            {lowStock === null && <li className="muted">Loading...</li>}
+            {lowStock?.length === 0 && <li className="muted">No items yet.</li>}
+            {lowStock?.map((i) => (
               <li key={i.id}>
                 <div>
                   <b>{i.name}</b>
@@ -430,10 +435,10 @@ export function DashboardPage() {
             <h3>Category Statistics</h3>
             <ul className="dstats">
               <li>
-                <span className="dot dot--lav" aria-hidden="true" /> Total Number Of Categories <b>{categories.length}</b>
+                <span className="dot dot--lav" aria-hidden="true" /> Total Number Of Categories <b>{counts?.categories ?? 0}</b>
               </li>
               <li>
-                <span className="dot dot--brand" aria-hidden="true" /> Total Number Of Products <b>{items.length}</b>
+                <span className="dot dot--brand" aria-hidden="true" /> Total Number Of Products <b>{counts?.products ?? 0}</b>
               </li>
             </ul>
           </div>

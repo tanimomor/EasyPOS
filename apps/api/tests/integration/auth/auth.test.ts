@@ -27,7 +27,7 @@ describe('opening a shop', () => {
   });
 
   it('refuses a weak password, a bad email and a bad shop code, saying which field', async () => {
-    const weak = await registerShop(t.app, { password: 'short' }).expect(400);
+    const weak = await registerShop(t.app, { password: 'abc' }).expect(400);
     expect(weak.body.error.code).toBe('validation_error');
     expect(weak.body.error.details[0].path).toBe('password');
     await registerShop(t.app, { email: 'not-an-email' }).expect(400);
@@ -36,7 +36,7 @@ describe('opening a shop', () => {
   });
 
   it('leaves nothing behind when it fails', async () => {
-    await registerShop(t.app, { password: 'short' }).expect(400);
+    await registerShop(t.app, { password: 'abc' }).expect(400);
     await registerShop(t.app).expect(201);
   });
 });

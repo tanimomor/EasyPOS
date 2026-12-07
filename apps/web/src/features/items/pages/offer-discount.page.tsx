@@ -1,5 +1,5 @@
 import { Check as TickIcon, Percent, Send } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { Field, NumberInput, TextInput } from '@/shared/ui/field';
@@ -8,29 +8,46 @@ import { toast, toastError } from '@/shared/ui/toast';
 import { cx } from '@/shared/lib/cx';
 import { formatFixed, isoDate } from '@/shared/lib/format';
 import { ItemPicker } from '../components/item-picker';
-import { makeRef, nameOf, useItemsStore } from '../items-store';
+import { messageOf } from '@/shared/api/http';
+import { nameOf, useGroups } from '../groups-store';
+import { discountsApi } from '../items-api';
+import type { Item } from '../types';
 
 const num = (v: string) => (v === '' ? 0 : Number(v));
 
 export function OfferDiscountPage() {
-  const { discounts, items, companies, categories, addDiscount } = useItemsStore();
+  const { companies, categories } = useGroups();
   const [from, setFrom] = useState(isoDate());
   const [to, setTo] = useState(isoDate());
   const [type, setType] = useState<'item' | 'value'>('item');
-  const [itemId, setItemId] = useState('');
+  const [item, setItem] = useState<Item | null>(null);
   const [percent, setPercent] = useState(0);
-  const item = items.find((i) => i.id === itemId);
-  const amount = item ? Math.round(((item.salesPrice * percent) / 100) * 100) / 100 : 0;
+  const [ref, setRef] = useState('');
+  const [busy, setBusy] = useState(false);
+  // Shown for the person; the server works the real amount out again from the retail price.
+  const amount = item ? Math.round(item.salesPrice * percent) / 100 : 0;
 
-  const ref = makeRef('DI', discounts.length + 7);
+  const loadRef = () => {
+    discountsApi.nextRef().then(setRef).catch((err) => toastError(messageOf(err)));
+  };
+  useEffect(loadRef, []);
 
-  const submit = () => {
+  const submit = async () => {
     if (type === 'value') return toastError('Value Wise offers are not in the design yet.');
-    const r = addDiscount({ fromDate: from, toDate: to, type, itemId: item?.id ?? null, percent, amount });
-    if (!r.ok) return toastError(r.error);
-    toast(`Discount ${r.value.refNo} saved.`);
-    setItemId('');
-    setPercent(0);
+    if (!item) return toastError('Choose the item this discount is for.');
+    if (busy) return;
+    setBusy(true);
+    try {
+      const offer = await discountsApi.create({ fromDate: from, toDate: to, itemId: item.id, percent });
+      toast(`Discount ${offer.refNo} saved.`);
+      setItem(null);
+      setPercent(0);
+      loadRef();
+    } catch (err) {
+      toastError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const types = [
@@ -78,7 +95,7 @@ export function OfferDiscountPage() {
           <Card title="Item Wise Discount">
             <div className="stack">
               <p className="muted">Scan or search the item, then set its discount.</p>
-              <ItemPicker onSelect={(i) => { setItemId(i.id); setPercent(0); }} />
+              <ItemPicker onSelect={(i) => { setItem(i); setPercent(0); }} />
               <div className="offer__selected">
                 <p className="gen__section"><b>SELECTED ITEM</b></p>
                 <div className="grid grid--4">
@@ -109,7 +126,7 @@ export function OfferDiscountPage() {
 
         <div className="card action-bar">
           <span className="muted">Ready</span>
-          <Button variant="success" icon={<Send size={16} />} onClick={submit}>Submit Discount</Button>
+          <Button variant="success" disabled={busy} icon={<Send size={16} />} onClick={() => void submit()}>Submit Discount</Button>
         </div>
       </div>
     </>

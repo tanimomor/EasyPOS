@@ -1,7 +1,9 @@
 import { List, Plus, Printer, RotateCcw, Smartphone, Pause } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useItemsStore } from '@/features/items';
+import { productsApi } from '@/features/items';
+import { imeisApi } from '@/features/items/items-api';
+import { messageOf } from '@/shared/api/http';
 import { Button } from '@/shared/ui/button';
 import { Check, Field, Select } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -15,7 +17,6 @@ export function SalesPage() {
   const e = useEntry('sale');
   const docs = useTradeStore((s) => s.docs);
   const invoiceNo = useTradeStore((s) => s.nextInvoiceNo('sale'));
-  const { items, imeis } = useItemsStore();
   const [clientId, setClientId] = useState('');
   const [employee, setEmployee] = useState('');
   const [orderId, setOrderId] = useState('');
@@ -39,16 +40,21 @@ export function SalesPage() {
   };
 
   /** A serial number finds its item; one that was already sold cannot be sold again. */
-  const findImei = () => {
+  const findImei = async () => {
     const serial = imei.trim();
     if (!serial) return;
-    const rec = imeis.find((r) => r.serial === serial);
-    if (!rec) return toastError(`No IMEI ${serial} is in stock records.`);
-    if (rec.isUsed && !returning) return toastError(`IMEI ${serial} is already sold.`);
-    const item = items.find((i) => i.code === rec.itemCode);
-    if (!item) return toastError(`The item ${rec.itemCode} of this IMEI was not found.`);
-    api.current?.choose(item, 'scan');
-    setImei('');
+    try {
+      const found = await imeisApi.list({ page: 1, limit: 20, search: serial });
+      const rec = found.items.find((r) => r.serial === serial);
+      if (!rec) return toastError(`No IMEI ${serial} is in stock records.`);
+      if (rec.isUsed && !returning) return toastError(`IMEI ${serial} is already sold.`);
+      const item = await productsApi.byCode(rec.itemCode);
+      if (!item) return toastError(`The item ${rec.itemCode} of this IMEI was not found.`);
+      api.current?.choose(item, 'scan');
+      setImei('');
+    } catch (err) {
+      toastError(messageOf(err));
+    }
   };
 
   const clear = () => {
@@ -101,8 +107,8 @@ export function SalesPage() {
             <Field label="Search IMEI" className="sales__imei">
               {(id) => (
                 <div className="input-group">
-                  <input id={id} className="input" placeholder="Scan IMEI here" value={imei} onChange={(ev) => setImei(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && findImei()} />
-                  <Button icon={<Smartphone size={16} />} aria-label="Find the IMEI" onClick={findImei} />
+                  <input id={id} className="input" placeholder="Scan IMEI here" value={imei} onChange={(ev) => setImei(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && void findImei()} />
+                  <Button icon={<Smartphone size={16} />} aria-label="Find the IMEI" onClick={() => void findImei()} />
                 </div>
               )}
             </Field>

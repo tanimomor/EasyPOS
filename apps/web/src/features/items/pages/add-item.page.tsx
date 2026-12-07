@@ -1,15 +1,18 @@
 import { ChevronDown, ChevronUp, Download, List, Lock, Plus, Printer, Unlock } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { messageOf } from '@/shared/api/http';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { Check, Field, NumberInput, Select, TextInput } from '@/shared/ui/field';
 import { GuideButtons } from '@/shared/ui/page-header';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
 import { QuickAddModal } from '../components/quick-add-modal';
-import { nameOf, useItemsStore, type ItemDraft } from '../items-store';
+import { nameOf, useGroups } from '../groups-store';
+import { productsApi } from '../items-api';
+import { useLabelDesignStore } from '../label-design-store';
 import { printRoll } from '../label';
-import type { Item, NamedKind } from '../types';
+import type { Item, ItemDraft, NamedKind } from '../types';
 
 const FLAGS = [
   ['active', 'Active'],
@@ -66,17 +69,45 @@ export function AddItemPage() {
 
 function AddItemForm() {
   const navigate = useNavigate();
-  const store = useItemsStore();
+  const groups = useGroups();
   // /add-item?id=... is the same form filled with that item (Edit in the item list).
   const editId = useSearchParams()[0].get('id');
-  const editing = editId ? store.items.find((i) => i.id === editId) : undefined;
+  const [editing, setEditing] = useState<Item | null>(null);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [hasBarcode, setHasBarcode] = useState(false);
-  const [draft, setDraft] = useState<ItemDraft>(() => (editing ? draftOf(editing) : blank(store.nextCode())));
+  const [draft, setDraft] = useState<ItemDraft>(() => blank(''));
   const [locked, setLocked] = useState<Record<NamedKind, boolean>>({ category: false, company: false, department: false, unit: false });
   const [margin, setMargin] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
   const [adding, setAdding] = useState<NamedKind | null>(null);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  // A new item starts with the next generated code; an edit starts with the item itself.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        if (editId) {
+          const item = await productsApi.get(editId);
+          if (!alive) return;
+          setEditing(item);
+          setDraft(draftOf(item));
+        } else {
+          const code = await productsApi.nextCode();
+          if (alive) setDraft((d) => ({ ...d, code }));
+        }
+        if (alive) setLoadState('ready');
+      } catch (err) {
+        if (!alive) return;
+        setError(messageOf(err));
+        setLoadState('error');
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [editId]);
 
   const set = <K extends keyof ItemDraft>(key: K, value: ItemDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -87,35 +118,62 @@ function AddItemForm() {
   const applyMargin = (value: string, purchase = draft.purchasePrice) => {
     setMargin(value);
     const pct = Number(value);
-    if (value !== '' && Number.isFinite(pct) && purchase > 0) set('salesPrice', Math.round(purchase * (1 + pct / 100)));
+    if (value !== '' && Number.isFinite(pct) && purchase > 0) set('salesPrice', Math.round(purchase * (1 + pct / 100) * 100) / 100);
   };
 
-  const save = () => {
-    const result = editing ? store.updateItem(editing.id, draft) : store.addItem(draft);
-    if (!result.ok) {
-      setError(result.error);
+  const save = async (): Promise<Item | null> => {
+    if (busy) return null;
+    setBusy(true);
+    try {
+      const item = editing ? await productsApi.update(editing.id, draft) : await productsApi.create(draft);
+      toast(`Item ${item.code} ${editing ? 'updated' : 'saved'}.`);
+      if (editing) {
+        navigate('/inventory/item/view-items');
+        return item;
+      }
+      // A locked drop-down keeps its choice for the next item.
+      const next = blank(await productsApi.nextCode().catch(() => ''));
+      for (const l of LISTS) if (locked[l.kind]) next[l.field] = draft[l.field];
+      setDraft(next);
+      setMargin('');
+      setHasBarcode(false);
+      return item;
+    } catch (err) {
+      setError(messageOf(err));
       return null;
+    } finally {
+      setBusy(false);
     }
-    toast(`Item ${result.value.code} ${editing ? 'updated' : 'saved'}.`);
-    if (editing) {
-      navigate('/inventory/item/view-items');
-      return result.value;
-    }
-    // A locked drop-down keeps its choice for the next item.
-    const next = blank(useItemsStore.getState().nextCode());
-    for (const l of LISTS) if (locked[l.kind]) next[l.field] = draft[l.field];
-    setDraft(next);
-    setMargin('');
-    setHasBarcode(false);
-    return result.value;
   };
 
-  const saveAndPrint = () => {
-    const item = save();
+  const saveAndPrint = async () => {
+    const item = await save();
     if (!item) return;
-    const label = { code: item.code, name: item.name, price: item.salesPrice, department: nameOf(store.departments, item.departmentId), variant: '', footer: '' };
-    if (!printRoll([label], store.labelDesign, { width: 38, height: 25 })) toastError('The browser blocked the print window. Allow pop-ups for this page.');
+    const store = useLabelDesignStore.getState();
+    if (store.status !== 'ready') await store.load();
+    const design = useLabelDesignStore.getState().design;
+    if (!design) return toastError('The label design could not be loaded, so nothing was printed.');
+    const label = { code: item.code, name: item.name, price: item.salesPrice, department: nameOf(groups.departments, item.departmentId), variant: '', footer: '' };
+    if (!printRoll([label], design, { width: 38, height: 25 })) toastError('The browser blocked the print window. Allow pop-ups for this page.');
   };
+
+  if (loadState === 'loading') {
+    return (
+      <Card>
+        <p role="status">Loading...</p>
+      </Card>
+    );
+  }
+  if (loadState === 'error') {
+    return (
+      <Card>
+        <p role="alert" style={{ color: 'var(--color-danger)', fontWeight: 600 }}>
+          {error}
+        </p>
+        <Button onClick={() => navigate('/inventory/item/view-items')}>Back to the list</Button>
+      </Card>
+    );
+  }
 
   return (
     <>
@@ -140,7 +198,7 @@ function AddItemForm() {
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            save();
+            void save();
           }}
         >
           {!editing && (
@@ -149,7 +207,7 @@ function AddItemForm() {
             checked={hasBarcode}
             onChange={(e) => {
               setHasBarcode(e.target.checked);
-              if (!e.target.checked) set('code', store.nextCode());
+              if (!e.target.checked) void productsApi.nextCode().then((c) => set('code', c));
               else set('code', '');
             }}
           />
@@ -187,7 +245,7 @@ function AddItemForm() {
               >
                 {(id) => (
                   <div className="input-group">
-                    <Select id={id} placeholder="Select" value={draft[l.field]} options={store[l.list].map((n) => ({ value: n.id, label: n.name }))} onChange={(e) => set(l.field, e.target.value)} />
+                    <Select id={id} placeholder="Select" value={draft[l.field]} options={groups[l.list].map((n) => ({ value: n.id, label: n.name }))} onChange={(e) => set(l.field, e.target.value)} />
                     <Button variant="brand-outline" icon={<Plus size={18} />} aria-label={`Add a new ${l.label.toLowerCase()}`} onClick={() => setAdding(l.kind)} />
                   </div>
                 )}
@@ -201,6 +259,7 @@ function AddItemForm() {
                 <NumberInput
                   id={id}
                   min={0}
+                  step="0.01"
                   value={draft.purchasePrice}
                   onChange={(e) => {
                     const v = Number(e.target.value);
@@ -217,12 +276,12 @@ function AddItemForm() {
                   <span className="input-addon input-addon--green" aria-hidden="true">
                     %
                   </span>
-                  <NumberInput id={id} min={0} value={draft.salesPrice} onChange={(e) => set('salesPrice', Number(e.target.value))} />
+                  <NumberInput id={id} min={0} step="0.01" value={draft.salesPrice} onChange={(e) => set('salesPrice', Number(e.target.value))} />
                 </div>
               )}
             </Field>
             <Field label="Whole Sales Price" required>
-              {(id) => <NumberInput id={id} min={0} value={draft.wholesalePrice} onChange={(e) => set('wholesalePrice', Number(e.target.value))} />}
+              {(id) => <NumberInput id={id} min={0} step="0.01" value={draft.wholesalePrice} onChange={(e) => set('wholesalePrice', Number(e.target.value))} />}
             </Field>
           </div>
 
@@ -250,10 +309,10 @@ function AddItemForm() {
           )}
 
           <div className="row" style={{ borderTop: '1px solid var(--color-border-soft)', paddingTop: 'var(--space-7)' }}>
-            <Button variant="success" type="submit" icon={<Printer size={16} />}>
+            <Button variant="success" type="submit" disabled={busy} icon={<Printer size={16} />}>
               {editing ? 'Update Item' : 'Submit Item'}
             </Button>
-            <Button variant="success" icon={<Printer size={16} />} onClick={saveAndPrint}>
+            <Button variant="success" disabled={busy} icon={<Printer size={16} />} onClick={() => void saveAndPrint()}>
               Save & Print Barcode
             </Button>
             <Button variant="dark" icon={<List size={16} />} onClick={() => navigate('/inventory/item/view-items')}>

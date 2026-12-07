@@ -348,3 +348,9 @@
     display: block;
   }
 }
+
+.picker__note {
+  padding: var(--space-5) var(--space-6);
+  color: var(--color-text-secondary);
+  font-size: var(--text-small);
+}

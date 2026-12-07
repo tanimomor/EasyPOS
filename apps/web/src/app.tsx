@@ -1,4 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthGate } from './features/auth/auth-gate';
+import { RegisterPage } from './features/auth/register.page';
+import { SignInPage } from './features/auth/sign-in.page';
 import { ClientsRoutes } from './features/clients/clients-routes';
 import { PurchaseRoutes } from './features/purchase/purchase-routes';
 import { SalesRoutes } from './features/sales/sales-routes';
@@ -11,6 +14,9 @@ import { NotBuiltPage } from './shell/not-built-page';
 export function App() {
   return (
     <Routes>
+      <Route path="/sign-in" element={<SignInPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route element={<AuthGate />}>
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
         {DashboardRoutes()}
@@ -22,6 +28,7 @@ export function App() {
           <Route key={path} path={path} element={<NotBuiltPage />} />
         ))}
         <Route path="*" element={<NotBuiltPage />} />
+      </Route>
       </Route>
     </Routes>
   );

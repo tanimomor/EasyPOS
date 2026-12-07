@@ -1,7 +1,7 @@
 import { List, Plus, Printer, RotateCcw, Scissors, CirclePlus, ChevronDown, Pause } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ItemPicker, nameOf, useItemsStore, type Item } from '@/features/items';
+import { ItemPicker, nameOf, useGroups, type Item } from '@/features/items';
 import { Button } from '@/shared/ui/button';
 import { Check, Field, NumberInput, Select, Switch, TextInput } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -16,7 +16,7 @@ let key = 1;
 export function PosPage() {
   const navigate = useNavigate();
   const e = useEntry('sale');
-  const units = useItemsStore((s) => s.units);
+  const { units, categories } = useGroups();
   const [clientId, setClientId] = useState('');
   const [employee, setEmployee] = useState('');
   const [payMode, setPayMode] = useState('Cash');
@@ -44,7 +44,7 @@ export function PosPage() {
     const same = e.lines.find((l) => l.itemId === i.id && l.price === p && l.discount === d);
     if (same) e.setLines(e.lines.map((l) => (l === same ? { ...l, qty: l.qty + signed } : l)));
     else {
-      const line: Line = { key: `p${key++}`, itemId: i.id, code: i.code, name: i.name, unit: nameOf(units, i.unitId), qty: signed, damageQty: 0, price: p, discount: d, billingPrice: p, rsPrice: i.salesPrice, wsPrice: i.wholesalePrice, note: '' };
+      const line: Line = { key: `p${key++}`, itemId: i.id, code: i.code, name: i.name, unit: nameOf(units, i.unitId), category: nameOf(categories, i.categoryId), qty: signed, damageQty: 0, price: p, discount: d, billingPrice: p, rsPrice: i.salesPrice, wsPrice: i.wholesalePrice, note: '' };
       e.add(line);
     }
     setCurrent(null);

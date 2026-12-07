@@ -1,6 +1,5 @@
 import { isoDate } from '@/shared/lib/format';
 import { useClientsStore } from '@/features/clients';
-import { useItemsStore, nameOf } from '@/features/items';
 import { totalsOf } from './calc';
 import type { Doc, DocKind, Line } from './types';
 
@@ -36,6 +35,21 @@ export const daysAgo = (n: number) => {
   const d = new Date();
   d.setDate(d.getDate() - n);
   return isoDate(d);
+};
+
+/** The few items the made-up documents mention. They are written out here, so the documents do not depend on the shop's real items. */
+const CATALOGUE: Record<string, { name: string; category: string; purchase: number; sales: number }> = {
+  '8904006307359': { name: 'W/S B.Spray Bronze 120ml', category: 'Perfume', purchase: 383, sales: 531 },
+  '8904006307427': { name: 'W/S Code B.Spray Gold 120ml', category: 'Perfume', purchase: 350, sales: 531 },
+  I126183: { name: 'T Shirt Polo', category: 'Shirt', purchase: 590, sales: 1250 },
+  I1218181: { name: 'Walton Led Light', category: 'Accessories', purchase: 50, sales: 60 },
+  I1218177: { name: 'cake', category: 'Food', purchase: 400, sales: 500 },
+  I1218176: { name: 'chocolate cake', category: 'Food', purchase: 400, sales: 680 },
+  I126125: { name: 'Photo Album IV', category: 'Photo', purchase: 150, sales: 200 },
+  I2589418: { name: 'A4Tech Keybord', category: 'Electronics', purchase: 450, sales: 520 },
+  I2650101: { name: 'BSRM 10MM Ms road', category: 'Chemical', purchase: 83, sales: 90 },
+  I2650102: { name: 'UTP Cable Per Meter', category: 'Wire Cable', purchase: 32, sales: 38 },
+  I2650103: { name: 'PVC', category: 'Wire Cable', purchase: 20, sales: 26 },
 };
 
 type MockLine = [code: string, qty: number, price?: number, extra?: Partial<Line>];
@@ -84,7 +98,6 @@ const MOCK: MockDoc[] = [
 ];
 
 export function buildDocs(): { docs: Doc[]; counters: Record<DocKind, number> } {
-  const items = useItemsStore.getState();
   const clients = useClientsStore.getState().clients;
   const counters = { ...START };
   const docs: Doc[] = [];
@@ -93,10 +106,10 @@ export function buildDocs(): { docs: Doc[]; counters: Record<DocKind, number> } 
   for (const m of [...MOCK].sort((a, b) => b.ago - a.ago)) {
     const client = clients.find((c) => c.name === m.client);
     const lines: Line[] = m.lines.flatMap(([code, qty, price, extra], i) => {
-      const item = items.items.find((x) => x.code === code);
+      const item = CATALOGUE[code];
       if (!item) return [];
-      const p = price ?? (m.kind.startsWith('purchase') ? item.purchasePrice : item.salesPrice);
-      return [{ key: `m${n}-${i}`, itemId: item.id, code, name: item.name, unit: nameOf(items.units, item.unitId), qty, damageQty: 0, price: p, discount: 0, billingPrice: p, rsPrice: item.salesPrice, wsPrice: item.wholesalePrice, note: '', ...extra }];
+      const p = price ?? (m.kind.startsWith('purchase') ? item.purchase : item.sales);
+      return [{ key: `m${n}-${i}`, itemId: `mock-${code}`, code, name: item.name, unit: 'Pcs', category: item.category, qty, damageQty: 0, price: p, discount: 0, billingPrice: p, rsPrice: item.sales, wsPrice: Math.round((item.purchase + item.sales) / 2), note: '', ...extra }];
     });
     const base = { transport: m.transport ?? 0, others: 0, discount: 0 };
     const t0 = totalsOf(m.kind, lines, { ...base, cash: 0 });

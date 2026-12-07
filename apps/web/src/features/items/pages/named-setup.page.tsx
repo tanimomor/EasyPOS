@@ -1,5 +1,5 @@
 import { NamedSetup } from '@/shared/ui/named-setup';
-import { NAMED_LABEL, NAMED_LISTS, useItemsStore } from '../items-store';
+import { NAMED_LABEL, NAMED_LISTS, useGroups } from '../groups-store';
 import type { NamedKind } from '../types';
 
 interface Words {
@@ -45,8 +45,9 @@ const WORDS: Record<NamedKind, Words> = {
 /** Category, Company, Department and Unit: one screen with four sets of words. */
 export function NamedSetupPage({ kind }: { kind: NamedKind }) {
   const words = WORDS[kind];
-  const list = useItemsStore((s) => s[NAMED_LISTS[kind]]);
-  const { addNamed, renameNamed, removeNamed } = useItemsStore();
+  const groups = useGroups();
+  const list = groups[NAMED_LISTS[kind]];
+  const { add, rename, remove } = groups;
   return (
     <NamedSetup
       title={words.title}
@@ -57,9 +58,10 @@ export function NamedSetupPage({ kind }: { kind: NamedKind }) {
       hint={words.hint}
       list={list}
       guide={kind === 'category'}
-      onAdd={(name) => addNamed(kind, name)}
-      onRename={(id, name) => renameNamed(kind, id, name)}
-      onRemove={(id) => removeNamed(kind, id)}
+      listState={{ loading: groups.status === 'loading' || groups.status === 'idle', error: groups.status === 'error' ? groups.error : '' }}
+      onAdd={(name) => add(kind, name)}
+      onRename={(id, name) => rename(kind, id, name)}
+      onRemove={(id) => remove(kind, id)}
     />
   );
 }

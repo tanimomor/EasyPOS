@@ -1,8 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { messageOf } from '@/shared/api/http';
 import { Field } from '@/shared/ui/field';
 import { ScanInput, SearchBox } from '@/shared/ui/scan-input';
 import { toastError } from '@/shared/ui/toast';
-import { nameOf, useItemsStore } from '../items-store';
+import { nameOf, useGroups } from '../groups-store';
+import { productsApi } from '../items-api';
 import type { Item } from '../types';
 
 interface ItemPickerProps {
@@ -21,7 +23,7 @@ interface ItemPickerProps {
 
 /**
  * The two ways to find an item that nearly every screen offers: scan its barcode
- * (a scanner types the code and presses Enter) or search part of its name or code.
+ * (a scanner types the code and presses Enter) or search part of its name or code. Both ask the server.
  */
 export function ItemPicker({
   onSelect,
@@ -34,20 +36,50 @@ export function ItemPicker({
   scanPlaceholder = 'Scan here',
   searchPlaceholder = 'Search here',
 }: ItemPickerProps) {
-  const { items, categories } = useItemsStore();
+  const { categories } = useGroups();
   const [scan, setScan] = useState('');
   const [query, setQuery] = useState('');
+  const [results, setResults] = useState<Item[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [problem, setProblem] = useState('');
+  const asked = useRef(0);
 
-  const q = query.trim().toLowerCase();
-  const results = q ? items.filter((i) => i.name.toLowerCase().includes(q) || i.code.toLowerCase().includes(q)).slice(0, 8) : [];
+  // Typing waits a moment, then asks for the few best matches. An older answer never replaces a newer one.
+  useEffect(() => {
+    const q = query.trim();
+    const id = ++asked.current;
+    if (!q) {
+      setResults([]);
+      setSearching(false);
+      setProblem('');
+      return;
+    }
+    setSearching(true);
+    const timer = setTimeout(() => {
+      productsApi
+        .list({ page: 1, limit: 8, search: q })
+        .then((p) => {
+          if (id !== asked.current) return;
+          setResults(p.items);
+          setProblem('');
+        })
+        .catch((err) => id === asked.current && setProblem(messageOf(err)))
+        .finally(() => id === asked.current && setSearching(false));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query]);
 
-  const doScan = (code: string) => {
-    const wanted = code.trim().toLowerCase();
+  const doScan = async (code: string) => {
+    const wanted = code.trim();
     if (!wanted) return;
-    const item = items.find((i) => i.code.toLowerCase() === wanted);
-    if (!item) return toastError(`No item has the code ${code.trim()}.`);
-    setScan('');
-    onSelect(item, 'scan');
+    try {
+      const item = await productsApi.byCode(wanted);
+      if (!item) return toastError(`No item has the code ${wanted}.`);
+      setScan('');
+      onSelect(item, 'scan');
+    } catch (err) {
+      toastError(messageOf(err));
+    }
   };
 
   const pick = (item: Item) => {
@@ -58,7 +90,7 @@ export function ItemPicker({
   return (
     <div className={extra ? 'grid picker__grid3' : 'grid grid--2'}>
       <Field label={scanLabel} note={scanNote}>
-        {(id) => <ScanInput id={id} label={scanLabel} value={scan} onChange={setScan} onSubmit={doScan} placeholder={scanPlaceholder} />}
+        {(id) => <ScanInput id={id} label={scanLabel} value={scan} onChange={setScan} onSubmit={(c) => void doScan(c)} placeholder={scanPlaceholder} />}
       </Field>
       <Field label={searchLabel} note={searchNote} aside={searchAside}>
         {(id) => (
@@ -73,8 +105,15 @@ export function ItemPicker({
                 if (results.length === 1) pick(results[0]!);
               }}
             />
-            {results.length > 0 && (
+            {query.trim() && (
               <ul className="picker__list" role="listbox" aria-label="Matching items">
+                {searching && results.length === 0 && <li className="picker__note">Searching...</li>}
+                {problem && (
+                  <li className="picker__note" role="alert">
+                    {problem}
+                  </li>
+                )}
+                {!searching && !problem && results.length === 0 && <li className="picker__note">No item matches</li>}
                 {results.map((i) => (
                   <li key={i.id} role="option" aria-selected={false}>
                     <button type="button" onClick={() => pick(i)}>

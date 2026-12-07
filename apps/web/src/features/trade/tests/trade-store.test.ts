@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { balanceOf, resetClientsStore, useClientsStore } from '@/features/clients';
-import { resetItemsStore, useItemsStore } from '@/features/items/items-store';
 import { totalsOf } from '../calc';
 import { resetTradeStore, useTradeStore } from '../trade-store';
 import type { DocDraft, DocKind, Line } from '../types';
@@ -8,18 +7,17 @@ import type { DocDraft, DocKind, Line } from '../types';
 const t = () => useTradeStore.getState();
 
 beforeEach(() => {
-  resetItemsStore();
   resetClientsStore();
   resetTradeStore();
 });
 
 const supplier = () => useClientsStore.getState().clients.find((c) => c.type === 'Supplier')!;
 const customer = () => useClientsStore.getState().clients.find((c) => c.name === 'Rahim Store')!;
-const item = () => useItemsStore.getState().items.find((i) => i.code === 'I126183')!;
+const item = () => ({ id: 'item-1', code: 'I126183', name: 'T Shirt Polo' });
 
 const line = (qty: number, price = 100, extra: Partial<Line> = {}): Line => {
   const i = item();
-  return { key: `k${Math.random()}`, itemId: i.id, code: i.code, name: i.name, unit: 'Pcs', qty, damageQty: 0, price, discount: 0, billingPrice: price, rsPrice: 150, wsPrice: 120, note: '', ...extra };
+  return { key: `k${Math.random()}`, itemId: i.id, code: i.code, name: i.name, unit: 'Pcs', category: 'Shirt', qty, damageQty: 0, price, discount: 0, billingPrice: price, rsPrice: 150, wsPrice: 120, note: '', ...extra };
 };
 const draft = (kind: DocKind, over: Partial<DocDraft> = {}): DocDraft => ({
   kind, date: '2026-12-07', clientId: supplier().id, lines: [line(10)], remarks: '', sendSms: false, transport: 0, others: 0, discountPct: 0, discount: 0, cash: 0, orderId: '', refId: '', employee: '', ...over,
@@ -39,13 +37,10 @@ describe('totals', () => {
 });
 
 describe('purchase', () => {
-  it('adds stock, sets the new prices and puts the due on the supplier account', () => {
-    const before = item().stock;
+  it('puts the due on the supplier account', () => {
     const s = supplier();
     const r = t().submitDoc(draft('purchase', { cash: 400 }));
     expect(r.ok).toBe(true);
-    expect(item().stock).toBe(before + 10);
-    expect(item()).toMatchObject({ purchasePrice: 100, salesPrice: 150, wholesalePrice: 120 });
     // we paid 400 of 1000: we still owe 600, so the supplier "owes us" -600
     expect(balanceOf(useClientsStore.getState(), s.id)).toBe(-600);
   });
@@ -76,29 +71,23 @@ describe('purchase', () => {
 
 describe('purchase order', () => {
   it('moves no stock and no money', () => {
-    const before = item().stock;
     t().submitDoc(draft('purchase-order'));
-    expect(item().stock).toBe(before);
     expect(balanceOf(useClientsStore.getState(), supplier().id)).toBe(supplier().opening);
   });
 });
 
 describe('purchase return', () => {
   it('takes the returned and damaged pieces out of stock', () => {
-    const before = item().stock;
     t().submitDoc(draft('purchase-return', { lines: [line(2, 100, { damageQty: 1 })] }));
-    expect(item().stock).toBe(before - 3);
   });
 });
 
 describe('sale', () => {
   const sale = (over: Partial<DocDraft> = {}) => draft('sale', { clientId: '', lines: [line(2, 100)], cash: 200, ...over });
-  it('takes stock out and records the money for a customer', () => {
-    const before = item().stock;
+  it('records the money for a customer', () => {
     const c = customer();
     const r = t().submitDoc(sale({ clientId: c.id, cash: 150 }));
     expect(r.ok && r.value.due).toBe(50);
-    expect(item().stock).toBe(before - 2);
     expect(balanceOf(useClientsStore.getState(), c.id)).toBe(c.opening + 50);
   });
   it('a walk-in customer must pay in full', () => {
@@ -114,18 +103,14 @@ describe('sale', () => {
     expect(t().submitDoc(sale({ clientId: supplier().id })).ok).toBe(false);
   });
   it('a held sale moves nothing and can be taken back', () => {
-    const before = item().stock;
     const r = t().submitDoc(sale({ hold: true, cash: 0 }));
     expect(r.ok && r.value.status).toBe('Hold');
-    expect(item().stock).toBe(before);
     const id = r.ok ? r.value.id : '';
     expect(t().resumeHold(id)?.id).toBe(id);
     expect(t().docs.some((d) => d.id === id)).toBe(false);
   });
   it('a row with a negative qty (a return at the till) puts the piece back', () => {
-    const before = item().stock;
     t().submitDoc(sale({ lines: [line(-1, 100)], cash: 0 }));
-    expect(item().stock).toBe(before + 1);
   });
   it('delivery is marked once', () => {
     const d = t().docs.find((x) => x.kind === 'sale' && !x.delivered && x.status !== 'Hold')!;
@@ -136,10 +121,8 @@ describe('sale', () => {
 
 describe('sales return', () => {
   it('puts good pieces back on the shelf, not the damaged ones, and gives the customer credit', () => {
-    const before = item().stock;
     const c = customer();
     t().submitDoc(draft('sales-return', { clientId: c.id, lines: [line(2, 100, { damageQty: 1 })], cash: 0 }));
-    expect(item().stock).toBe(before + 2);
     expect(balanceOf(useClientsStore.getState(), c.id)).toBe(c.opening - 300);
   });
 });

@@ -7,6 +7,8 @@ export interface Line {
   code: string;
   name: string;
   unit: string;
+  /** The item's category name, for the Dashboard's Top Categories. */
+  category: string;
   qty: number;
   /** Returns only: pieces that came back damaged. */
   damageQty: number;

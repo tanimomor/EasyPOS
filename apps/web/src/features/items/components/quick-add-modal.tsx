@@ -2,18 +2,23 @@ import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Field, TextInput } from '@/shared/ui/field';
 import { Modal } from '@/shared/ui/modal';
-import { NAMED_LABEL, useItemsStore } from '../items-store';
+import { NAMED_LABEL, useGroupsStore } from '../groups-store';
 import type { Named, NamedKind } from '../types';
 
 /** The "+" beside a drop-down: add a new category, company, department or unit without leaving the form. */
 export function QuickAddModal({ kind, onClose, onAdded }: { kind: NamedKind; onClose: () => void; onAdded: (created: Named) => void }) {
-  const addNamed = useItemsStore((s) => s.addNamed);
+  const add = useGroupsStore((s) => s.add);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const label = NAMED_LABEL[kind];
 
-  const save = () => {
-    const result = addNamed(kind, name);
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    if (busy) return;
+    setBusy(true);
+    const result = await add(kind, name);
+    setBusy(false);
     if (!result.ok) return setError(result.error);
     onAdded(result.value);
     onClose();
@@ -26,7 +31,7 @@ export function QuickAddModal({ kind, onClose, onAdded }: { kind: NamedKind; onC
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="dark" onClick={save}>
+          <Button variant="dark" disabled={busy} onClick={() => void save()}>
             Add
           </Button>
         </>
@@ -35,7 +40,7 @@ export function QuickAddModal({ kind, onClose, onAdded }: { kind: NamedKind; onC
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          save();
+          void save();
         }}
       >
         <Field label={`${label} Name`} required>

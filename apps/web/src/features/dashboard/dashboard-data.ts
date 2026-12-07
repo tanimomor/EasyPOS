@@ -145,12 +145,11 @@ export function topCustomers(docs: Doc[], places: Map<string, string>, period: P
   return [...map.values()].sort((a, b) => b.amount - a.amount).slice(0, limit);
 }
 
-export function categorySales(docs: Doc[], categoryOf: (itemId: string) => string, period: Period, today = isoDate()) {
+export function categorySales(docs: Doc[], period: Period, today = isoDate()) {
   const map = new Map<string, number>();
   for (const d of docs.filter((x) => isSale(x) && inPeriod(x.date, period, today))) {
     for (const l of d.lines) {
-      const c = categoryOf(l.itemId);
-      if (c) map.set(c, (map.get(c) ?? 0) + l.qty);
+      if (l.category) map.set(l.category, (map.get(l.category) ?? 0) + l.qty);
     }
   }
   return [...map.entries()].map(([name, count]) => ({ name, count })).filter((c) => c.count > 0).sort((a, b) => b.count - a.count);

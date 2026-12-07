@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetClientsStore } from '@/features/clients';
-import { resetItemsStore } from '@/features/items/items-store';
+import { installFakeApi } from '@/test/fake-api';
+import { resetGroupsStore } from '@/features/items/groups-store';
+import { afterEach, vi } from 'vitest';
 import { resetTradeStore, useTradeStore } from '@/features/trade/trade-store';
 import { ToastHost } from '@/shared/ui/toast';
 import { PurchaseListPage, PurchaseOrderListPage, PurchaseReturnedListPage } from '../pages/purchase-lists.page';
@@ -18,7 +20,8 @@ const show = (ui: React.ReactElement) =>
   );
 
 beforeEach(() => {
-  resetItemsStore();
+  installFakeApi();
+  resetGroupsStore();
   resetClientsStore();
   resetTradeStore();
 });
@@ -74,3 +77,5 @@ describe('Purchase lists', () => {
     expect(screen.getByText('Supplier Name')).toBeInTheDocument();
   });
 });
+
+afterEach(() => vi.unstubAllGlobals());

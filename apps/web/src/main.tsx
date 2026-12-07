@@ -18,6 +18,7 @@ import './styles/clients.css';
 import './styles/trade.css';
 import './styles/sales.css';
 import './styles/dashboard.css';
+import './styles/auth.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

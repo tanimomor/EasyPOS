@@ -86,8 +86,24 @@ DTOs are zod schemas in `packages/shared/src/<resource>/<resource>.dto.ts`, with
 |---|---|
 | Accounts and access | `auth`, `users`, `roles`, `audit-logs` |
 | SaaS | `tenants` (a shop's own record and sign-up), `subscriptions` (plans and what each allows), `billing` (taking payment for a plan, invoices), `platform` (the owner's screens over all shops) |
-| Shop | `products`, `categories`, `brands`, `stock`, `sales`, `customers`, `suppliers`, `purchases`, `expenses`, `accounts`, `reports`, `settings` |
+| Shop | `products`, `item-groups`, `transfers`, `imeis`, `discounts`, `categories`, `brands`, `stock`, `sales`, `customers`, `suppliers`, `purchases`, `expenses`, `accounts`, `reports`, `settings` |
 | Support | `sync` (offline sales), `notifications` (email and SMS), `files` (pictures) |
+
+## Items API
+
+All routes are under `/api`, need `Authorization: Bearer <access token>`, and work only on the signed-in shop's rows. Prices are whole poisha, quantities whole numbers.
+
+| Module | Routes | Permission |
+|---|---|---|
+| `item-groups` (category, department, company, unit) | `GET /item-groups?kind=`, `POST`, `PATCH /:id`, `DELETE /:id` (409 `in_use` while an item uses it) | `product.read` / `product.write` |
+| `products` (items) | `GET /products?search=&flags=&sort=&page=&limit=`, `GET /products/by-code/:code`, `GET /products/next-code`, `GET /products/stats`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/change-code`, `GET /products/barcode-changes` | `product.read` / `product.write` |
+| `stock` | no routes; `StockService.balances` and `record` for other modules. Stock = sum of `stock_movements`, lines are only added | |
+| `transfers` | `GET /transfers/next-invoice`, `POST /transfers` (moves stock out and in, in one transaction; stock may go below zero) | `stock.read` / `stock.write` |
+| `imeis` | `GET /imeis?search=`, `PATCH /imeis/:id` (serials are made by purchases later) | `product.read` / `product.write` |
+| `discounts` | `GET /discounts`, `GET /discounts/next-ref`, `POST /discounts` (the amount is worked out by the server from the retail price) | `product.read` / `product.write` |
+| `settings` | `GET` and `PUT /settings/label-design` | `product.read` / `product.write` |
+
+Notes: an item code is unique per shop whatever its letter case; changing it goes through `change-code`, which writes the Item Barcode Change line in the same transaction. The `products` repository reads `stock_movements` with a sub-select only to sort by stock (the dashboard's low-stock list); it never writes it. `item-groups` is told by `routes.ts` whether an item uses a group, so the two modules do not import each other.
 
 ## Tenant data
 

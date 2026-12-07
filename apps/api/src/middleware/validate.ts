@@ -24,3 +24,15 @@ export const validateQuery =
       next(err);
     }
   };
+
+/** Checks `:id` style parts of the path; the result is in `res.locals.params`. */
+export const validateParams =
+  (schema: ZodType): RequestHandler =>
+  (req, res, next) => {
+    try {
+      res.locals.params = schema.parse(req.params);
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };

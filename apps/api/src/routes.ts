@@ -6,7 +6,14 @@ import type { Logger } from './lib/logger';
 import { authenticate } from './middleware/authenticate';
 import { authRateLimit } from './middleware/rate-limit';
 import { authRoutes, createAuthController } from './modules/auth';
+import { createDiscountController, discountRoutes } from './modules/discounts';
+import { createImeiController, createImeiService, imeiRoutes } from './modules/imeis';
+import { createItemGroupController, createItemGroupService, itemGroupRoutes } from './modules/item-groups';
+import { createProductController, createProductService, productRoutes, type ProductService } from './modules/products';
+import { createSettingController, settingRoutes } from './modules/settings';
+import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
+import { createTransferController, transferRoutes } from './modules/transfers';
 import { createUserService } from './modules/users';
 
 export interface AppDeps {
@@ -20,9 +27,23 @@ export interface AppDeps {
 export function buildRouter({ config, db, clock }: AppDeps): Router {
   const tenants = createTenantService(db);
   const users = createUserService(db);
+  const stock = createStockService(db);
   const auth = createAuthController({ db, config, clock, tenants, users });
 
+  // Groups and items need each other: a group cannot be deleted while an item uses it, and an item needs its groups.
+  // The group service is given a question to ask, so neither module imports the other's internals.
+  let products!: ProductService;
+  const groups = createItemGroupService(db, (tenantId, groupId) => products.isGroupUsed(tenantId, groupId));
+  products = createProductService({ db, groups, stock, users, tenants });
+
+  const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
-  router.use('/auth', authRoutes({ controller: auth, authenticate: authenticate(config.JWT_SECRET), limiter: authRateLimit(config) }));
+  router.use('/auth', authRoutes({ controller: auth, authenticate: requireSignIn, limiter: authRateLimit(config) }));
+  router.use('/item-groups', itemGroupRoutes({ controller: createItemGroupController(groups), authenticate: requireSignIn }));
+  router.use('/products', productRoutes({ controller: createProductController(products), authenticate: requireSignIn }));
+  router.use('/transfers', transferRoutes({ controller: createTransferController({ db, products, stock, users, clock }), authenticate: requireSignIn }));
+  router.use('/imeis', imeiRoutes({ controller: createImeiController(createImeiService(db, products)), authenticate: requireSignIn }));
+  router.use('/discounts', discountRoutes({ controller: createDiscountController(db, products, clock), authenticate: requireSignIn }));
+  router.use('/settings', settingRoutes({ controller: createSettingController(db, tenants), authenticate: requireSignIn }));
   return router;
 }

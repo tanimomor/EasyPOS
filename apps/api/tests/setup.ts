@@ -20,7 +20,9 @@ export function startTestApp() {
     close: () => pool.end(),
     /** Empties every table, so each test starts from nothing. */
     reset: async () => {
-      await db.execute(sql`TRUNCATE TABLE refresh_tokens, users, tenants RESTART IDENTITY CASCADE`);
+      await db.execute(
+        sql`TRUNCATE TABLE stock_movements, item_transfers, discounts, imeis, barcode_changes, products, item_groups, settings, refresh_tokens, users, tenants RESTART IDENTITY CASCADE`,
+      );
     },
   };
 }

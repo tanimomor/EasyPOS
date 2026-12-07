@@ -390,8 +390,8 @@
   font-weight: 600;
 }
 .pager button[aria-current='page'] {
-  background: var(--color-brand-bright);
-  color: var(--color-text);
+  background: var(--color-brand);
+  color: var(--color-text-on-dark);
 }
 .pager button:disabled {
   opacity: 0.5;

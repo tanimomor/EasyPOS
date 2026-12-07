@@ -212,8 +212,9 @@
   cursor: pointer;
 }
 .dranges button[aria-pressed='true'] {
-  background: var(--color-brand-bright);
-  color: var(--color-text);
+  /* The deeper orange: white text on the bright one is only 3.3:1. */
+  background: var(--color-brand);
+  color: var(--color-text-on-dark);
   font-weight: 700;
 }
 .dpick {

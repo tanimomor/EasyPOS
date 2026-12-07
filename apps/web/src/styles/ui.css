@@ -159,6 +159,14 @@
   gap: var(--space-4);
   font-size: var(--text-small);
   font-weight: 600;
+  min-height: 20px;
+}
+/* A button or icon at the end of a label must not make that label row taller, or its box sits lower than the others. */
+.field__label > :not(label) {
+  margin-block: -4px;
+}
+.field__label .btn--sm {
+  min-height: 28px;
 }
 .field__label--brand {
   color: var(--color-danger);

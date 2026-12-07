@@ -1,0 +1,63 @@
+import { Bell, ChevronDown, ChevronsLeft, ChevronsRight, CircleHelp, Languages, LogOut, Mail, Monitor, Plus, ReceiptText, Search } from 'lucide-react';
+import { ButtonLink, Button } from '@/shared/ui/button';
+import { notInDesign } from '@/shared/ui/toast';
+
+interface TopbarProps {
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+}
+
+/** A button that looks like the designs' drop-downs; what it opens is not in the designs. */
+function DropdownButton({ label, icon }: { label: string; icon?: React.ReactNode }) {
+  return (
+    <Button variant="outline" small icon={icon} onClick={() => notInDesign(label)} aria-haspopup="menu">
+      {label}
+      <ChevronDown size={14} aria-hidden="true" />
+    </Button>
+  );
+}
+
+export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
+  return (
+    <header className="topbar">
+      <button type="button" className="topbar__collapse" aria-label={sidebarOpen ? 'Close the menu' : 'Open the menu'} onClick={onToggleSidebar}>
+        {sidebarOpen ? <ChevronsLeft size={18} /> : <ChevronsRight size={18} />}
+      </button>
+      <form
+        className="topbar__search"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          notInDesign('Search');
+        }}
+      >
+        <Search size={16} aria-hidden="true" />
+        <input type="search" placeholder="Search items..." aria-label="Search items" />
+      </form>
+      <div className="topbar__actions">
+        <Button variant="soft" small icon={<Plus size={15} aria-hidden="true" />} onClick={() => notInDesign('Add')}>
+          Add
+        </Button>
+        <ButtonLink variant="dark" small icon={<Monitor size={15} aria-hidden="true" />} to="/sales/pos">
+          POS
+        </ButtonLink>
+        <Button variant="dark" small icon={<ReceiptText size={15} aria-hidden="true" />} aria-label="Quick receipt" onClick={() => notInDesign('Quick receipt')} />
+        <ButtonLink variant="violet" small to="/reports">
+          Reports
+        </ButtonLink>
+        <DropdownButton label="Help" icon={<CircleHelp size={15} aria-hidden="true" />} />
+        <DropdownButton label="Main store" />
+        <DropdownButton label="A5" />
+        <DropdownButton label="En" icon={<Languages size={15} aria-hidden="true" />} />
+        <Button variant="outline" small icon={<Bell size={15} aria-hidden="true" />} aria-label="Notifications" onClick={() => notInDesign('Notifications')} />
+        <span className="topbar__mail">
+          <Button variant="outline" small icon={<Mail size={15} aria-hidden="true" />} aria-label="Messages, 0 new" onClick={() => notInDesign('Messages')} />
+          <span className="topbar__badge" aria-hidden="true">
+            0
+          </span>
+        </span>
+        <Button variant="soft" small icon={<LogOut size={15} aria-hidden="true" />} aria-label="Sign out" onClick={() => notInDesign('Sign out')} />
+      </div>
+    </header>
+  );
+}

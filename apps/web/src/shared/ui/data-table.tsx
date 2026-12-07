@@ -1,0 +1,140 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { cx } from '../lib/cx';
+
+export interface Column<T> {
+  header: string;
+  cell: (row: T, index: number) => ReactNode;
+  className?: string;
+  /** Right-align numbers. */
+  numeric?: boolean;
+  /** Text the table search looks in. Without it the column is not searched. */
+  text?: (row: T) => string;
+}
+
+interface DataTableProps<T> {
+  columns: Column<T>[];
+  rows: T[];
+  rowKey: (row: T) => string;
+  pageSizes?: number[];
+  empty?: string;
+  /** Hide the "Show N entries" and "Search:" row. */
+  bare?: boolean;
+}
+
+/** The whole page window for the pager: ‹ 1 2 3 4 5 ... 10 › */
+function pageWindow(current: number, pages: number): Array<number | '…'> {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+  const out: Array<number | '…'> = [];
+  const around = new Set([1, 2, current - 1, current, current + 1, pages]);
+  for (let p = 1; p <= pages; p++) {
+    if (around.has(p) || (current <= 4 && p <= 5)) out.push(p);
+    else if (out[out.length - 1] !== '…') out.push('…');
+  }
+  return out;
+}
+
+export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 100], empty = 'No data available in table', bare }: DataTableProps<T>) {
+  const [size, setSize] = useState(pageSizes[0]!);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((r) => columns.some((c) => c.text?.(r).toLowerCase().includes(q)));
+  }, [rows, query, columns]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  const current = Math.min(page, pages);
+  const visible = filtered.slice((current - 1) * size, current * size);
+
+  return (
+    <section className="card table-card">
+      {!bare && (
+        <div className="table-tools">
+          <label>
+            Show
+            <select
+              className="select"
+              aria-label="Entries per page"
+              value={size}
+              onChange={(e) => {
+                setSize(Number(e.target.value));
+                setPage(1);
+              }}
+            >
+              {pageSizes.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            entries
+          </label>
+          <label>
+            Search:
+            <input
+              className="input"
+              value={query}
+              aria-label="Search the table"
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+        </div>
+      )}
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c.header} className={cx(c.numeric && 'num')}>
+                  {c.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.length === 0 && (
+              <tr>
+                <td className="table__empty" colSpan={columns.length}>
+                  {empty}
+                </td>
+              </tr>
+            )}
+            {visible.map((row, i) => (
+              <tr key={rowKey(row)}>
+                {columns.map((c) => (
+                  <td key={c.header} className={cx(c.numeric && 'num', c.className)}>
+                    {c.cell(row, (current - 1) * size + i)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <nav className="pager" aria-label="Pages">
+        <button type="button" aria-label="Previous page" disabled={current === 1} onClick={() => setPage(current - 1)}>
+          ‹
+        </button>
+        {pageWindow(current, pages).map((p, i) =>
+          p === '…' ? (
+            <button key={`gap-${i}`} type="button" disabled>
+              …
+            </button>
+          ) : (
+            <button key={p} type="button" aria-current={p === current ? 'page' : undefined} aria-label={`Page ${p}`} onClick={() => setPage(p)}>
+              {p}
+            </button>
+          ),
+        )}
+        <button type="button" aria-label="Next page" disabled={current === pages} onClick={() => setPage(current + 1)}>
+          ›
+        </button>
+      </nav>
+    </section>
+  );
+}

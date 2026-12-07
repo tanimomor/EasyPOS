@@ -1,0 +1,246 @@
+import { ChevronDown, ChevronUp, Download, List, Lock, Plus, Printer, Unlock } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { Check, Field, NumberInput, Select, TextInput } from '@/shared/ui/field';
+import { GuideButtons } from '@/shared/ui/page-header';
+import { notInDesign, toast, toastError } from '@/shared/ui/toast';
+import { QuickAddModal } from '../components/quick-add-modal';
+import { nameOf, useItemsStore, type ItemDraft } from '../items-store';
+import { printRoll } from '../label';
+import type { NamedKind } from '../types';
+
+const FLAGS = [
+  ['active', 'Active'],
+  ['expireDate', 'Expire Date?'],
+  ['boxOrPack', 'Box or Pack?'],
+  ['warranty', 'Warrenty Product?'],
+  ['nonCountStock', 'Non Count Stock?'],
+  ['imei', 'IMEI?'],
+  ['yard', 'Yard?'],
+  ['vehicle', 'Vehicle?'],
+  ['color', 'Color Product?'],
+] as const;
+
+const blank = (code: string): ItemDraft => ({
+  code,
+  name: '',
+  description: '',
+  categoryId: '',
+  companyId: '',
+  departmentId: '',
+  unitId: '',
+  purchasePrice: 0,
+  salesPrice: 0,
+  wholesalePrice: 0,
+  active: true,
+  expireDate: false,
+  boxOrPack: false,
+  warranty: false,
+  nonCountStock: false,
+  imei: false,
+  yard: false,
+  vehicle: false,
+  color: false,
+});
+
+const LISTS = [
+  { kind: 'category', label: 'Category', field: 'categoryId', list: 'categories' },
+  { kind: 'company', label: 'Company', field: 'companyId', list: 'companies' },
+  { kind: 'department', label: 'Department', field: 'departmentId', list: 'departments' },
+  { kind: 'unit', label: 'Unit', field: 'unitId', list: 'units' },
+] as const;
+
+export function AddItemPage() {
+  const navigate = useNavigate();
+  const store = useItemsStore();
+  const [hasBarcode, setHasBarcode] = useState(false);
+  const [draft, setDraft] = useState<ItemDraft>(() => blank(store.nextCode()));
+  const [locked, setLocked] = useState<Record<NamedKind, boolean>>({ category: false, company: false, department: false, unit: false });
+  const [margin, setMargin] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [adding, setAdding] = useState<NamedKind | null>(null);
+  const [error, setError] = useState('');
+
+  const set = <K extends keyof ItemDraft>(key: K, value: ItemDraft[K]) => {
+    setDraft((d) => ({ ...d, [key]: value }));
+    setError('');
+  };
+
+  /** Typing a percent sets the sales price that far above the purchase price. */
+  const applyMargin = (value: string, purchase = draft.purchasePrice) => {
+    setMargin(value);
+    const pct = Number(value);
+    if (value !== '' && Number.isFinite(pct) && purchase > 0) set('salesPrice', Math.round(purchase * (1 + pct / 100)));
+  };
+
+  const save = () => {
+    const result = store.addItem(draft);
+    if (!result.ok) {
+      setError(result.error);
+      return null;
+    }
+    toast(`Item ${result.value.code} saved.`);
+    // A locked drop-down keeps its choice for the next item.
+    const next = blank(useItemsStore.getState().nextCode());
+    for (const l of LISTS) if (locked[l.kind]) next[l.field] = draft[l.field];
+    setDraft(next);
+    setMargin('');
+    setHasBarcode(false);
+    return result.value;
+  };
+
+  const saveAndPrint = () => {
+    const item = save();
+    if (!item) return;
+    const label = { code: item.code, name: item.name, price: item.salesPrice, department: nameOf(store.departments, item.departmentId), variant: '', footer: '' };
+    if (!printRoll([label], store.labelDesign, { width: 38, height: 25 })) toastError('The browser blocked the print window. Allow pop-ups for this page.');
+  };
+
+  return (
+    <>
+      <header className="page-head">
+        <div className="row" style={{ alignItems: 'baseline' }}>
+          <h1 className="page-head__title page-head__title--brand">Add New Item</h1>
+          <p className="page-head__sub">Fill out details to register a product</p>
+          <Button variant="primary" small icon={<Download size={15} />} onClick={() => notInDesign('Import Items')}>
+            Import Items
+          </Button>
+        </div>
+        <div className="page-head__actions">
+          <GuideButtons />
+        </div>
+      </header>
+
+      <Card bodyClassName="stack">
+        <form
+          className="stack"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+        >
+          <Check
+            label="If you have Barcode?"
+            checked={hasBarcode}
+            onChange={(e) => {
+              setHasBarcode(e.target.checked);
+              if (!e.target.checked) set('code', store.nextCode());
+              else set('code', '');
+            }}
+          />
+          <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)' }}>
+            <Field label="Item Code/Barcode" required>
+              {(id) => <TextInput id={id} value={draft.code} readOnly={!hasBarcode} placeholder={hasBarcode ? 'Scan or type the barcode' : undefined} onChange={(e) => set('code', e.target.value)} />}
+            </Field>
+          </div>
+
+          <div className="grid grid--2">
+            <Field label="Item Name" required>
+              {(id) => <TextInput id={id} value={draft.name} onChange={(e) => set('name', e.target.value)} />}
+            </Field>
+            <Field label="Description">
+              {(id) => <TextInput id={id} value={draft.description} placeholder="Generated code will appear here" onChange={(e) => set('description', e.target.value)} />}
+            </Field>
+            {LISTS.map((l) => (
+              <Field
+                key={l.kind}
+                label={l.label}
+                required
+                brandLabel={l.kind === 'category' || l.kind === 'department'}
+                aside={
+                  <button
+                    type="button"
+                    className="lock"
+                    aria-pressed={locked[l.kind]}
+                    aria-label={`Keep the ${l.label} for the next item`}
+                    onClick={() => setLocked({ ...locked, [l.kind]: !locked[l.kind] })}
+                  >
+                    {locked[l.kind] ? <Lock size={14} /> : <Unlock size={14} />}
+                  </button>
+                }
+              >
+                {(id) => (
+                  <div className="input-group">
+                    <Select id={id} placeholder="Select" value={draft[l.field]} options={store[l.list].map((n) => ({ value: n.id, label: n.name }))} onChange={(e) => set(l.field, e.target.value)} />
+                    <Button variant="brand-outline" icon={<Plus size={18} />} aria-label={`Add a new ${l.label.toLowerCase()}`} onClick={() => setAdding(l.kind)} />
+                  </div>
+                )}
+              </Field>
+            ))}
+          </div>
+
+          <div className="grid grid--3">
+            <Field label="Purchase Price" required>
+              {(id) => (
+                <NumberInput
+                  id={id}
+                  min={0}
+                  value={draft.purchasePrice}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    set('purchasePrice', v);
+                    if (margin) applyMargin(margin, v);
+                  }}
+                />
+              )}
+            </Field>
+            <Field label="Sales Price" required>
+              {(id) => (
+                <div className="input-group">
+                  <input type="number" className="input input--narrow" aria-label="Profit percent" placeholder="%" min={0} value={margin} onChange={(e) => applyMargin(e.target.value)} />
+                  <span className="input-addon input-addon--green" aria-hidden="true">
+                    %
+                  </span>
+                  <NumberInput id={id} min={0} value={draft.salesPrice} onChange={(e) => set('salesPrice', Number(e.target.value))} />
+                </div>
+              )}
+            </Field>
+            <Field label="Whole Sales Price" required>
+              {(id) => <NumberInput id={id} min={0} value={draft.wholesalePrice} onChange={(e) => set('wholesalePrice', Number(e.target.value))} />}
+            </Field>
+          </div>
+
+          <div>
+            <Button small variant="outline" aria-expanded={moreOpen} icon={moreOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} onClick={() => setMoreOpen(!moreOpen)}>
+              More options (Low / Up Stock, Vat, Discount, Image)
+            </Button>
+            {moreOpen && (
+              <div className="placeholder" role="note">
+                Low / Up Stock, Vat, Discount and Image: these fields are named in the design but not shown in any picture, so they are not built.
+              </div>
+            )}
+          </div>
+
+          <div className="flags">
+            {FLAGS.map(([flag, label]) => (
+              <Check key={flag} label={label} checked={draft[flag]} onChange={(e) => set(flag, e.target.checked)} />
+            ))}
+          </div>
+
+          {error && (
+            <p role="alert" style={{ color: 'var(--color-danger)', fontWeight: 600 }}>
+              {error}
+            </p>
+          )}
+
+          <div className="row" style={{ borderTop: '1px solid var(--color-border-soft)', paddingTop: 'var(--space-7)' }}>
+            <Button variant="success" type="submit" icon={<Printer size={16} />}>
+              Submit Item
+            </Button>
+            <Button variant="success" icon={<Printer size={16} />} onClick={saveAndPrint}>
+              Save & Print Barcode
+            </Button>
+            <Button variant="dark" icon={<List size={16} />} onClick={() => navigate('/inventory/item/view-items')}>
+              View Item
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      {adding && <QuickAddModal kind={adding} onClose={() => setAdding(null)} onAdded={(created) => set(LISTS.find((l) => l.kind === adding)!.field, created.id)} />}
+    </>
+  );
+}

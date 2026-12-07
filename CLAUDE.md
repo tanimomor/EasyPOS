@@ -5,7 +5,7 @@ A multi-tenant point-of-sale SaaS: Express + TypeScript API, React + TypeScript 
 ## How to work
 
 - **Commit when a feature is done.** A feature is done when its code, its tests and its doc changes are finished and the checks pass. Then make one git commit without asking. One feature per commit; do not mix unrelated changes.
-- **Before each commit** run `npm run lint -w @easypos/api` and `npm run test -w @easypos/api` (the test database needs `docker compose up -d`). Never commit with a failing check.
+- **Before each commit** run `npm run lint -w @easypos/api` and `npm run test -w @easypos/api` (the test database needs `docker compose up -d`). Never commit with a failing check. A change under `apps/web` also needs `npm run typecheck -w @easypos/web` and `npm run test -w @easypos/web`.
 - **No co-author, no attribution.** A commit message has no `Co-Authored-By` line, no "Generated with" line, no trailer of any kind. The author is the person set in the git config.
 - **Message style:** a short subject in the imperative, up to 72 characters (`Add product search by barcode`); a body only when the reason is not obvious from the subject.
 - **Do not push** unless asked. Do not commit `.env` files, keys or passwords.

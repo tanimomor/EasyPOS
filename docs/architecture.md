@@ -111,12 +111,17 @@ A counter must keep selling when the internet is gone. The React app keeps unsen
 
 ```text
 apps/web/src/
-  app/         router, providers, protected route, layouts
-  features/    one folder per feature: api, components, hooks, pages
-  shared/      ui kit, hooks, lib, api (http client)
+  main.tsx  app.tsx   entry and the routes
+  shell/              the frame on every screen: sidebar, top bar, menu data, layout
+  features/           one folder per feature: pages, components, store, mock data, tests
+  shared/             ui kit (button, field, card, data table, toast, modal), lib
+  styles/             tokens.css, base.css, ui.css, shell.css, one css file per feature
+  test/               test setup
 ```
 
-Features: `auth`, `dashboard`, `pos`, `products`, `categories`, `stock`, `customers`, `suppliers`, `purchases`, `expenses`, `accounts`, `reports`, `users`, `roles`, `settings`, `tenants`, `billing`, `platform`. Offline selling lives in `shared/offline/`. A feature does not import another feature's internals; shared pieces move to `shared/`.
+Features built so far: `items` (all 11 screens of Inventory > Item). The screens run on **mock data** held in a zustand store (`features/items/items-store.ts`); no API call is made yet. When a screen is connected, only its store changes, so the pages stay as they are. A menu entry whose screen is not built opens `NotBuiltPage`. A feature does not import another feature's internals; shared pieces move to `shared/`. Offline selling will live in `shared/offline/`.
+
+Screens come from the design pictures; `FEATURES.md` lists every screen, and what is only a placeholder is called out in the screen (a toast says "not in the design").
 
 ## File names
 
@@ -131,6 +136,7 @@ Classes and React components are PascalCase (`ProductService`, `ProductCard`); a
 ```bash
 npm run lint -w @easypos/api    # typecheck + the layer rules (dependency-cruiser)
 npm run test -w @easypos/api    # unit tests, and integration tests on a real PostgreSQL
+npm run typecheck -w @easypos/web && npm run test -w @easypos/web   # the web app
 ```
 
 The integration tests use the `easypos_test` database from `docker-compose.yml` (port 5433) and empty its tables between tests. TypeScript is on version 6, because dependency-cruiser cannot read 7.0 and would silently check nothing.

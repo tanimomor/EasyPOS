@@ -35,6 +35,11 @@
   --gradient-brand: linear-gradient(180deg, #ee6326 0%, #c9430d 100%); /* the logo tile */
   --gradient-button: linear-gradient(180deg, #d4480f 0%, #b93a08 100%); /* a primary button */
 
+  /* ---- semantic ---- */
+  --color-danger: #b42318; /* required stars, negative stock: 6.5:1 on white */
+  --color-success: #2e6b0e; /* a confirm button: white text on it is 6.9:1 */
+  --color-success-hover: #245509;
+
   /* ---- the dark counter card ---- */
   --color-dark: #18181b;
   --color-dark-raised: #26262b;

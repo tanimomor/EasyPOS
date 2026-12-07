@@ -34,3 +34,4 @@ docker exec easypos-postgres-1 psql -U easypos -d postgres -c "CREATE DATABASE e
 # EasyPOS
 # EasyPOS
 # EasyPOS
+# EasyPOS

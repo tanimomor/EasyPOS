@@ -30,7 +30,7 @@ apps/api/
 
 ### A module
 
-Every folder in `src/modules/` (`products`, `sales`, `customers` ...) has the same files:
+Every folder in `src/modules/` (`products`, `sales`, `clients` ...) has the same files:
 
 | File | Job |
 |---|---|
@@ -86,7 +86,7 @@ DTOs are zod schemas in `packages/shared/src/<resource>/<resource>.dto.ts`, with
 |---|---|
 | Accounts and access | `auth`, `users`, `roles`, `audit-logs` |
 | SaaS | `tenants` (a shop's own record and sign-up), `subscriptions` (plans and what each allows), `billing` (taking payment for a plan, invoices), `platform` (the owner's screens over all shops) |
-| Shop | `products`, `item-groups`, `transfers`, `imeis`, `discounts`, `categories`, `brands`, `stock`, `sales`, `customers`, `suppliers`, `purchases`, `expenses`, `accounts`, `reports`, `settings` |
+| Shop | `products`, `item-groups`, `transfers`, `imeis`, `discounts`, `categories`, `brands`, `stock`, `sales`, `clients` (customers and suppliers), `purchases`, `expenses`, `accounts`, `reports`, `settings` |
 | Support | `sync` (offline sales), `notifications` (email and SMS), `files` (pictures) |
 
 ## Items API
@@ -104,6 +104,16 @@ All routes are under `/api`, need `Authorization: Bearer <access token>`, and wo
 | `settings` | `GET` and `PUT /settings/label-design` | `product.read` / `product.write` |
 
 Notes: a sub category belongs to one category (its `parentId`) and its name is unique inside it; a category with sub categories cannot be deleted. An item may name a sub category (of its own category) and a Purchase From (who it is bought from, like ABC House); both are optional. Purchase From is its own list for now and moves to the supplier list when the Client API exists. An item code is unique per shop whatever its letter case; changing it goes through `change-code`, which writes the Item Barcode Change line in the same transaction. The `products` repository reads `stock_movements` with a sub-select only to sort by stock (the dashboard's low-stock list); it never writes it. `item-groups` is told by `routes.ts` whether an item uses a group, so the two modules do not import each other.
+
+## Client API
+
+| Routes (under `/api/clients`) | Permission |
+|---|---|
+| `GET /?search=&kind=&district=&thana=&roadId=&active=&sort=&page=&limit=`, `GET /:id`, `GET /next-code`, `GET /stats`, `POST /` | `customer.read` / `customer.write` |
+| `GET`, `POST /roads`, `PATCH`, `DELETE /roads/:id` (409 `in_use` while a client is on it) | `customer.read` / `customer.write` |
+| `GET /cards/next-no`, `POST /cards` (a membership card needs a customer) | `customer.read` / `customer.write` |
+
+One list holds customers and suppliers (`type` customer, supplier or both). A client's `balance` is what they owe us (negative: we owe them): the opening balance plus the lines of `client_entries`, which purchases and sales add through `ClientService.record` inside their own transaction.
 
 ## Tenant data
 

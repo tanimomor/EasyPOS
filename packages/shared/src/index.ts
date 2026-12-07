@@ -11,3 +11,4 @@ export * from './stock/stock.dto';
 export * from './imeis/imei.dto';
 export * from './discounts/discount.dto';
 export * from './settings/setting.dto';
+export * from './clients/client.dto';

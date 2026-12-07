@@ -112,9 +112,9 @@ export const MENU: MenuSection[] = [
         label: 'Purchase',
         icon: ShoppingBag,
         blocks: [
-          [leaf('Add Purchase Order', '/purchase/order', 'designed'), leaf('Purchase Order List', '/purchase/order-list', 'designed')],
-          [leaf('Add Purchase', '/purchase/add', 'designed'), leaf('Purchase List', '/purchase/list', 'designed')],
-          [leaf('Add Purchase Return', '/purchase/return', 'designed'), leaf('Purchase Returned List', '/purchase/returned-list', 'designed')],
+          [leaf('Add Purchase Order', '/purchase/order', 'built'), leaf('Purchase Order List', '/purchase/order-list', 'built')],
+          [leaf('Add Purchase', '/purchase/add', 'built'), leaf('Purchase List', '/purchase/list', 'built')],
+          [leaf('Add Purchase Return', '/purchase/return', 'built'), leaf('Purchase Returned List', '/purchase/returned-list', 'built')],
         ],
       },
       {

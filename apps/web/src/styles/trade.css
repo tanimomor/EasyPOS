@@ -1,0 +1,114 @@
+/* ---------- invoices (purchase and sales) ---------- */
+.picker__grid3 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.7fr);
+}
+.party {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+.party:has(> .field:nth-child(3)) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.trade__fields .field {
+  min-width: 0;
+}
+.date-red {
+  color: var(--color-danger);
+}
+.lines__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  padding: var(--space-7) var(--space-8);
+}
+.lines__head h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-strong);
+  font-weight: 700;
+}
+.lines__search {
+  max-width: 280px;
+}
+.lines__row {
+  cursor: pointer;
+}
+.lines__row--selected td {
+  background: var(--tint-peach-bg);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+.remarks__counts {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+.remarks__counts b {
+  color: var(--color-danger);
+}
+.textarea {
+  height: auto;
+  min-height: 96px;
+  resize: vertical;
+}
+.charges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-7);
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-tile);
+}
+.trow {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.45fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+.trow > label {
+  text-align: right;
+  font-size: var(--text-small);
+}
+.trow--divider {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+.charges__cash {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.charges__cash .input {
+  flex: 1;
+  min-width: 0;
+}
+.input--danger {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+.doc-view {
+  overflow: auto;
+}
+.badge--held {
+  background: var(--status-held-bg);
+  color: var(--status-held-text);
+}
+@media (max-width: 959px) {
+  .party,
+  .party:has(> .field:nth-child(3)),
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .picker__grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

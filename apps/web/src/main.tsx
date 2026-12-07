@@ -15,6 +15,7 @@ import './styles/ui.css';
 import './styles/shell.css';
 import './styles/items.css';
 import './styles/clients.css';
+import './styles/trade.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -9,3 +9,9 @@ export const isoDate = (d = new Date()) => {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
+
+/** "2026-12-05" -> "5/12/2026", the way the lists show dates. */
+export const formatDate = (iso: string) => {
+  const [y, m, d] = iso.split('-');
+  return y && m && d ? `${Number(d)}/${Number(m)}/${y}` : iso;
+};

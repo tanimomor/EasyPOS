@@ -63,6 +63,8 @@ interface Actions {
   saveLabelDesign: (design: LabelDesign) => void;
   /** Stock moves from purchases, sales and returns: add `delta` (negative to take out). */
   adjustStock: (itemId: string, delta: number) => void;
+  /** A purchase can set the prices an item is bought and sold at. */
+  setPrices: (itemId: string, prices: { purchasePrice: number; salesPrice: number; wholesalePrice: number }) => void;
 }
 
 export type ItemsState = Data & Actions;
@@ -209,6 +211,8 @@ export const useItemsStore = create<ItemsState>((set, get) => ({
   },
 
   saveLabelDesign: (labelDesign) => set({ labelDesign }),
+
+  setPrices: (itemId, prices) => set((s) => ({ items: s.items.map((i) => (i.id === itemId ? { ...i, ...prices } : i)) })),
 
   adjustStock: (itemId, delta) => set((s) => ({ items: s.items.map((i) => (i.id === itemId ? { ...i, stock: i.stock + delta } : i)) })),
 }));

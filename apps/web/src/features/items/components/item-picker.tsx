@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Field } from '@/shared/ui/field';
 import { ScanInput, SearchBox } from '@/shared/ui/scan-input';
 import { toastError } from '@/shared/ui/toast';
@@ -11,6 +11,10 @@ interface ItemPickerProps {
   scanNote?: string;
   searchLabel?: string;
   searchNote?: string;
+  /** At the right end of the "Search Item" label, like "+ Add New". */
+  searchAside?: ReactNode;
+  /** A third column beside the two boxes, like "Stock". */
+  extra?: ReactNode;
   scanPlaceholder?: string;
   searchPlaceholder?: string;
 }
@@ -25,6 +29,8 @@ export function ItemPicker({
   scanNote,
   searchLabel = 'Search Item',
   searchNote,
+  searchAside,
+  extra,
   scanPlaceholder = 'Scan here',
   searchPlaceholder = 'Search here',
 }: ItemPickerProps) {
@@ -50,11 +56,11 @@ export function ItemPicker({
   };
 
   return (
-    <div className="grid grid--2">
+    <div className={extra ? 'grid picker__grid3' : 'grid grid--2'}>
       <Field label={scanLabel} note={scanNote}>
         {(id) => <ScanInput id={id} label={scanLabel} value={scan} onChange={setScan} onSubmit={doScan} placeholder={scanPlaceholder} />}
       </Field>
-      <Field label={searchLabel} note={searchNote}>
+      <Field label={searchLabel} note={searchNote} aside={searchAside}>
         {(id) => (
           <div className="picker">
             <SearchBox
@@ -84,6 +90,7 @@ export function ItemPicker({
           </div>
         )}
       </Field>
+      {extra}
     </div>
   );
 }

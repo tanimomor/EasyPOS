@@ -76,7 +76,7 @@
   text-decoration: none;
 }
 .nav__group:hover {
-  background: var(--color-brand-tint);
+  background: var(--color-surface-subtle);
 }
 .nav__group--active {
   background: var(--color-brand-tint);

@@ -82,9 +82,11 @@ export const MENU: MenuSection[] = [
           ],
           [
             leaf('Category', '/inventory/item/category', 'built'),
+            leaf('Sub Category', '/inventory/item/sub-category', 'built'),
             leaf('Department', '/inventory/item/department', 'built'),
             leaf('Company', '/inventory/item/company', 'built'),
             leaf('Unit', '/inventory/item/unit', 'built'),
+            leaf('Purchase From', '/inventory/item/purchase-from', 'built'),
           ],
         ],
       },

@@ -93,3 +93,63 @@ describe('item groups (category, department, company, unit)', () => {
     await create(cashier, { kind: 'category', name: 'X' }).expect(403);
   });
 });
+
+describe('sub categories and Purchase From', () => {
+  const sub = (token: string, name: string, parentId: string | null) => create(token, { kind: 'subcategory', name, parentId });
+
+  it('a sub category needs a category, and nothing else may have one', async () => {
+    const { token } = await openShop(t.app);
+    const cat = (await create(token, { kind: 'category', name: 'Fabric' }).expect(201)).body;
+    await sub(token, 'Lycra', null).expect(400);
+    await create(token, { kind: 'unit', name: 'Pcs', parentId: cat.id }).expect(400);
+    const unit = (await create(token, { kind: 'unit', name: 'Kg' }).expect(201)).body;
+    await sub(token, 'Lycra', unit.id).expect(400);
+    const ok = await sub(token, 'Lycra', cat.id).expect(201);
+    expect(ok.body).toMatchObject({ kind: 'subcategory', name: 'Lycra', parentId: cat.id });
+  });
+
+  it('keeps a sub category name once per category, but another category may use it', async () => {
+    const { token } = await openShop(t.app);
+    const a = (await create(token, { kind: 'category', name: 'Fabric' }).expect(201)).body;
+    const b = (await create(token, { kind: 'category', name: 'Thread' }).expect(201)).body;
+    await sub(token, 'Lycra', a.id).expect(201);
+    const dup = await sub(token, 'lycra', a.id).expect(409);
+    expect(dup.body.error.code).toBe('name_taken');
+    await sub(token, 'Lycra', b.id).expect(201);
+  });
+
+  it('a category that has sub categories cannot be deleted until they are gone', async () => {
+    const { token } = await openShop(t.app);
+    const cat = (await create(token, { kind: 'category', name: 'Fabric' }).expect(201)).body;
+    const s = (await sub(token, 'Lycra', cat.id).expect(201)).body;
+    const blocked = await request(t.app).delete(`/api/item-groups/${cat.id}`).set(bearer(token)).expect(409);
+    expect(blocked.body.error.code).toBe('in_use');
+    await request(t.app).delete(`/api/item-groups/${s.id}`).set(bearer(token)).expect(204);
+    await request(t.app).delete(`/api/item-groups/${cat.id}`).set(bearer(token)).expect(204);
+  });
+
+  it('an item can name its sub category and who it is bought from, and they cannot be deleted while used', async () => {
+    const { token } = await openShop(t.app);
+    const groups = await makeGroups(t.app, token);
+    const s = (await sub(token, 'Lycra', groups.categoryId).expect(201)).body;
+    const abc = (await create(token, { kind: 'supplier', name: 'ABC House' }).expect(201)).body;
+    const item = await request(t.app).post('/api/products').set(bearer(token)).send({ code: 'L1', name: 'Lycra roll', purchasePrice: 100, salesPrice: 200, wholesalePrice: 150, ...groups, subcategoryId: s.id, supplierId: abc.id }).expect(201);
+    expect(item.body).toMatchObject({ subcategoryId: s.id, supplierId: abc.id });
+    expect((await request(t.app).get('/api/products?search=abc').set(bearer(token)).expect(200)).body.total).toBe(1);
+    expect((await request(t.app).get('/api/products?search=lycra').set(bearer(token)).expect(200)).body.total).toBe(1);
+    await request(t.app).delete(`/api/item-groups/${s.id}`).set(bearer(token)).expect(409);
+    await request(t.app).delete(`/api/item-groups/${abc.id}`).set(bearer(token)).expect(409);
+    const plain = await request(t.app).post('/api/products').set(bearer(token)).send({ code: 'L2', name: 'Plain', purchasePrice: 1, salesPrice: 2, wholesalePrice: 1, ...groups }).expect(201);
+    expect(plain.body).toMatchObject({ subcategoryId: null, supplierId: null });
+  });
+
+  it('refuses a sub category of another category, and a Purchase From that is not one', async () => {
+    const { token } = await openShop(t.app);
+    const groups = await makeGroups(t.app, token);
+    const other = (await create(token, { kind: 'category', name: 'Thread' }).expect(201)).body;
+    const wrong = (await sub(token, 'Cotton', other.id).expect(201)).body;
+    const body = { code: 'X', name: 'X', purchasePrice: 1, salesPrice: 2, wholesalePrice: 1, ...groups };
+    await request(t.app).post('/api/products').set(bearer(token)).send({ ...body, subcategoryId: wrong.id }).expect(400);
+    await request(t.app).post('/api/products').set(bearer(token)).send({ ...body, supplierId: groups.unitId }).expect(400);
+  });
+});

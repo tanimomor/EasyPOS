@@ -34,6 +34,8 @@ const blank = (code: string): ItemDraft => ({
   companyId: '',
   departmentId: '',
   unitId: '',
+  subcategoryId: '',
+  supplierId: '',
   purchasePrice: 0,
   salesPrice: 0,
   wholesalePrice: 0,
@@ -49,13 +51,15 @@ const blank = (code: string): ItemDraft => ({
 });
 
 const draftOf = (i: Item): ItemDraft => ({
-  code: i.code, name: i.name, description: i.description, categoryId: i.categoryId, companyId: i.companyId, departmentId: i.departmentId, unitId: i.unitId,
+  code: i.code, name: i.name, description: i.description, categoryId: i.categoryId, companyId: i.companyId, departmentId: i.departmentId, unitId: i.unitId, subcategoryId: i.subcategoryId, supplierId: i.supplierId,
   purchasePrice: i.purchasePrice, salesPrice: i.salesPrice, wholesalePrice: i.wholesalePrice, active: i.active, expireDate: i.expireDate, boxOrPack: i.boxOrPack,
   warranty: i.warranty, nonCountStock: i.nonCountStock, imei: i.imei, yard: i.yard, vehicle: i.vehicle, color: i.color,
 });
 
 const LISTS = [
   { kind: 'category', label: 'Category', field: 'categoryId', list: 'categories' },
+  { kind: 'subcategory', label: 'Sub Category', field: 'subcategoryId', list: 'subcategories' },
+  { kind: 'supplier', label: 'Purchase From', field: 'supplierId', list: 'suppliers' },
   { kind: 'company', label: 'Company', field: 'companyId', list: 'companies' },
   { kind: 'department', label: 'Department', field: 'departmentId', list: 'departments' },
   { kind: 'unit', label: 'Unit', field: 'unitId', list: 'units' },
@@ -76,7 +80,7 @@ function AddItemForm() {
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [hasBarcode, setHasBarcode] = useState(false);
   const [draft, setDraft] = useState<ItemDraft>(() => blank(''));
-  const [locked, setLocked] = useState<Record<NamedKind, boolean>>({ category: false, company: false, department: false, unit: false });
+  const [locked, setLocked] = useState<Record<NamedKind, boolean>>({ category: false, subcategory: false, company: false, department: false, unit: false, supplier: false });
   const [margin, setMargin] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
   const [adding, setAdding] = useState<NamedKind | null>(null);
@@ -229,7 +233,7 @@ function AddItemForm() {
               <Field
                 key={l.kind}
                 label={l.label}
-                required
+                required={l.kind !== 'subcategory' && l.kind !== 'supplier'}
                 brandLabel={l.kind === 'category' || l.kind === 'department'}
                 aside={
                   <button
@@ -245,7 +249,7 @@ function AddItemForm() {
               >
                 {(id) => (
                   <div className="input-group">
-                    <Select id={id} placeholder="Select" value={draft[l.field]} options={groups[l.list].map((n) => ({ value: n.id, label: n.name }))} onChange={(e) => set(l.field, e.target.value)} />
+                    <Select id={id} placeholder="Select" value={draft[l.field]} options={groups[l.list].filter((n) => l.kind !== 'subcategory' || n.parentId === draft.categoryId).map((n) => ({ value: n.id, label: n.name }))} disabled={l.kind === 'subcategory' && !draft.categoryId} onChange={(e) => (l.field === 'categoryId' ? setDraft((d) => ({ ...d, categoryId: e.target.value, subcategoryId: '' })) : set(l.field, e.target.value))} />
                     <Button variant="brand-outline" icon={<Plus size={18} />} aria-label={`Add a new ${l.label.toLowerCase()}`} onClick={() => setAdding(l.kind)} />
                   </div>
                 )}
@@ -322,7 +326,7 @@ function AddItemForm() {
         </form>
       </Card>
 
-      {adding && <QuickAddModal kind={adding} onClose={() => setAdding(null)} onAdded={(created) => set(LISTS.find((l) => l.kind === adding)!.field, created.id)} />}
+      {adding && <QuickAddModal kind={adding} parentId={adding === 'subcategory' ? draft.categoryId : undefined} onClose={() => setAdding(null)} onAdded={(created) => set(LISTS.find((l) => l.kind === adding)!.field, created.id)} />}
     </>
   );
 }

@@ -30,6 +30,8 @@ export const itemOf = (d: ProductDto): Item => ({
   departmentId: d.departmentId,
   companyId: d.companyId,
   unitId: d.unitId,
+  subcategoryId: d.subcategoryId ?? '',
+  supplierId: d.supplierId ?? '',
   purchasePrice: toTaka(d.purchasePrice),
   salesPrice: toTaka(d.salesPrice),
   wholesalePrice: toTaka(d.wholesalePrice),
@@ -53,6 +55,8 @@ const bodyOf = (draft: Omit<ItemDraft, 'code'>) => ({
   departmentId: draft.departmentId,
   companyId: draft.companyId,
   unitId: draft.unitId,
+  subcategoryId: draft.subcategoryId || null,
+  supplierId: draft.supplierId || null,
   purchasePrice: toPoisha(draft.purchasePrice),
   salesPrice: toPoisha(draft.salesPrice),
   wholesalePrice: toPoisha(draft.wholesalePrice),
@@ -77,7 +81,7 @@ export interface ListParams {
 
 export const itemGroupsApi = {
   list: () => http.get<ItemGroupDto[]>('/item-groups'),
-  create: (kind: ItemGroupKind, name: string) => http.post<ItemGroupDto>('/item-groups', { kind, name }),
+  create: (kind: ItemGroupKind, name: string, parentId?: string) => http.post<ItemGroupDto>('/item-groups', { kind, name, parentId: parentId ?? null }),
   rename: (id: string, name: string) => http.patch<ItemGroupDto>(`/item-groups/${id}`, { name }),
   remove: (id: string) => http.delete(`/item-groups/${id}`),
 };

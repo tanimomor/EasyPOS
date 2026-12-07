@@ -5,5 +5,6 @@ export const toItemGroupDto = (row: ItemGroupRow): ItemGroupDto => ({
   id: row.id,
   kind: row.kind,
   name: row.name,
+  parentId: row.parentId,
   createdAt: row.createdAt.toISOString(),
 });

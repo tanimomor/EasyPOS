@@ -18,6 +18,10 @@ const productFields = {
   departmentId: idSchema,
   companyId: idSchema,
   unitId: idSchema,
+  /** Optional: a sub category of the chosen category. */
+  subcategoryId: idSchema.nullable().default(null),
+  /** Optional: "Purchase From", who the item is bought from. */
+  supplierId: idSchema.nullable().default(null),
   purchasePrice: priceSchema,
   salesPrice: priceSchema,
   wholesalePrice: priceSchema,
@@ -48,6 +52,8 @@ export interface ProductDto {
   departmentId: string;
   companyId: string;
   unitId: string;
+  subcategoryId: string | null;
+  supplierId: string | null;
   purchasePrice: number;
   salesPrice: number;
   wholesalePrice: number;

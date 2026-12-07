@@ -10,6 +10,8 @@ export const toProductDto = (row: ProductRow, stock: number): ProductDto => ({
   departmentId: row.departmentId,
   companyId: row.companyId,
   unitId: row.unitId,
+  subcategoryId: row.subcategoryId,
+  supplierId: row.supplierId,
   purchasePrice: row.purchasePrice,
   salesPrice: row.salesPrice,
   wholesalePrice: row.wholesalePrice,

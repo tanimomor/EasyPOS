@@ -29,6 +29,7 @@ const GROUPS: Array<[ItemGroupDto['kind'], string]> = [
   ['department', 'Cosmetics'], ['department', 'Accessories'], ['department', 'Food'], ['department', 'Electronic device'], ['department', 'Stationery'],
   ['company', 'Apple'], ['company', 'Walton'], ['company', 'Intel'],
   ['unit', 'Pcs'], ['unit', 'Box'],
+  ['supplier', 'ABC House'],
 ];
 
 /** code, name, purchase, sales (taka), category, department, company, stock */
@@ -48,12 +49,13 @@ const ITEMS: Array<[string, string, number, number, string, string, string, numb
 export function installFakeApi(): FakeApi {
   let n = 1;
   const id = (p: string) => `${p}-${n++}`;
-  const groups: ItemGroupDto[] = GROUPS.map(([kind, name]) => ({ id: id('g'), kind, name, createdAt: new Date().toISOString() }));
+  const groups: ItemGroupDto[] = GROUPS.map(([kind, name]) => ({ id: id('g'), kind, name, parentId: null, createdAt: new Date().toISOString() }));
   const gid = (kind: string, name: string) => groups.find((g) => g.kind === kind && g.name === name)!.id;
+  groups.push({ id: id('g'), kind: 'subcategory', name: 'Lycra', parentId: groups.find((g) => g.kind === 'category' && g.name === 'Shirt')!.id, createdAt: new Date().toISOString() });
   const flags = { active: true, expireDate: false, boxOrPack: false, warranty: false, nonCountStock: false, imei: false, yard: false, vehicle: false, color: false };
   const products: ProductDto[] = ITEMS.map(([code, name, purchase, sales, category, department, company, stock]) => ({
     id: id('p'), code, name, description: '',
-    categoryId: gid('category', category), departmentId: gid('department', department), companyId: gid('company', company), unitId: gid('unit', 'Pcs'),
+    categoryId: gid('category', category), departmentId: gid('department', department), companyId: gid('company', company), unitId: gid('unit', 'Pcs'), subcategoryId: null, supplierId: null,
     purchasePrice: purchase * 100, salesPrice: sales * 100, wholesalePrice: Math.round((purchase + sales) * 50),
     ...flags, stock, entry: 'Demo', createdAt: new Date().toISOString(),
   })).reverse();
@@ -105,8 +107,8 @@ export function installFakeApi(): FakeApi {
     if (path === '/item-groups' && method === 'POST') {
       const name = String(body.name ?? '').trim();
       if (!name) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'name', message: 'Name is required' }]);
-      if (groups.some((g) => g.kind === body.kind && g.name.toLowerCase() === name.toLowerCase())) return err(409, 'name_taken', `${name} already exists`);
-      const g: ItemGroupDto = { id: id('g'), kind: body.kind as ItemGroupDto['kind'], name, createdAt: new Date().toISOString() };
+      if (groups.some((g) => g.kind === body.kind && g.parentId === ((body.parentId as string | null) ?? null) && g.name.toLowerCase() === name.toLowerCase())) return err(409, 'name_taken', `${name} already exists`);
+      const g: ItemGroupDto = { id: id('g'), kind: body.kind as ItemGroupDto['kind'], name, parentId: (body.parentId as string | null) ?? null, createdAt: new Date().toISOString() };
       groups.push(g);
       return json(201, g);
     }
@@ -120,7 +122,7 @@ export function installFakeApi(): FakeApi {
         return json(200, g);
       }
       if (method === 'DELETE') {
-        if (products.some((p) => [p.categoryId, p.departmentId, p.companyId, p.unitId].includes(g.id))) return err(409, 'in_use', `${g.name} is used by items, so it cannot be deleted`);
+        if (products.some((p) => [p.categoryId, p.departmentId, p.companyId, p.unitId, p.subcategoryId, p.supplierId].includes(g.id))) return err(409, 'in_use', `${g.name} is used by items, so it cannot be deleted`);
         groups.splice(groups.indexOf(g), 1);
         return json(204, null);
       }
@@ -131,7 +133,7 @@ export function installFakeApi(): FakeApi {
       const search = q.get('search') ?? '';
       const wanted = (q.get('flags') ?? '').split(',').filter(Boolean) as Array<keyof typeof flags>;
       let rows = products.filter((p) => wanted.every((f) => p[f]));
-      if (search) rows = rows.filter((p) => has(p.name, search) || has(p.code, search) || has(nameOfGroup(p.categoryId), search) || has(nameOfGroup(p.companyId), search));
+      if (search) rows = rows.filter((p) => has(p.name, search) || has(p.code, search) || has(nameOfGroup(p.categoryId), search) || has(nameOfGroup(p.companyId), search) || has(nameOfGroup(p.supplierId ?? ''), search));
       if (q.get('sort') === 'stock') rows = [...rows].sort((a, b) => a.stock - b.stock);
       return json(200, page(rows, q));
     }

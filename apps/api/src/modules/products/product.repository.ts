@@ -62,6 +62,8 @@ export class DrizzleProductRepository implements ProductRepository {
           sql`${products.code} ilike ${like}`,
           f.groupIds.length ? inArray(products.categoryId, f.groupIds) : undefined,
           f.groupIds.length ? inArray(products.companyId, f.groupIds) : undefined,
+          f.groupIds.length ? inArray(products.subcategoryId, f.groupIds) : undefined,
+          f.groupIds.length ? inArray(products.supplierId, f.groupIds) : undefined,
         ),
       );
     }
@@ -111,7 +113,7 @@ export class DrizzleProductRepository implements ProductRepository {
     const rows = await tx
       .select({ id: products.id })
       .from(products)
-      .where(and(eq(products.tenantId, tenantId), or(eq(products.categoryId, groupId), eq(products.departmentId, groupId), eq(products.companyId, groupId), eq(products.unitId, groupId))))
+      .where(and(eq(products.tenantId, tenantId), or(eq(products.categoryId, groupId), eq(products.departmentId, groupId), eq(products.companyId, groupId), eq(products.unitId, groupId), eq(products.subcategoryId, groupId), eq(products.supplierId, groupId))))
       .limit(1);
     return rows.length > 0;
   }

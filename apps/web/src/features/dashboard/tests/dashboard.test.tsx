@@ -74,9 +74,9 @@ describe('dashboard data', () => {
 });
 
 describe('all menus', () => {
-  it('has the entry counts of the design', () => {
+  it('has the entry counts of the design (Inventory also has Sub Category and Purchase From)', () => {
     const counts = Object.fromEntries(ALL_MENUS.map((c) => [c.name, c.entries.length]));
-    expect(counts).toMatchObject({ Accounts: 13, Bank: 9, Client: 4, 'Client Payment': 2, 'Client Receive': 2, Dashboard: 2, Employee: 7, Honorarium: 4, Inventory: 11, Others: 8, Purchases: 6, Reports: 1, Sales: 9, Security: 12 });
+    expect(counts).toMatchObject({ Accounts: 13, Bank: 9, Client: 4, 'Client Payment': 2, 'Client Receive': 2, Dashboard: 2, Employee: 7, Honorarium: 4, Inventory: 13, Others: 8, Purchases: 6, Reports: 1, Sales: 9, Security: 12 });
   });
   it('every entry has an icon and a path, paths are unique, and every default favourite exists', () => {
     expect(new Set(ALL_ENTRIES.map((e) => e.path)).size).toBe(ALL_ENTRIES.length);

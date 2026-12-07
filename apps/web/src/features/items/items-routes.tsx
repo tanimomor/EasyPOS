@@ -19,6 +19,8 @@ export const ItemsRoutes = () => (
     <Route path="/inventory/item/barcode-change" element={<BarcodeChangePage />} />
     <Route path="/inventory/item/offer-discount" element={<OfferDiscountPage />} />
     <Route path="/inventory/item/category" element={<NamedSetupPage kind="category" />} />
+    <Route path="/inventory/item/sub-category" element={<NamedSetupPage kind="subcategory" />} />
+    <Route path="/inventory/item/purchase-from" element={<NamedSetupPage kind="supplier" />} />
     <Route path="/inventory/item/department" element={<NamedSetupPage kind="department" />} />
     <Route path="/inventory/item/company" element={<NamedSetupPage kind="company" />} />
     <Route path="/inventory/item/unit" element={<NamedSetupPage kind="unit" />} />

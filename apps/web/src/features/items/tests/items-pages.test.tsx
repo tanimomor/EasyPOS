@@ -128,6 +128,63 @@ describe('Category setup', () => {
   });
 });
 
+describe('Sub Category and Purchase From', () => {
+  it('a sub category is added under a chosen category and shows that category', async () => {
+    const user = userEvent.setup();
+    show(<NamedSetupPage kind="subcategory" />);
+    expect(await screen.findByText('Lycra')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/sub category name/i), 'Cotton');
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+    expect(await screen.findByText(/choose the category first/i)).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: /^category/i }), 'Shirt');
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+    expect(await screen.findByRole('button', { name: /cotton/i })).toBeInTheDocument();
+    const made = api.groups.find((g) => g.name === 'Cotton')!;
+    expect(made).toMatchObject({ kind: 'subcategory', parentId: api.groups.find((g) => g.name === 'Shirt')!.id });
+  });
+
+  it('Purchase From keeps the places you buy from', async () => {
+    const user = userEvent.setup();
+    show(<NamedSetupPage kind="supplier" />);
+    expect(await screen.findByText('ABC House')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/purchase from/i), 'XYZ Traders');
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+    expect(await screen.findByText('XYZ Traders')).toBeInTheDocument();
+    expect(api.groups.some((g) => g.kind === 'supplier' && g.name === 'XYZ Traders')).toBe(true);
+  });
+
+  it('the item form offers only the sub categories of the chosen category, and saves them with Purchase From', async () => {
+    const user = userEvent.setup();
+    show(<AddItemPage />, '/add-item');
+    await screen.findByDisplayValue('I100001');
+    const sub = screen.getByRole('combobox', { name: /^sub category/i });
+    expect(sub).toBeDisabled();
+    await user.type(screen.getByLabelText(/^item name/i), 'Lycra roll');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^category/i }), 'Food');
+    expect(within(sub).queryByRole('option', { name: 'Lycra' })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: /^category/i }), 'Shirt');
+    await user.selectOptions(sub, 'Lycra');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^purchase from/i }), 'ABC House');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^company/i }), 'Apple');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^department/i }), 'Food');
+    await user.selectOptions(screen.getByRole('combobox', { name: /^unit/i }), 'Pcs');
+    await user.type(screen.getByLabelText(/^purchase price/i), '10');
+    await user.type(screen.getByLabelText(/^sales price/i), '15');
+    await user.click(screen.getByRole('button', { name: /submit item/i }));
+    await waitFor(() => expect(api.products[0]?.name).toBe('Lycra roll'));
+    expect(api.products[0]).toMatchObject({
+      subcategoryId: api.groups.find((g) => g.name === 'Lycra')!.id,
+      supplierId: api.groups.find((g) => g.name === 'ABC House')!.id,
+    });
+  });
+
+  it('the list shows who an item is bought from', async () => {
+    api.products.find((p) => p.code === 'I126183')!.supplierId = api.groups.find((g) => g.name === 'ABC House')!.id;
+    show(<ViewItemsPage />);
+    expect(await screen.findByText('ABC House')).toBeInTheDocument();
+  });
+});
+
 describe('Add Item', () => {
   const fill = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
     await screen.findByDisplayValue('I100001');

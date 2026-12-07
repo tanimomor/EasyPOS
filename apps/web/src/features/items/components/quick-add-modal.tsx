@@ -6,7 +6,7 @@ import { NAMED_LABEL, useGroupsStore } from '../groups-store';
 import type { Named, NamedKind } from '../types';
 
 /** The "+" beside a drop-down: add a new category, company, department or unit without leaving the form. */
-export function QuickAddModal({ kind, onClose, onAdded }: { kind: NamedKind; onClose: () => void; onAdded: (created: Named) => void }) {
+export function QuickAddModal({ kind, parentId, onClose, onAdded }: { kind: NamedKind; /** For a sub category: its category. */ parentId?: string; onClose: () => void; onAdded: (created: Named) => void }) {
   const add = useGroupsStore((s) => s.add);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
@@ -17,7 +17,7 @@ export function QuickAddModal({ kind, onClose, onAdded }: { kind: NamedKind; onC
   const save = async () => {
     if (busy) return;
     setBusy(true);
-    const result = await add(kind, name);
+    const result = kind === 'subcategory' && !parentId ? { ok: false as const, error: 'Choose the category first.' } : await add(kind, name, parentId);
     setBusy(false);
     if (!result.ok) return setError(result.error);
     onAdded(result.value);

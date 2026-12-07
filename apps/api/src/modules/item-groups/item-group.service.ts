@@ -6,7 +6,7 @@ import type { ItemGroupRepository } from './item-group.repository';
 /** Asks whether an item still uses this group. Wired in routes.ts, so this module does not need to know items. */
 export type UsageChecker = (tenantId: string, groupId: string) => Promise<boolean>;
 
-const LABEL: Record<ItemGroupKind, string> = { category: 'Category', department: 'Department', company: 'Company', unit: 'Unit' };
+const LABEL: Record<ItemGroupKind, string> = { category: 'Category', subcategory: 'Sub category', department: 'Department', company: 'Company', unit: 'Unit', supplier: 'Purchase From' };
 
 export class ItemGroupService {
   constructor(
@@ -19,16 +19,21 @@ export class ItemGroupService {
   }
 
   async create(tenantId: string, input: CreateItemGroupDto): Promise<ItemGroupDto> {
-    if (await this.repository.findByName(tenantId, input.kind, input.name)) {
+    const parentId = input.parentId ?? null;
+    if (parentId) {
+      const parent = await this.repository.findById(tenantId, parentId);
+      if (!parent || parent.kind !== 'category') throw new BadRequestError('invalid_reference', 'Category does not exist');
+    }
+    if (await this.repository.findByName(tenantId, input.kind, input.name, parentId)) {
       throw new ConflictError('name_taken', `${input.name} already exists in ${LABEL[input.kind]}`);
     }
-    return toItemGroupDto(await this.repository.create(tenantId, input));
+    return toItemGroupDto(await this.repository.create(tenantId, { kind: input.kind, name: input.name, parentId }));
   }
 
   async rename(tenantId: string, id: string, name: string): Promise<ItemGroupDto> {
     const current = await this.repository.findById(tenantId, id);
     if (!current) throw new NotFoundError('Entry');
-    const same = await this.repository.findByName(tenantId, current.kind, name);
+    const same = await this.repository.findByName(tenantId, current.kind, name, current.parentId);
     if (same && same.id !== id) throw new ConflictError('name_taken', `${name} already exists in ${LABEL[current.kind]}`);
     // Items point at the id, so every item that uses it shows the new name at once.
     const row = await this.repository.rename(tenantId, id, name);
@@ -39,6 +44,9 @@ export class ItemGroupService {
   async remove(tenantId: string, id: string): Promise<void> {
     const current = await this.repository.findById(tenantId, id);
     if (!current) throw new NotFoundError('Entry');
+    if (await this.repository.hasChildren(tenantId, id)) {
+      throw new ConflictError('in_use', `${LABEL[current.kind]} ${current.name} has sub categories, so it cannot be deleted`);
+    }
     if (await this.isUsed(tenantId, id)) {
       throw new ConflictError('in_use', `${LABEL[current.kind]} ${current.name} is used by items, so it cannot be deleted`);
     }
@@ -52,6 +60,12 @@ export class ItemGroupService {
       const row = rows.find((r) => r.id === ref.id);
       if (!row || row.kind !== ref.kind) throw new BadRequestError('invalid_reference', `${LABEL[ref.kind]} does not exist`);
     }
+  }
+
+  /** The sub category must belong to the category the item is in. */
+  async ensureSubcategoryOf(tenantId: string, subcategoryId: string, categoryId: string): Promise<void> {
+    const [row] = await this.repository.findManyByIds(tenantId, [subcategoryId]);
+    if (!row || row.kind !== 'subcategory' || row.parentId !== categoryId) throw new BadRequestError('invalid_reference', 'Sub category is not in this category');
   }
 
   idsMatching(tenantId: string, text: string, kinds: ItemGroupKind[]): Promise<string[]> {

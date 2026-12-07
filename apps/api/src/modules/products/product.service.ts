@@ -38,7 +38,7 @@ export class ProductService {
   async list(tenantId: string, q: ProductListQuery): Promise<Page<ProductDto>> {
     const { repository, groups } = this.deps;
     // "Category" and "Company" are searched by their names, so find which groups match first.
-    const groupIds = q.search ? await groups.idsMatching(tenantId, q.search, ['category', 'company']) : [];
+    const groupIds = q.search ? await groups.idsMatching(tenantId, q.search, ['category', 'subcategory', 'company', 'supplier']) : [];
     const { rows, total } = await repository.list(tenantId, { text: q.search, groupIds, flags: q.flags, sort: q.sort, limit: q.limit, offset: offsetOf(q.page, q.limit) });
     return toPage(await this.withStock(tenantId, rows), total, q.page, q.limit);
   }
@@ -121,13 +121,16 @@ export class ProductService {
     return new Map(rows.map((r) => [r.id, r.code]));
   }
 
-  private async checkGroups(tenantId: string, i: { categoryId: string; departmentId: string; companyId: string; unitId: string }) {
-    await this.deps.groups.ensureKinds(tenantId, [
+  private async checkGroups(tenantId: string, i: { categoryId: string; departmentId: string; companyId: string; unitId: string; subcategoryId: string | null; supplierId: string | null }) {
+    const refs: Array<{ id: string; kind: 'category' | 'department' | 'company' | 'unit' | 'supplier' }> = [
       { id: i.categoryId, kind: 'category' },
       { id: i.departmentId, kind: 'department' },
       { id: i.companyId, kind: 'company' },
       { id: i.unitId, kind: 'unit' },
-    ]);
+    ];
+    if (i.supplierId) refs.push({ id: i.supplierId, kind: 'supplier' });
+    await this.deps.groups.ensureKinds(tenantId, refs);
+    if (i.subcategoryId) await this.deps.groups.ensureSubcategoryOf(tenantId, i.subcategoryId, i.categoryId);
   }
 
   private async withStock(tenantId: string, rows: ProductRow[]): Promise<ProductDto[]> {

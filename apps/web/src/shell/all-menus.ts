@@ -115,9 +115,11 @@ export const ALL_MENUS: MenuCategory[] = [
       e('Inventory', 'Item Barcode Change', ScanBarcode, '/inventory/item/barcode-change', 'built'),
       e('Inventory', 'Offer & Discount', BadgePercent, '/inventory/item/offer-discount', 'built'),
       e('Inventory', 'Category', LayoutGrid, '/inventory/item/category', 'built'),
+      e('Inventory', 'Sub Category', LayoutGrid, '/inventory/item/sub-category', 'built'),
       e('Inventory', 'Department', Building2, '/inventory/item/department', 'built'),
       e('Inventory', 'Company', Store, '/inventory/item/company', 'built'),
       e('Inventory', 'Unit', Ruler, '/inventory/item/unit', 'built'),
+      e('Inventory', 'Purchase From', ShoppingBag, '/inventory/item/purchase-from', 'built'),
     ],
   },
   {

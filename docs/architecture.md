@@ -95,7 +95,7 @@ All routes are under `/api`, need `Authorization: Bearer <access token>`, and wo
 
 | Module | Routes | Permission |
 |---|---|---|
-| `item-groups` (category, department, company, unit) | `GET /item-groups?kind=`, `POST`, `PATCH /:id`, `DELETE /:id` (409 `in_use` while an item uses it) | `product.read` / `product.write` |
+| `item-groups` (category, sub category, department, company, unit, Purchase From) | `GET /item-groups?kind=`, `POST`, `PATCH /:id`, `DELETE /:id` (409 `in_use` while an item uses it) | `product.read` / `product.write` |
 | `products` (items) | `GET /products?search=&flags=&sort=&page=&limit=`, `GET /products/by-code/:code`, `GET /products/next-code`, `GET /products/stats`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/change-code`, `GET /products/barcode-changes` | `product.read` / `product.write` |
 | `stock` | no routes; `StockService.balances` and `record` for other modules. Stock = sum of `stock_movements`, lines are only added | |
 | `transfers` | `GET /transfers/next-invoice`, `POST /transfers` (moves stock out and in, in one transaction; stock may go below zero) | `stock.read` / `stock.write` |
@@ -103,7 +103,7 @@ All routes are under `/api`, need `Authorization: Bearer <access token>`, and wo
 | `discounts` | `GET /discounts`, `GET /discounts/next-ref`, `POST /discounts` (the amount is worked out by the server from the retail price) | `product.read` / `product.write` |
 | `settings` | `GET` and `PUT /settings/label-design` | `product.read` / `product.write` |
 
-Notes: an item code is unique per shop whatever its letter case; changing it goes through `change-code`, which writes the Item Barcode Change line in the same transaction. The `products` repository reads `stock_movements` with a sub-select only to sort by stock (the dashboard's low-stock list); it never writes it. `item-groups` is told by `routes.ts` whether an item uses a group, so the two modules do not import each other.
+Notes: a sub category belongs to one category (its `parentId`) and its name is unique inside it; a category with sub categories cannot be deleted. An item may name a sub category (of its own category) and a Purchase From (who it is bought from, like ABC House); both are optional. Purchase From is its own list for now and moves to the supplier list when the Client API exists. An item code is unique per shop whatever its letter case; changing it goes through `change-code`, which writes the Item Barcode Change line in the same transaction. The `products` repository reads `stock_movements` with a sub-select only to sort by stock (the dashboard's low-stock list); it never writes it. `item-groups` is told by `routes.ts` whether an item uses a group, so the two modules do not import each other.
 
 ## Tenant data
 

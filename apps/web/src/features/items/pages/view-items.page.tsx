@@ -28,7 +28,7 @@ const SHOW_ONLY: Array<[FlagName, string]> = [
 /** Product List: the server pages it and does the searching, so a shop with thousands of items stays fast. */
 export function ViewItemsPage() {
   const navigate = useNavigate();
-  const { categories, departments } = useGroups();
+  const { categories, departments, subcategories, suppliers } = useGroups();
   const [flags, setFlags] = useState<FlagName[]>([]);
   const table = usePaged<Item>((p) => productsApi.list({ page: p.page, limit: p.limit, search: p.search, flags }), [flags]);
 
@@ -53,6 +53,8 @@ export function ViewItemsPage() {
     { header: 'Purchase Price', cell: (i) => <span className="muted">{formatNumber(i.purchasePrice)}</span> },
     { header: 'Sales Price', cell: (i) => <span className="muted">{formatNumber(i.salesPrice)}</span> },
     { header: 'Category', cell: (i) => <span className="muted">{nameOf(categories, i.categoryId)}</span> },
+    { header: 'Sub Category', cell: (i) => <span className="muted">{nameOf(subcategories, i.subcategoryId)}</span> },
+    { header: 'Purchase From', cell: (i) => <span className="muted">{nameOf(suppliers, i.supplierId)}</span> },
     { header: 'Department', cell: (i) => <span className="muted">{nameOf(departments, i.departmentId)}</span> },
     { header: 'Entry', cell: (i) => <span className="muted">{i.entry}</span> },
     {

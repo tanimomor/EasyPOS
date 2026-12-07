@@ -17,6 +17,8 @@ export const products = pgTable(
     departmentId: uuid('department_id').notNull().references(() => itemGroups.id, { onDelete: 'restrict' }),
     companyId: uuid('company_id').notNull().references(() => itemGroups.id, { onDelete: 'restrict' }),
     unitId: uuid('unit_id').notNull().references(() => itemGroups.id, { onDelete: 'restrict' }),
+    subcategoryId: uuid('subcategory_id').references(() => itemGroups.id, { onDelete: 'restrict' }),
+    supplierId: uuid('supplier_id').references(() => itemGroups.id, { onDelete: 'restrict' }),
     purchasePrice: integer('purchase_price').notNull(),
     salesPrice: integer('sales_price').notNull(),
     wholesalePrice: integer('wholesale_price').notNull(),

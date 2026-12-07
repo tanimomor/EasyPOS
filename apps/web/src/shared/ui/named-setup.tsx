@@ -4,7 +4,7 @@ import { cx } from '../lib/cx';
 import type { Result } from '../lib/result';
 import { Button } from './button';
 import { Card } from './card';
-import { Field, TextInput } from './field';
+import { Field, Select, TextInput, type Option } from './field';
 import { PageHeader } from './page-header';
 import { toast, toastError } from './toast';
 
@@ -17,7 +17,11 @@ export interface NamedSetupProps {
   rightTitle: string;
   primary: string;
   hint: string;
-  list: Array<{ id: string; name: string }>;
+  list: Array<{ id: string; name: string; /** Muted text after the name, like the category of a sub category. */ note?: string }>;
+  /** A drop-down above the name box, for a list that belongs to another one (sub category → category). */
+  parent?: { label: string; value: string; options: Option[]; onChange: (value: string) => void };
+  /** Called when an entry of the list is chosen. */
+  onSelect?: (id: string) => void;
   guide?: boolean;
   onAdd: (name: string) => Result<unknown> | Promise<Result<unknown>>;
   onRename: (id: string, name: string) => Result | Promise<Result>;
@@ -31,7 +35,7 @@ export interface NamedSetupProps {
  * Choosing a name in the list puts it in the box; saving then renames it instead of adding.
  * Category, Company, Department, Unit and Road are all this screen.
  */
-export function NamedSetup({ title, description, label, boxLabel, rightTitle, primary, hint, list, guide, onAdd, onRename, onRemove, listState }: NamedSetupProps) {
+export function NamedSetup({ title, description, label, boxLabel, rightTitle, primary, hint, list, guide, parent, onSelect, onAdd, onRename, onRemove, listState }: NamedSetupProps) {
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -75,6 +79,11 @@ export function NamedSetup({ title, description, label, boxLabel, rightTitle, pr
               void save();
             }}
           >
+            {parent && (
+              <Field label={parent.label} required>
+                {(id) => <Select id={id} placeholder="Select" value={parent.value} options={parent.options} onChange={(e) => parent.onChange(e.target.value)} />}
+              </Field>
+            )}
             <Field label={box} required hint={hint}>
               {(id) => (
                 <TextInput
@@ -146,10 +155,12 @@ export function NamedSetup({ title, description, label, boxLabel, rightTitle, pr
                       onClick={() => {
                         setSelected(n.id);
                         setName(n.name);
+                        onSelect?.(n.id);
                         setError('');
                       }}
                     >
                       {n.name}
+                      {n.note && <span className="muted"> · {n.note}</span>}
                     </button>
                   </td>
                 </tr>

@@ -6,6 +6,8 @@ export type NamedKind = ItemGroupKind;
 export interface Named {
   id: string;
   name: string;
+  /** A sub category: the category it is in. */
+  parentId?: string | null;
 }
 
 /** An item as the screens use it: prices in taka (the API keeps whole poisha). */
@@ -18,6 +20,10 @@ export interface Item {
   departmentId: string;
   companyId: string;
   unitId: string;
+  /** Empty when none. */
+  subcategoryId: string;
+  /** "Purchase From". Empty when none. */
+  supplierId: string;
   purchasePrice: number;
   salesPrice: number;
   wholesalePrice: number;
@@ -47,6 +53,8 @@ export interface ItemDraft {
   companyId: string;
   departmentId: string;
   unitId: string;
+  subcategoryId: string;
+  supplierId: string;
   purchasePrice: number;
   salesPrice: number;
   wholesalePrice: number;

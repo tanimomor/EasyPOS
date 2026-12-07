@@ -115,6 +115,20 @@ Notes: a sub category belongs to one category (its `parentId`) and its name is u
 
 One list holds customers and suppliers (`type` customer, supplier or both). A client's `balance` is what they owe us (negative: we owe them): the opening balance plus the lines of `client_entries`, which purchases and sales add through `ClientService.record` inside their own transaction.
 
+## Purchase API
+
+All routes are under `/api/purchases` and need `purchase.write`, also for reading.
+
+| Route | What it does |
+|---|---|
+| `GET /?kind=&search=&from=&to=&status=&page=&limit=`, `GET /:id` | `kind` is `purchase-order`, `purchase` or `purchase-return` |
+| `GET /next-invoice?kind=`, `GET /summary` | the next number; sums by day and hour for the Dashboard |
+| `POST /` | the server works out every sum, and saves the document with its effects in one transaction |
+
+A purchase brings stock in, sets the item's purchase, retail and wholesale price, and adds what we owe to the supplier's account; paying more than the net is cut to the net. A return takes stock (damaged pieces too) and money back. An order moves nothing and turns `Received` once a purchase is made from it. Items marked "non count stock" move no stock.
+
+The shared parts of purchases and sales are `db/document-columns.ts`, `db/document-repository.ts`, `lib/document.ts` and, for the sums, `packages/shared/src/trade/`.
+
 ## Tenant data
 
 The decision and the reasons are in [adr/0001](adr/0001-shared-database-multitenancy.md). In short:

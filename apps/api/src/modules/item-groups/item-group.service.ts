@@ -68,6 +68,10 @@ export class ItemGroupService {
     if (!row || row.kind !== 'subcategory' || row.parentId !== categoryId) throw new BadRequestError('invalid_reference', 'Sub category is not in this category');
   }
 
+  async namesByIds(tenantId: string, ids: string[]): Promise<Map<string, string>> {
+    return new Map((await this.repository.findManyByIds(tenantId, ids)).map((g) => [g.id, g.name]));
+  }
+
   idsMatching(tenantId: string, text: string, kinds: ItemGroupKind[]): Promise<string[]> {
     return this.repository.idsMatching(tenantId, text, kinds);
   }

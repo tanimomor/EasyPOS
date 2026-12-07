@@ -36,6 +36,8 @@ export interface ProductRepository {
   findById(tenantId: string, id: string, tx?: Executor): Promise<ProductRow | undefined>;
   findByCode(tenantId: string, code: string, tx?: Executor): Promise<ProductRow | undefined>;
   findCodesByIds(tenantId: string, ids: string[], tx?: Executor): Promise<Array<{ id: string; code: string }>>;
+  findManyByIds(tenantId: string, ids: string[], tx?: Executor): Promise<ProductRow[]>;
+  setPrices(tenantId: string, id: string, prices: Partial<Pick<ProductRow, 'purchasePrice' | 'salesPrice' | 'wholesalePrice'>>, tx?: Executor): Promise<void>;
   /** The biggest number among codes made like I1234, or 0. */
   maxGeneratedNumber(tenantId: string, tx?: Executor): Promise<number>;
   count(tenantId: string, tx?: Executor): Promise<number>;
@@ -94,6 +96,16 @@ export class DrizzleProductRepository implements ProductRepository {
   findCodesByIds(tenantId: string, ids: string[], tx: Executor = this.db) {
     if (ids.length === 0) return Promise.resolve([]);
     return tx.select({ id: products.id, code: products.code }).from(products).where(and(eq(products.tenantId, tenantId), inArray(products.id, ids)));
+  }
+
+  findManyByIds(tenantId: string, ids: string[], tx: Executor = this.db) {
+    if (ids.length === 0) return Promise.resolve([]);
+    return tx.select().from(products).where(and(eq(products.tenantId, tenantId), inArray(products.id, ids)));
+  }
+
+  async setPrices(tenantId: string, id: string, prices: Partial<Pick<ProductRow, 'purchasePrice' | 'salesPrice' | 'wholesalePrice'>>, tx: Executor = this.db) {
+    if (Object.keys(prices).length === 0) return;
+    await tx.update(products).set(prices).where(and(eq(products.tenantId, tenantId), eq(products.id, id)));
   }
 
   async maxGeneratedNumber(tenantId: string, tx: Executor = this.db) {

@@ -10,7 +10,7 @@ import type {
   UpdateProductDto,
 } from '@easypos/shared';
 import type { Database } from '../../db/client';
-import { withTransaction } from '../../db/transaction';
+import { withTransaction, type Executor } from '../../db/transaction';
 import { ConflictError, NotFoundError } from '../../lib/errors';
 import { offsetOf, toPage } from '../../lib/pagination';
 import type { ItemGroupService } from '../item-groups';
@@ -113,6 +113,19 @@ export class ProductService {
 
   isGroupUsed(tenantId: string, groupId: string): Promise<boolean> {
     return this.deps.repository.isGroupUsed(tenantId, groupId);
+  }
+
+  /** What each item is called now, for the rows of an invoice. A missing id is simply not in the answer. */
+  async snapshots(tenantId: string, ids: string[]): Promise<Map<string, { code: string; name: string; unit: string; category: string; nonCountStock: boolean }>> {
+    const rows = await this.deps.repository.findManyByIds(tenantId, [...new Set(ids)]);
+    const groups = await this.deps.groups.namesByIds(tenantId, [...new Set(rows.flatMap((r) => [r.unitId, r.categoryId]))]);
+    return new Map(rows.map((r) => [r.id, { code: r.code, name: r.name, unit: groups.get(r.unitId) ?? '', category: groups.get(r.categoryId) ?? '', nonCountStock: r.nonCountStock }]));
+  }
+
+  /** A purchase sets what the item cost and what it sells for from now on. A price of 0 is left as it was. */
+  setPrices(tenantId: string, id: string, prices: { purchasePrice: number; salesPrice: number; wholesalePrice: number }, tx: Executor): Promise<void> {
+    const changed = Object.fromEntries(Object.entries(prices).filter(([, v]) => v > 0));
+    return this.deps.repository.setPrices(tenantId, id, changed, tx);
   }
 
   /** The current code of each item, for screens of other modules that list items by id. */

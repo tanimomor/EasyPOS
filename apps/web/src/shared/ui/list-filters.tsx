@@ -25,6 +25,8 @@ interface ListFiltersProps {
   showAll?: boolean;
   reset?: boolean;
   onApply: (a: Applied) => void;
+  /** What the boxes start with. */
+  initial?: Applied;
   /** Called after the boxes are emptied by Show All or Reset. */
   onClear?: () => void;
   /** A row under the main one: drop-downs, badges. */
@@ -32,8 +34,8 @@ interface ListFiltersProps {
 }
 
 /** The search card on top of every list: one box that looks in several columns, optional dates, and the buttons. */
-export function ListFilters({ placeholder, label = 'Search (Multiple)', dates, or, submitLabel = 'Search', showAll, reset, onApply, onClear, children }: ListFiltersProps) {
-  const [a, setA] = useState<Applied>(NO_FILTER);
+export function ListFilters({ placeholder, label = 'Search (Multiple)', dates, or, submitLabel = 'Search', showAll, reset, onApply, onClear, children, initial = NO_FILTER }: ListFiltersProps) {
+  const [a, setA] = useState<Applied>(initial);
   const clear = () => {
     setA(NO_FILTER);
     onApply(NO_FILTER);

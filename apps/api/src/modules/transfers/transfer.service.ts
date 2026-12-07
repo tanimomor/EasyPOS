@@ -1,4 +1,5 @@
-import type { CreateTransferDto, NextInvoiceDto, TransferDto } from '@easypos/shared';
+import type { CreateTransferDto, NextInvoiceDto, Page, TransferDto, TransferListItemDto, TransferListQuery } from '@easypos/shared';
+import { offsetOf, toPage } from '../../lib/pagination';
 import type { Database } from '../../db/client';
 import { withTransaction } from '../../db/transaction';
 import { shopDate, type Clock } from '../../lib/clock';
@@ -27,6 +28,21 @@ export class TransferService {
   async nextInvoice(tenantId: string): Promise<NextInvoiceDto> {
     const { repository, clock } = this.deps;
     return { invoiceNo: invoiceOf(shopDate(clock.now()), (await repository.count(tenantId)) + 1) };
+  }
+
+  async list(tenantId: string, q: TransferListQuery): Promise<Page<TransferListItemDto>> {
+    const { repository, products } = this.deps;
+    const { rows, total } = await repository.list(tenantId, q, offsetOf(q.page, q.limit));
+    const items = await products.snapshots(tenantId, rows.flatMap((r) => [r.fromProductId, r.toProductId]));
+    const list = rows.map((r) => ({
+      ...toTransferDto(r),
+      fromCode: items.get(r.fromProductId)?.code ?? '',
+      fromName: items.get(r.fromProductId)?.name ?? '',
+      toCode: items.get(r.toProductId)?.code ?? '',
+      toName: items.get(r.toProductId)?.name ?? '',
+      entry: r.entryBy,
+    }));
+    return toPage(list, total, q.page, q.limit);
   }
 
   /**

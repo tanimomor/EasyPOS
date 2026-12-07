@@ -146,7 +146,7 @@ export const ALL_MENUS: MenuCategory[] = [
       e('Purchases', 'Purchase Returned List', List, '/purchase/returned-list', 'built'),
     ],
   },
-  { name: 'Reports', entries: [e('Reports', 'All Reports Overview', ChartLine, '/reports')] },
+  { name: 'Reports', entries: [e('Reports', 'All Reports Overview', ChartLine, '/reports', 'built')] },
   {
     name: 'Sales',
     entries: [

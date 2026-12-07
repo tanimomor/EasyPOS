@@ -39,6 +39,14 @@ describe('item transfer', () => {
     expect(await stockOf(token, piece.id)).toBe(36);
   });
 
+  it('lists the transfers with the item names', async () => {
+    const { token, box, piece } = await setup();
+    await transfer(token, { fromProductId: box.id, toProductId: piece.id, outQty: 1, outPrice: 1200, inQty: 12, inPrice: 100 }).expect(201);
+    const res = await request(t.app).get('/api/transfers').set(bearer(token)).expect(200);
+    expect(res.body.items[0]).toMatchObject({ fromCode: 'BOX', toCode: 'PIECE', outQty: 1, inQty: 12 });
+    expect((await request(t.app).get('/api/transfers?to=2000-01-01').set(bearer(token)).expect(200)).body.total).toBe(0);
+  });
+
   it('checks the request and moves nothing when it is wrong', async () => {
     const { token, box, piece } = await setup();
     const ok = { fromProductId: box.id, toProductId: piece.id, outQty: 1, outPrice: 1, inQty: 1, inPrice: 1 };

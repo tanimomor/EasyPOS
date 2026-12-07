@@ -1,0 +1,151 @@
+/* ---------- reports ---------- */
+.rp__banner {
+  padding: var(--space-8);
+  background: linear-gradient(120deg, var(--color-dark) 0%, var(--color-dark-raised) 60%, var(--chart-purchase) 160%);
+  color: var(--color-text-on-dark);
+  border-radius: var(--radius-card);
+}
+.rp__banner h1,
+.rp__banner h2,
+.rp__bar h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.rp__banner h1 {
+  font-size: var(--text-heading);
+}
+.rp__banner h2 {
+  font-size: var(--text-title);
+}
+.rp__banner p {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-on-dark-secondary);
+}
+.rp__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+.rp__bar h2 {
+  margin: 0;
+  font-size: var(--text-strong);
+  color: var(--color-text-secondary);
+}
+.rp__search {
+  width: min(280px, 100%);
+}
+.rp__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rp__card {
+  position: relative;
+  display: flex;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+}
+.rp__card:hover {
+  border-color: var(--color-brand);
+}
+.rp__card > a,
+.rp__card > button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-8) var(--space-9) var(--space-8) var(--space-8);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.rp__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-tile);
+  background: var(--tint-lavender-bg);
+  color: var(--tint-lavender-ink);
+}
+.rp__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.rp__words b {
+  font-size: var(--text-body);
+}
+.rp__words span {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+.rp__words small {
+  align-self: flex-start;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+  font-size: var(--text-micro);
+  font-weight: 700;
+}
+.rp__card--later .rp__icon {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+}
+.rp__pin {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-secondary);
+}
+.rp__pin[aria-pressed='true'] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-text);
+}
+.rp__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-9);
+  margin: 0;
+  padding: var(--space-8);
+}
+.rp__totals dt {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+.rp__totals dd {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 800;
+  font-feature-settings: 'tnum';
+}
+.rp__cut {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+}

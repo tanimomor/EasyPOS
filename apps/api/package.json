@@ -21,7 +21,7 @@
   },
   "scripts": {
     "dev": "tsx watch --env-file=.env src/main.ts",
-    "build": "tsup",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
     "lint": "npm run typecheck && depcruise src --config .dependency-cruiser.cjs",

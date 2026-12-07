@@ -6,6 +6,7 @@ import type { Logger } from './lib/logger';
 import { authenticate } from './middleware/authenticate';
 import { authRateLimit } from './middleware/rate-limit';
 import { authRoutes, createAuthController } from './modules/auth';
+import { clientRoutes, createClientController, createClientService } from './modules/clients';
 import { createDiscountController, discountRoutes } from './modules/discounts';
 import { createImeiController, createImeiService, imeiRoutes } from './modules/imeis';
 import { createItemGroupController, createItemGroupService, itemGroupRoutes } from './modules/item-groups';
@@ -36,6 +37,8 @@ export function buildRouter({ config, db, clock }: AppDeps): Router {
   const groups = createItemGroupService(db, (tenantId, groupId) => products.isGroupUsed(tenantId, groupId));
   products = createProductService({ db, groups, stock, users, tenants });
 
+  const clients = createClientService({ db, users, clock });
+
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
   router.use('/auth', authRoutes({ controller: auth, authenticate: requireSignIn, limiter: authRateLimit(config) }));
@@ -45,5 +48,6 @@ export function buildRouter({ config, db, clock }: AppDeps): Router {
   router.use('/imeis', imeiRoutes({ controller: createImeiController(createImeiService(db, products)), authenticate: requireSignIn }));
   router.use('/discounts', discountRoutes({ controller: createDiscountController(db, products, clock), authenticate: requireSignIn }));
   router.use('/settings', settingRoutes({ controller: createSettingController(db, tenants), authenticate: requireSignIn }));
+  router.use('/clients', clientRoutes({ controller: createClientController(clients), authenticate: requireSignIn }));
   return router;
 }

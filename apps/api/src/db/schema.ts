@@ -10,3 +10,4 @@ export * from '../modules/transfers/transfer.schema';
 export * from '../modules/imeis/imei.schema';
 export * from '../modules/discounts/discount.schema';
 export * from '../modules/settings/setting.schema';
+export * from '../modules/clients/client.schema';

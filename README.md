@@ -2,7 +2,7 @@
 
 A multi-tenant point-of-sale SaaS. Express + TypeScript API, React + TypeScript app, PostgreSQL.
 
-See [docs/architecture.md](docs/architecture.md) and [docs/deployment.md](docs/deployment.md).
+See [docs/architecture.md](docs/architecture.md) and [docs/deployment.md](docs/deployment.md). How to work here (commit after each finished feature, no co-author line, the checks to run first) is in [CLAUDE.md](CLAUDE.md).
 
 ```text
 apps/api         Express API

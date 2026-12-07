@@ -32,3 +32,4 @@ The tests use their own database, `easypos_test`. Create it once:
 docker exec easypos-postgres-1 psql -U easypos -d postgres -c "CREATE DATABASE easypos_test;"
 ```
 # EasyPOS
+# EasyPOS

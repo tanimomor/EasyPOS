@@ -2,22 +2,22 @@ import { List, Plus, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatFixed } from '@/shared/lib/format';
+import type { Client } from '@/features/clients';
 import { Button } from '@/shared/ui/button';
 import { Field, TextInput } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
-import { DocViewModal, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, RemarksBlock, useEntry, useTradeStore, type Doc } from '@/features/trade';
+import { DocViewModal, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, RemarksBlock, useEntry, type Doc } from '@/features/trade';
 
 export function SalesOrderPage() {
   const navigate = useNavigate();
   const e = useEntry('sales-order');
-  const [clientId, setClientId] = useState('');
+  const [client, setClient] = useState<Client | null>(null);
   const [shown, setShown] = useState<Doc | null>(null);
-  const invoiceNo = useTradeStore((s) => s.nextInvoiceNo('sales-order'));
 
-  const submit = (show: boolean) => {
-    const doc = e.save({ clientId, orderId: '', refId: '', employee: '' });
+  const submit = async (show: boolean) => {
+    const doc = await e.save({ clientId: client?.id ?? '', orderId: '', refId: '', employee: '' });
     if (!doc) return;
-    setClientId('');
+    setClient(null);
     if (show) setShown(doc);
   };
 
@@ -25,8 +25,8 @@ export function SalesOrderPage() {
     <>
       <PageHeader title="Sales Order Entry" description="Take an order from a customer" brandTitle guide />
       <div className="stack">
-        <InvoiceDetails invoiceNo={invoiceNo} date={e.date} defaultOpen={false} />
-        <PartyBlock kind="customer" clientId={clientId} onChange={(c) => setClientId(c?.id ?? '')} />
+        <InvoiceDetails invoiceNo={e.invoiceNo} date={e.date} defaultOpen={false} />
+        <PartyBlock kind="customer" client={client} onChange={setClient} />
         <LineEntryForm kind="sales-order" fields={['stock', 'qty', 'price', 'amount']} priceFrom="sales" priceLabel="Sales Price" onAdd={e.add} onCut={e.cut} />
         <LinesTable kind="sales-order" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'price', 'amount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Sales Price" amountHeader="Total Amount" />
         <section className="card">
@@ -41,13 +41,13 @@ export function SalesOrderPage() {
         </section>
         <div className="card action-bar">
           <div className="row">
-            <Button variant="dark" icon={<Printer size={16} />} onClick={() => submit(false)}>
+            <Button variant="dark" icon={<Printer size={16} />} onClick={() => void submit(false)}>
               Submit Order
             </Button>
-            <Button variant="primary" icon={<Printer size={16} />} onClick={() => submit(true)}>
+            <Button variant="primary" icon={<Printer size={16} />} onClick={() => void submit(true)}>
               Save & Show
             </Button>
-            <Button variant="success" icon={<Plus size={16} />} onClick={() => { e.reset(); setClientId(''); }}>
+            <Button variant="success" icon={<Plus size={16} />} onClick={() => { e.reset(); setClient(null); }}>
               New
             </Button>
             <Button variant="dark" icon={<List size={16} />} onClick={() => navigate('/sales/order-list')}>

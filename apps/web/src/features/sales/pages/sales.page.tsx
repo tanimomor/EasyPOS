@@ -1,6 +1,7 @@
 import { List, Plus, Printer, RotateCcw, Smartphone, Pause } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { clientsApi, type Client } from '@/features/clients';
 import { productsApi } from '@/features/items';
 import { imeisApi } from '@/features/items/items-api';
 import { messageOf } from '@/shared/api/http';
@@ -9,15 +10,13 @@ import { Check, Field, Select } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { toast, toastError } from '@/shared/ui/toast';
 import { sum } from '@/features/trade/calc';
-import { ChargesPanel, DocViewModal, EmployeePick, HoldList, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, printDoc, RemarksBlock, useEntry, useTradeStore, type Doc, type EntryApi } from '@/features/trade';
+import { ChargesPanel, DocViewModal, EmployeePick, HoldList, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, printDoc, RemarksBlock, useDocs, useEntry, type Doc, type EntryApi } from '@/features/trade';
 
 /** Sales Entry: the full invoice, with retail or wholesale prices, IMEI search, discounts and what is left to pay. */
 export function SalesPage() {
   const navigate = useNavigate();
   const e = useEntry('sale');
-  const docs = useTradeStore((s) => s.docs);
-  const invoiceNo = useTradeStore((s) => s.nextInvoiceNo('sale'));
-  const [clientId, setClientId] = useState('');
+  const [client, setClient] = useState<Client | null>(null);
   const [employee, setEmployee] = useState('');
   const [orderId, setOrderId] = useState('');
   const [complete, setComplete] = useState(false);
@@ -27,14 +26,18 @@ export function SalesPage() {
   const [imei, setImei] = useState('');
   const [shown, setShown] = useState<Doc | null>(null);
   const api = useRef<EntryApi | null>(null);
-  const pending = docs.filter((d) => d.kind === 'sales-order' && d.status === 'Pending');
-  const order = docs.find((d) => d.id === orderId);
+  const pending = useDocs('sales-order', 'Pending', e.version);
+  const order = pending.find((d) => d.id === orderId);
+  const loadClient = (id: string) => {
+    if (!id) return setClient(null);
+    clientsApi.get(id).then(setClient).catch((err) => toastError(messageOf(err)));
+  };
 
   const pickOrder = (id: string) => {
     setOrderId(id);
-    const o = docs.find((d) => d.id === id);
+    const o = pending.find((d) => d.id === id);
     if (!o) return;
-    setClientId(o.clientId);
+    loadClient(o.clientId);
     e.setLines(o.lines.map((l, i) => ({ ...l, key: `o${id}-${i}` })));
     e.setSelected('');
   };
@@ -59,17 +62,17 @@ export function SalesPage() {
 
   const clear = () => {
     e.reset();
-    setClientId('');
+    setClient(null);
     setEmployee('');
     setOrderId('');
     setComplete(false);
     setReturning(false);
     setImei('');
   };
-  const finish = (hold = false) => {
-    const doc = e.save({ clientId, orderId: complete ? orderId : '', refId: '', employee, hold });
+  const finish = async (hold = false) => {
+    const doc = await e.save({ clientId: client?.id ?? '', orderId: complete ? orderId : '', refId: '', employee, hold });
     if (doc) {
-      setClientId('');
+      setClient(null);
       setEmployee('');
       setOrderId('');
       setComplete(false);
@@ -88,12 +91,16 @@ export function SalesPage() {
         guide
       />
       <div className="stack">
-        <InvoiceDetails invoiceNo={invoiceNo} date={e.date} defaultOpen={false}>
+        <InvoiceDetails invoiceNo={e.invoiceNo} date={e.date} defaultOpen={false}>
           <Field label="Search Order Invoice">
             {(id) => <Select id={id} placeholder="Select" value={orderId} options={pending.map((d) => ({ value: d.id, label: `${d.invoiceNo} · ${d.clientName}` }))} onChange={(ev) => pickOrder(ev.target.value)} />}
           </Field>
         </InvoiceDetails>
-        <PartyBlock kind="customer" clientId={clientId} onChange={(c) => setClientId(c?.id ?? '')} quickLedgerLabel="Quick Ledger" custom creditLimit />
+        <PartyBlock kind="customer" client={client}
+          onChange={(c) => {
+            setClient(c);
+            setOrderId('');
+          }} quickLedgerLabel="Quick Ledger" custom creditLimit />
         <section className="card">
           <div className="card__body sales__modebar">
             <div className="seg" role="group" aria-label="Price list">
@@ -153,13 +160,13 @@ export function SalesPage() {
         </section>
         <div className="card action-bar">
           <div className="row">
-            <Button variant="success" icon={<Printer size={16} />} onClick={() => { const d = finish(); if (d) printDoc(d, toastError); }}>
+            <Button variant="success" icon={<Printer size={16} />} onClick={() => void finish().then((d) => d && printDoc(d, toastError))}>
               Save & Print
             </Button>
-            <Button variant="dark" icon={<Printer size={16} />} onClick={() => finish()}>
+            <Button variant="dark" icon={<Printer size={16} />} onClick={() => void finish()}>
               Submit
             </Button>
-            <Button variant="primary" icon={<Printer size={16} />} onClick={() => { const d = finish(); if (d) setShown(d); }}>
+            <Button variant="primary" icon={<Printer size={16} />} onClick={() => void finish().then((d) => d && setShown(d))}>
               Save & Show
             </Button>
             <Button variant="success" icon={<Plus size={16} />} onClick={clear}>
@@ -169,15 +176,16 @@ export function SalesPage() {
               View
             </Button>
           </div>
-          <Button variant="violet" icon={<Pause size={16} />} onClick={() => finish(true)}>
+          <Button variant="violet" icon={<Pause size={16} />} onClick={() => void finish(true)}>
             Hold
           </Button>
         </div>
         <HoldList
+          version={e.version}
           onResume={(d) => {
             clear();
             e.load(d);
-            setClientId(d.clientId);
+            loadClient(d.clientId);
             setEmployee(d.employee);
             toast(`${d.invoiceNo} is back on the screen.`);
           }}

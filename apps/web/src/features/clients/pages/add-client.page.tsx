@@ -1,48 +1,46 @@
 import { ChevronDown, ChevronRight, Save } from 'lucide-react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { messageOf } from '@/shared/api/http';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { Check, Field, NumberInput, Select, TextInput } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { toast, toastError } from '@/shared/ui/toast';
-import { useClientsStore, type ClientDraft } from '../clients-store';
-import { CLIENT_TYPES, CUSTOMER_CATEGORIES, DISTRICTS, MARKETERS, THANAS } from '../mock-data';
+import { clientsApi } from '../clients-api';
+import { CLIENT_TYPES, CUSTOMER_CATEGORIES, DISTRICTS, MARKETERS, THANAS } from '../options';
+import { useRoads } from '../roads-store';
+import { blankClient, type ClientDraft } from '../types';
 
-const blank = (): ClientDraft => ({
-  name: '',
-  type: '',
-  category: '',
-  mobile: '',
-  address: '',
-  opening: 0,
-  creditLimit: 0,
-  district: '',
-  thana: '',
-  marketer: '',
-  roadId: '',
-  note: '',
-  active: true,
-  bank: '',
-  contactPerson: '',
-  birthDate: '',
-});
 const opts = (list: string[]) => list.map((v) => ({ value: v, label: v }));
 const num = (v: string) => (v === '' ? 0 : Number(v));
 
 export function AddClientPage() {
-  const { addClient, nextClientId, roads } = useClientsStore();
-  const [d, setD] = useState<ClientDraft>(blank);
+  const { roads } = useRoads();
+  const [d, setD] = useState<ClientDraft>(blankClient);
   const [more, setMore] = useState(false);
-  const navigate = useNavigate();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
   const set = <K extends keyof ClientDraft>(k: K, v: ClientDraft[K]) => setD((x) => ({ ...x, [k]: v }));
 
-  const submit = () => {
-    const r = addClient(d);
-    if (!r.ok) return toastError(r.error);
-    toast(`${r.value.name} added as ${r.value.id}.`);
-    setD(blank());
-    setMore(false);
+  const loadCode = useCallback(() => {
+    clientsApi.nextCode().then(setCode).catch((err) => toastError(messageOf(err)));
+  }, []);
+  useEffect(loadCode, [loadCode]);
+
+  const submit = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const client = await clientsApi.create(d);
+      toast(`${client.name} added as ${client.code}.`);
+      setD(blankClient());
+      setMore(false);
+      loadCode();
+    } catch (err) {
+      toastError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -53,10 +51,10 @@ export function AddClientPage() {
           className="client-form stack"
           onSubmit={(e) => {
             e.preventDefault();
-            submit();
+            void submit();
           }}
         >
-          <Field label="Client ID" required>{(id) => <TextInput id={id} readOnly value={nextClientId()} />}</Field>
+          <Field label="Client ID" required>{(id) => <TextInput id={id} readOnly value={code} />}</Field>
           <Field label="Client Name" required>{(id) => <TextInput id={id} placeholder="Name" value={d.name} onChange={(e) => set('name', e.target.value)} />}</Field>
           <div className="grid grid--2">
             <Field label="Client Type" required>
@@ -106,7 +104,7 @@ export function AddClientPage() {
           )}
           <Check label="Active" checked={d.active} onChange={(e) => set('active', e.target.checked)} />
           <div className="row">
-            <Button variant="primary" type="submit" icon={<Save size={16} />}>
+            <Button variant="primary" type="submit" disabled={busy} icon={<Save size={16} />}>
               Submit Client
             </Button>
             <ButtonLink variant="outline" to="/client/list">

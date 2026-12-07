@@ -1,5 +1,11 @@
 import { Field, Select, TextInput } from '@/shared/ui/field';
-import { EMPLOYEES } from '../mock-data';
+
+/** A fixed list until the Employee screens exist. */
+const EMPLOYEES = [
+  { id: 'E-01', name: 'Amzad' },
+  { id: 'E-02', name: 'Rakib' },
+  { id: 'E-03', name: 'Sumon' },
+];
 
 /** "Select Employee" and the read-only "Employee ID" beside it. */
 export function EmployeePick({ value, onChange }: { value: string; onChange: (name: string) => void }) {

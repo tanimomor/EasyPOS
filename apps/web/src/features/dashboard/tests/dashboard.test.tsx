@@ -2,74 +2,65 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { resetClientsStore } from '@/features/clients';
 import { installFakeApi } from '@/test/fake-api';
 import { resetGroupsStore } from '@/features/items/groups-store';
 import { afterEach, vi } from 'vitest';
-import { resetTradeStore, useTradeStore } from '@/features/trade/trade-store';
 import { isoDate } from '@/shared/lib/format';
 import { ALL_ENTRIES, ALL_MENUS, DEFAULT_FAVORITES, findEntry } from '@/shell/all-menus';
 import { PLACEHOLDER_PATHS } from '@/shell/menu-data';
-import { categorySales, change, customersOverview, inPeriod, monthly, rangeSeries, recentSaleLines, topSelling } from '../dashboard-data';
+import { change, customersOverview, monthly, rangeSeries, type Books } from '../dashboard-data';
 import { DashboardPage } from '../pages/dashboard.page';
 import { MenuDashboardPage } from '../pages/menu-dashboard.page';
 import { resetPrefs } from '../prefs-store';
 
 const show = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
-const docs = () => useTradeStore.getState().docs;
 
 beforeEach(() => {
   installFakeApi();
   resetGroupsStore();
-  resetClientsStore();
-  resetTradeStore();
   resetPrefs();
 });
 
 describe('dashboard data', () => {
-  const today = isoDate();
+  const today = '2026-12-07';
+  const books: Books = {
+    days: [
+      { date: '2026-12-07', kind: 'sale', count: 2, net: 300 },
+      { date: '2026-12-02', kind: 'sale', count: 1, net: 100 },
+      { date: '2026-11-01', kind: 'sale', count: 1, net: 50 },
+      { date: '2026-12-05', kind: 'purchase', count: 1, net: 80 },
+      { date: '2026-12-06', kind: 'sales-return', count: 1, net: 20 },
+    ],
+    salesHours: [{ hour: 14, net: 300 }],
+    purchaseHours: [],
+  };
+  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
   it('1W has seven days, 1D has 24 hours, 1Y has twelve months', () => {
-    expect(rangeSeries(docs(), '1W', today).labels).toHaveLength(7);
-    expect(rangeSeries(docs(), '1D', today).labels).toHaveLength(24);
-    expect(rangeSeries(docs(), '1Y', today).labels).toHaveLength(12);
-    expect(rangeSeries(docs(), '3M', today).labels).toHaveLength(13);
+    expect(rangeSeries(books, '1W', today).labels).toHaveLength(7);
+    expect(rangeSeries(books, '1D', today).labels).toHaveLength(24);
+    expect(rangeSeries(books, '1Y', today).labels).toHaveLength(12);
+    expect(rangeSeries(books, '3M', today).labels).toHaveLength(13);
   });
-  it('the sales of a range add up to the sales in the books for those days', () => {
-    const week = rangeSeries(docs(), '1W', today);
-    const inBooks = docs()
-      .filter((d) => d.kind === 'sale' && d.status !== 'Hold' && d.date > new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10))
-      .reduce((a, d) => a + d.net, 0);
-    expect(week.sales.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
-    expect(week.sales.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(inBooks + 1);
-  });
-  it('top selling puts the biggest quantity first', () => {
-    const top = topSelling(docs());
-    expect(top.length).toBeGreaterThan(0);
-    for (let i = 1; i < top.length; i++) expect(top[i - 1]!.qty).toBeGreaterThanOrEqual(top[i]!.qty);
-  });
-  it('recent sales leave out held sales and sort by the chosen order', () => {
-    const rows = recentSaleLines(docs(), 'Highest amount');
-    for (let i = 1; i < rows.length; i++) expect(rows[i - 1]!.amount).toBeGreaterThanOrEqual(rows[i]!.amount);
+  it('adds only what falls in the range', () => {
+    const week = rangeSeries(books, '1W', today);
+    expect(sum(week.sales)).toBe(400);
+    expect(sum(week.purchase)).toBe(80);
+    expect(rangeSeries(books, '1D', today).sales[14]).toBe(300);
   });
   it('monthly splits revenue and expense by month of the year', () => {
-    const m = monthly(docs(), today.slice(0, 4));
-    expect(m.revenue).toHaveLength(12);
-    expect(m.revenue.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
-    expect(m.expense.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
-    expect(monthly(docs(), '1999').revenue.every((v) => v === 0)).toBe(true);
+    const m = monthly(books.days, '2026');
+    expect(m.revenue[10]).toBe(50);
+    expect(m.revenue[11]).toBe(400);
+    expect(m.expense[11]).toBe(80);
+    expect(monthly(books.days, '1999').revenue.every((v) => v === 0)).toBe(true);
   });
   it('change is null when there was nothing before', () => {
     expect(change(10, 0)).toBeNull();
     expect(change(150, 100)).toBe(50);
   });
-  it('periods', () => {
-    expect(inPeriod(today, 'Today', today)).toBe(true);
-    expect(inPeriod('2000-01-01', 'This year', today)).toBe(false);
-    expect(inPeriod('2000-01-01', 'All time', today)).toBe(true);
-  });
-  it('category sales and the customers overview count only what sold', () => {
-    expect(categorySales(docs(), 'Today', today)).toEqual([]);
-    expect(customersOverview(docs(), 'Monthly', today).sales).toBeGreaterThan(0);
+  it('the customers overview counts sales and returns of the period', () => {
+    expect(customersOverview(books.days, 'Weekly', today)).toMatchObject({ sales: 3, returns: 1 });
   });
 });
 
@@ -121,11 +112,11 @@ describe('Dashboard', () => {
     await user.click(screen.getByRole('button', { name: 'আর দেখাবেন না' }));
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
-  it('the four cards open their lists', () => {
+  it('the four cards open their lists', async () => {
     show(<DashboardPage />);
     expect(screen.getByRole('link', { name: /total sales return/i })).toHaveAttribute('href', '/sales/returned-list');
     expect(screen.getByRole('link', { name: /total purchase return/i })).toHaveAttribute('href', '/purchase/returned-list');
-    expect(screen.getByRole('link', { name: /^total sales\s*\d/i })).toHaveAttribute('href', '/sales/list');
+    await waitFor(() => expect(screen.getByRole('link', { name: /^total sales\s*5,000/i })).toHaveAttribute('href', '/sales/list'));
   });
   it('the range buttons change the chart summary', async () => {
     const user = userEvent.setup();

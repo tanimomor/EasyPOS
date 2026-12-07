@@ -1,50 +1,43 @@
 import { FileText, Plus, Printer, SquarePen } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { usePaged } from '@/shared/lib/use-paged';
 import { formatNumber } from '@/shared/lib/format';
 import { esc, POPUP_BLOCKED, printDocument } from '@/shared/lib/print';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { DataTable, type Column } from '@/shared/ui/data-table';
 import { Field, Select } from '@/shared/ui/field';
-import { ListFilters, NO_FILTER, type Applied } from '@/shared/ui/list-filters';
+import { ListFilters } from '@/shared/ui/list-filters';
 import { PageHeader } from '@/shared/ui/page-header';
 import { notInDesign, toastError } from '@/shared/ui/toast';
-import { useClientsStore } from '../clients-store';
-import { DISTRICTS, THANAS } from '../mock-data';
+import { clientsApi } from '../clients-api';
+import { DISTRICTS, THANAS } from '../options';
+import { useRoads } from '../roads-store';
 import type { Client } from '../types';
 
 const ALL_THANAS = Object.values(THANAS).flat();
 
 export function ClientListPage() {
-  const { clients, roads } = useClientsStore();
-  const [applied, setApplied] = useState<Applied>(NO_FILTER);
+  const { roads } = useRoads();
   const [thana, setThana] = useState('');
   const [district, setDistrict] = useState('');
   const [road, setRoad] = useState('');
   const [filters, setFilters] = useState({ thana: '', district: '', road: '' });
-  // A new key starts the table again from page one, with its own search emptied.
-  const [tableKey, setTableKey] = useState(0);
-
-  const rows = useMemo(() => {
-    const q = applied.text.trim().toLowerCase();
-    return clients.filter((c) => {
-      if (filters.thana && c.thana !== filters.thana) return false;
-      if (filters.district && c.district !== filters.district) return false;
-      if (filters.road && c.roadId !== filters.road) return false;
-      return !q || [c.name, c.mobile, c.address, c.id].some((t) => t.toLowerCase().includes(q));
-    });
-  }, [clients, applied, filters]);
+  const list = usePaged(
+    ({ page, limit, search }) => clientsApi.list({ page, limit, search, thana: filters.thana, district: filters.district, roadId: filters.road }),
+    [filters],
+  );
 
   const clear = () => {
     setThana('');
     setDistrict('');
     setRoad('');
     setFilters({ thana: '', district: '', road: '' });
-    setTableKey((k) => k + 1);
+    list.setSearch('', true);
   };
 
   const print = (c: Client) => {
-    const body = `<h3>${esc(c.name)}</h3><p>${esc(c.id)}</p><p>${esc(c.mobile)}</p><p>${esc(c.address)}</p><p>Credit limit: ${c.creditLimit}</p>`;
-    if (!printDocument(c.id, body)) toastError(POPUP_BLOCKED);
+    const body = `<h3>${esc(c.name)}</h3><p>${esc(c.code)}</p><p>${esc(c.mobile)}</p><p>${esc(c.address)}</p><p>Credit limit: ${c.creditLimit}</p>`;
+    if (!printDocument(c.code, body)) toastError(POPUP_BLOCKED);
   };
 
   const columns: Column<Client>[] = [
@@ -52,7 +45,7 @@ export function ClientListPage() {
     { header: 'Client Name', cell: (c) => c.name, text: (c) => c.name },
     { header: 'Address', cell: (c) => <span className="muted">{c.address}</span>, text: (c) => c.address },
     { header: 'Mobile', cell: (c) => <span className="muted">{c.mobile}</span>, text: (c) => c.mobile },
-    { header: 'Client ID', cell: (c) => <span className="code code--danger">{c.id}</span>, text: (c) => c.id },
+    { header: 'Client ID', cell: (c) => <span className="code code--danger">{c.code}</span> },
     { header: 'Opening', cell: (c) => <span className="muted">{formatNumber(c.opening)}</span> },
     { header: 'Credit Limit', cell: (c) => <span className="muted">{formatNumber(c.creditLimit)}</span> },
     { header: 'Entry', cell: (c) => <span className="muted">{c.entry}</span> },
@@ -85,7 +78,7 @@ export function ClientListPage() {
           showAll
           reset
           onApply={(a) => {
-            setApplied(a);
+            list.setSearch(a.text, true);
             setFilters({ thana, district, road });
           }}
           onClear={clear}
@@ -96,9 +89,12 @@ export function ClientListPage() {
             <Field label="Route">{(id) => <Select id={id} value={road} options={[{ value: '', label: 'All Route' }, ...roads.map((r) => ({ value: r.id, label: r.name }))]} onChange={(e) => setRoad(e.target.value)} />}</Field>
           </div>
         </ListFilters>
-        <div className="card">
-          <DataTable key={tableKey} columns={columns} rows={rows} rowKey={(c) => c.id} />
-        </div>
+        <DataTable
+          columns={columns}
+          rows={list.rows}
+          rowKey={(c) => c.id}
+          remote={{ page: list.page, pages: list.pages, size: list.size, search: list.search, loading: list.loading, error: list.error, onPage: list.setPage, onSize: list.setSize, onSearch: list.setSearch, onRetry: list.reload }}
+        />
       </div>
     </>
   );

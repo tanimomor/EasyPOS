@@ -1,6 +1,7 @@
 import type { BarcodeChangeDto, DiscountDto, ImeiDto, ItemGroupDto, LabelDesignDto, ProductDto, TransferDto } from '@easypos/shared';
 import { vi } from 'vitest';
 import { endSession } from '@/shared/api/session';
+import { fakeTrade, type FakeTrade } from './fake-trade';
 
 /**
  * A small in-memory stand-in for the API, for screen tests. It answers the same routes with the same shapes
@@ -18,6 +19,7 @@ export interface FakeApi {
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
   tokens: { access: string; refresh: string };
+  trade: FakeTrade;
 }
 
 const month = new Date().toISOString().slice(0, 7).replace('-', '');
@@ -64,6 +66,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
+    trade: fakeTrade(products, json, err),
   };
   const phone = products.find((p) => p.code === 'I2589418')!;
   api.imeis = [
@@ -226,6 +229,8 @@ export function installFakeApi(): FakeApi {
       }
       return json(200, api.labelDesign ?? { lines: { department: false, branch: true, name: true, price: true, footer: false }, fontSize: { department: 6, branch: 12, name: 12, price: 10, code: 8, footer: 10 }, branchName: 'Rahim Electronics' });
     }
+    const traded = api.trade.handle(method, path, q, body);
+    if (traded) return traded;
     return err(404, 'route_not_found', `No such route ${method} ${path}`);
   };
 

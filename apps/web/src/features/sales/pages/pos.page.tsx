@@ -1,7 +1,9 @@
 import { List, Plus, Printer, RotateCcw, Scissors, CirclePlus, ChevronDown, Pause } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { clientsApi, type Client } from '@/features/clients';
 import { ItemPicker, nameOf, useGroups, type Item } from '@/features/items';
+import { messageOf } from '@/shared/api/http';
 import { Button } from '@/shared/ui/button';
 import { Check, Field, NumberInput, Select, Switch, TextInput } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -17,7 +19,7 @@ export function PosPage() {
   const navigate = useNavigate();
   const e = useEntry('sale');
   const { units, categories } = useGroups();
-  const [clientId, setClientId] = useState('');
+  const [client, setClient] = useState<Client | null>(null);
   const [employee, setEmployee] = useState('');
   const [payMode, setPayMode] = useState('Cash');
   const [current, setCurrent] = useState<Item | null>(null);
@@ -57,16 +59,16 @@ export function PosPage() {
 
   const clear = () => {
     e.reset();
-    setClientId('');
+    setClient(null);
     setEmployee('');
     setPayMode('Cash');
     setCurrent(null);
     setReturning(false);
   };
-  const finish = (extra: { hold?: boolean }) => {
-    const doc = e.save({ clientId, orderId: '', refId: '', employee, payMode, ...extra });
+  const finish = async (extra: { hold?: boolean }) => {
+    const doc = await e.save({ clientId: client?.id ?? '', orderId: '', refId: '', employee, payMode, ...extra });
     if (doc) {
-      setClientId('');
+      setClient(null);
       setEmployee('');
       setReturning(false);
     }
@@ -92,7 +94,7 @@ export function PosPage() {
       />
       <div className="pos">
         <div className="stack">
-          <PartyBlock kind="customer" clientId={clientId} onChange={(c) => setClientId(c?.id ?? '')} quickLedgerLabel="Ledger" creditLimit compact />
+          <PartyBlock kind="customer" client={client} onChange={setClient} quickLedgerLabel="Ledger" creditLimit compact />
           <section className="card">
             <div className="card__body stack">
               <ItemPicker onSelect={choose} />
@@ -179,14 +181,11 @@ export function PosPage() {
                 <Button
                   variant="dark"
                   icon={<Printer size={16} />}
-                  onClick={() => {
-                    const doc = finish({});
-                    if (doc) printDoc(doc, toastError);
-                  }}
+                  onClick={() => void finish({}).then((doc) => doc && printDoc(doc, toastError))}
                 >
                   Save & Print
                 </Button>
-                <Button variant="primary" icon={<Printer size={16} />} onClick={() => { const doc = finish({}); if (doc) setShown(doc); }}>
+                <Button variant="primary" icon={<Printer size={16} />} onClick={() => void finish({}).then((doc) => doc && setShown(doc))}>
                   Save & Show
                 </Button>
                 <Button variant="success" icon={<Plus size={16} />} onClick={clear}>
@@ -196,7 +195,7 @@ export function PosPage() {
                   View
                 </Button>
               </div>
-              <Button variant="violet" icon={<Pause size={16} />} onClick={() => finish({ hold: true })}>
+              <Button variant="violet" icon={<Pause size={16} />} onClick={() => void finish({ hold: true })}>
                 Hold
               </Button>
             </div>
@@ -204,10 +203,11 @@ export function PosPage() {
         </section>
       </div>
       <HoldList
+        version={e.version}
         onResume={(d) => {
           clear();
           e.load(d);
-          setClientId(d.clientId);
+          if (d.clientId) clientsApi.get(d.clientId).then(setClient).catch((err) => toastError(messageOf(err)));
           setEmployee(d.employee);
           toast(`${d.invoiceNo} is back on the screen.`);
         }}

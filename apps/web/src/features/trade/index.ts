@@ -1,5 +1,6 @@
 /** What other features may use from Trade (the invoices that Purchase and Sales share). */
-export { useTradeStore, docLabel } from './trade-store';
+export { tradeApi, type DocQuery } from './trade-api';
+export { useDocs } from './use-docs';
 export { totalsOf, pctOf, amountOf, lineAmount, round2, sum } from './calc';
 export { useEntry, type Entry } from './use-entry';
 export { LineEntryForm, type EntryField, type EntryApi } from './components/line-entry-form';

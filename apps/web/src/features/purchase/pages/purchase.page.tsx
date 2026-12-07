@@ -1,41 +1,44 @@
 import { List, Plus, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { clientsApi, type Client } from '@/features/clients';
+import { messageOf } from '@/shared/api/http';
 import { Button } from '@/shared/ui/button';
+import { toastError } from '@/shared/ui/toast';
 import { Field, Select } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
-import { ChargesPanel, DocViewModal, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, RemarksBlock, useEntry, useTradeStore, type Doc } from '@/features/trade';
+import { ChargesPanel, DocViewModal, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, RemarksBlock, useDocs, useEntry, type Doc } from '@/features/trade';
 
 export function PurchasePage() {
   const navigate = useNavigate();
   const e = useEntry('purchase');
-  const docs = useTradeStore((s) => s.docs);
-  const invoiceNo = useTradeStore((s) => s.nextInvoiceNo('purchase'));
-  const [clientId, setClientId] = useState('');
+  const [client, setClient] = useState<Client | null>(null);
   const [orderId, setOrderId] = useState('');
   const [shown, setShown] = useState<Doc | null>(null);
-  const pending = docs.filter((d) => d.kind === 'purchase-order' && d.status === 'Pending');
-  const order = docs.find((d) => d.id === orderId);
+  const pending = useDocs('purchase-order', 'Pending', e.version);
+  const order = pending.find((d) => d.id === orderId);
 
   /** Choosing an order brings its supplier and its rows, at the quantities that were ordered. */
   const pickOrder = (id: string) => {
     setOrderId(id);
-    const o = docs.find((d) => d.id === id);
+    const o = pending.find((d) => d.id === id);
     if (!o) return;
-    setClientId(o.clientId);
-    e.setLines(o.lines.map((l, i) => ({ ...l, key: `o${id}-${i}` })));
+    clientsApi.get(o.clientId).then(setClient).catch((err) => toastError(messageOf(err)));
+    // An order does not change what the item sells for, so those two prices are left for the item to keep.
+    e.setLines(o.lines.map((l, i) => ({ ...l, key: `o${id}-${i}`, rsPrice: 0, wsPrice: 0 })));
     e.setSelected('');
   };
 
   const clear = () => {
     e.reset();
-    setClientId('');
+    setClient(null);
     setOrderId('');
   };
-  const submit = (show: boolean) => {
-    const doc = e.save({ clientId, orderId, refId: '', employee: '' });
+  const submit = async (show: boolean) => {
+    if (!client && e.lines.length > 0) return toastError('Choose the supplier first.');
+    const doc = await e.save({ clientId: client?.id ?? '', orderId, refId: '', employee: '' });
     if (!doc) return;
-    setClientId('');
+    setClient(null);
     setOrderId('');
     if (show) setShown(doc);
   };
@@ -44,12 +47,16 @@ export function PurchasePage() {
     <>
       <PageHeader title="Purchase Entry" description="Add purchased products to stock and manage inventory." brandTitle guide />
       <div className="stack">
-        <InvoiceDetails invoiceNo={invoiceNo} date={e.date}>
+        <InvoiceDetails invoiceNo={e.invoiceNo} date={e.date}>
           <Field label="Search Order Invoice">
             {(id) => <Select id={id} placeholder="Select" value={orderId} options={pending.map((d) => ({ value: d.id, label: `${d.invoiceNo} · ${d.clientName}` }))} onChange={(ev) => pickOrder(ev.target.value)} />}
           </Field>
         </InvoiceDetails>
-        <PartyBlock kind="supplier" clientId={clientId} onChange={(c) => setClientId(c?.id ?? '')} quickLedgerLabel="Quick Ledger" viewDetails />
+        <PartyBlock kind="supplier" client={client}
+          onChange={(c) => {
+            setClient(c);
+            setOrderId('');
+          }} quickLedgerLabel="Quick Ledger" viewDetails />
         <LineEntryForm
           kind="purchase"
           fields={['stock', 'qty', 'price', 'amount', 'billingPrice', 'billingAmount', 'rs', 'ws', 'discountItems', 'code']}
@@ -79,10 +86,10 @@ export function PurchasePage() {
         </section>
         <div className="card action-bar">
           <div className="row">
-            <Button variant="dark" icon={<Printer size={16} />} onClick={() => submit(false)}>
+            <Button variant="dark" icon={<Printer size={16} />} onClick={() => void submit(false)}>
               Submit
             </Button>
-            <Button variant="primary" icon={<Printer size={16} />} onClick={() => submit(true)}>
+            <Button variant="primary" icon={<Printer size={16} />} onClick={() => void submit(true)}>
               Save & Show
             </Button>
             <Button variant="success" icon={<Plus size={16} />} onClick={clear}>

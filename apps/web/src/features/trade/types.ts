@@ -33,6 +33,7 @@ export interface Doc {
   time: string;
   /** Empty for a customer who just walks in ("Cash"). */
   clientId: string;
+  clientCode: string;
   clientName: string;
   address: string;
   mobile: string;
@@ -40,7 +41,6 @@ export interface Doc {
   remarks: string;
   transport: number;
   others: number;
-  discountPct: number;
   /** The special discount, as an amount. */
   discount: number;
   cash: number;
@@ -52,6 +52,8 @@ export interface Doc {
   entry: string;
   /** A purchase made from an order, or a sale made from an order. */
   orderId: string;
+  /** How many pieces that order asked for. */
+  orderQty: number;
   /** A return made against this invoice. */
   refId: string;
   employee: string;
@@ -61,14 +63,11 @@ export interface Doc {
 
 export interface DocDraft {
   kind: DocKind;
-  date: string;
   clientId: string;
   lines: Line[];
   remarks: string;
-  sendSms: boolean;
   transport: number;
   others: number;
-  discountPct: number;
   discount: number;
   cash: number;
   orderId: string;

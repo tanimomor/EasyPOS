@@ -1,10 +1,14 @@
 import { ChevronDown, ListChecks, Plus, RotateCcw, ShoppingCart, ShoppingBasket, Truck, User, Wallet, Zap, MonitorSmartphone, BarChart3 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDate, formatFixed, isoDate } from '@/shared/lib/format';
 import { ButtonLink } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
-import { qtyOf, useTradeStore } from '@/features/trade';
+import { useAuth } from '@/features/auth/auth-store';
+import { qtyOf, tradeApi, type Doc } from '@/features/trade';
+import { messageOf } from '@/shared/api/http';
+import { toTaka } from '@/shared/lib/money';
+import { toastError } from '@/shared/ui/toast';
 
 const ACTIONS = [
   { to: '/sales/add', label: 'New Sale', Icon: ShoppingCart, tone: 'brand' },
@@ -17,20 +21,29 @@ const ACTIONS = [
 
 /** Sales Dashboard: the shortcuts, and how today is going. */
 export function SalesDashboardPage() {
-  const docs = useTradeStore((s) => s.docs);
+  const { user, tenant } = useAuth();
   const [userOpen, setUserOpen] = useState(true);
   const today = isoDate();
-  const sales = docs.filter((d) => d.kind === 'sale' && d.status !== 'Hold' && d.date === today);
-  const returns = docs.filter((d) => d.kind === 'sales-return' && d.date === today);
-  const salesAmount = sales.reduce((a, d) => a + d.net, 0);
-  const returnsAmount = returns.reduce((a, d) => a + d.net, 0);
+  const [sales, setSales] = useState<Doc[]>([]);
+  const [totals, setTotals] = useState({ sales: 0, salesAmount: 0, returns: 0, returnsAmount: 0 });
+
+  useEffect(() => {
+    Promise.all([tradeApi.salesSummary(), tradeApi.list('sale', { page: 1, limit: 20, from: today, to: today })])
+      .then(([summary, list]) => {
+        const day = (kind: 'sale' | 'sales-return') => summary.days.find((d) => d.date === today && d.kind === kind);
+        setTotals({ sales: day('sale')?.count ?? 0, salesAmount: toTaka(day('sale')?.net ?? 0), returns: day('sales-return')?.count ?? 0, returnsAmount: toTaka(day('sales-return')?.net ?? 0) });
+        setSales(list.items);
+      })
+      .catch((err) => toastError(messageOf(err)));
+  }, [today]);
+  const { salesAmount, returnsAmount } = totals;
 
   return (
     <>
       <PageHeader title="Sales Dashboard" breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Sales Dashboard' }]} />
       <div className="stack">
         <section className="sd__banner">
-          <b>Hi Demo</b> - Call in case of emergency
+          <b>Hi {user?.name}</b> - Call in case of emergency
         </section>
 
         <section className="sd__actions" aria-label="Quick Actions">
@@ -53,13 +66,13 @@ export function SalesDashboardPage() {
         <div className="sd__stats">
           <article className="sd__stat sd__stat--green">
             <p className="sd__label">TODAY&apos;S SALES</p>
-            <p className="sd__figure">{sales.length}</p>
+            <p className="sd__figure">{totals.sales}</p>
             <p className="muted">Amount: {formatFixed(salesAmount)}</p>
             <ShoppingCart className="sd__icon" size={22} aria-hidden="true" />
           </article>
           <article className="sd__stat sd__stat--yellow">
             <p className="sd__label">TODAY&apos;S RETURNS</p>
-            <p className="sd__figure">{returns.length}</p>
+            <p className="sd__figure">{totals.returns}</p>
             <p className="muted">Amount: {formatFixed(returnsAmount)}</p>
             <RotateCcw className="sd__icon" size={22} aria-hidden="true" />
           </article>
@@ -76,8 +89,8 @@ export function SalesDashboardPage() {
             <p className="sd__label">USER INFORMATION</p>
             {userOpen && (
               <>
-                <p className="sd__figure">Demo</p>
-                <p className="muted">Main store</p>
+                <p className="sd__figure">{user?.name}</p>
+                <p className="muted">{tenant?.name}</p>
               </>
             )}
             <User className="sd__icon" size={22} aria-hidden="true" />

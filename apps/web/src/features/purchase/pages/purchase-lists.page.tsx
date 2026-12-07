@@ -11,7 +11,7 @@ export const PurchaseOrderListPage = () => (
     placeholder="Ino / Name / Mobile"
     submitLabel="Filter by Date"
     or
-    columns={() => [col.index(), col.text('Name', (d) => d.clientName), col.date(), col.ref(), col.muted('Address', (d) => d.address), col.muted('Mobile', (d) => d.mobile), col.money('Total', (d) => d.total), col.status(), col.entry()]}
+    columns={[col.index(), col.text('Name', (d) => d.clientName), col.date(), col.ref(), col.muted('Address', (d) => d.address), col.muted('Mobile', (d) => d.mobile), col.money('Total', (d) => d.total), col.status(), col.entry()]}
   />
 );
 
@@ -24,12 +24,12 @@ export const PurchaseListPage = () => (
     addLabel="Add Purchase"
     addTo="/purchase/add"
     placeholder="Ino / Name / Mobile"
-    columns={(all) => [
+    columns={[
       col.index(),
       col.text('Name', (d) => d.clientName),
       col.date(),
       col.ref(),
-      col.qty('Order Quantity', (d) => (d.orderId ? qtyOf(all.find((o) => o.id === d.orderId) ?? d) : 0)),
+      col.qty('Order Quantity', (d) => d.orderQty),
       col.qty('Purchase Quantity', qtyOf),
       col.money('Total', (d) => d.total),
       col.money('Total Billing Amount', (d) => d.billingTotal),
@@ -47,12 +47,12 @@ export const PurchaseReturnedListPage = () => (
     addLabel="Return Purchase"
     addTo="/purchase/return"
     placeholder="Ino / Name / Mobile"
-    columns={() => [
+    columns={[
       col.index(),
       col.text('Supplier Name', (d) => d.clientName),
       col.ref('Invoice No'),
       col.date(),
-      col.muted('Supplier ID', (d) => d.clientId),
+      col.muted('Supplier ID', (d) => d.clientCode),
       col.qty('Total Quantity', (d) => d.lines.reduce((a, l) => a + l.qty + l.damageQty, 0)),
       col.money('Total Amount', (d) => d.total),
       col.entry(),

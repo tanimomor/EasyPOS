@@ -1,41 +1,32 @@
 import { useState } from 'react';
+import { messageOf } from '@/shared/api/http';
 import { Button } from '@/shared/ui/button';
 import { Field, TextInput } from '@/shared/ui/field';
 import { Modal } from '@/shared/ui/modal';
 import { toast } from '@/shared/ui/toast';
-import { useClientsStore } from '../clients-store';
-import type { Client } from '../types';
+import { clientsApi } from '../clients-api';
+import { blankClient, type Client } from '../types';
 
 /** The "+ Add New" box next to a customer or supplier search: only what is needed to carry on. */
 export function QuickAddClientModal({ kind, onClose, onAdded }: { kind: 'customer' | 'supplier'; onClose: () => void; onAdded: (c: Client) => void }) {
-  const addClient = useClientsStore((s) => s.addClient);
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [address, setAddress] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const save = () => {
-    const r = addClient({
-      name,
-      type: kind === 'customer' ? 'Customer' : 'Supplier',
-      category: 'Retail',
-      mobile,
-      address,
-      opening: 0,
-      creditLimit: 0,
-      district: '',
-      thana: '',
-      marketer: '',
-      roadId: '',
-      note: '',
-      active: true,
-      bank: '',
-      contactPerson: '',
-      birthDate: '',
-    });
-    if (!r.ok) return setError(r.error);
-    toast(`${r.value.name} added.`);
-    onAdded(r.value);
+  const save = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const client = await clientsApi.create({ ...blankClient(), name, mobile, address, type: kind === 'customer' ? 'Customer' : 'Supplier', category: kind === 'customer' ? 'Retail' : '' });
+      toast(`${client.name} added.`);
+      onAdded(client);
+    } catch (err) {
+      setError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -45,7 +36,7 @@ export function QuickAddClientModal({ kind, onClose, onAdded }: { kind: 'custome
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={save}>
+          <Button variant="primary" disabled={busy} onClick={() => void save()}>
             Add
           </Button>
         </>
@@ -55,7 +46,7 @@ export function QuickAddClientModal({ kind, onClose, onAdded }: { kind: 'custome
         className="stack"
         onSubmit={(e) => {
           e.preventDefault();
-          save();
+          void save();
         }}
       >
         <Field label="Name" required>{(id) => <TextInput id={id} autoFocus value={name} onChange={(e) => setName(e.target.value)} />}</Field>

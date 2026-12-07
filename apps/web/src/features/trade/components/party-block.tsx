@@ -1,5 +1,5 @@
 import { BookOpen, Info } from 'lucide-react';
-import { balanceOf, ClientPicker, useClientsStore, type Client } from '@/features/clients';
+import { ClientPicker, type Client } from '@/features/clients';
 import { formatFixed } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Field, TextInput } from '@/shared/ui/field';
@@ -7,7 +7,7 @@ import { notInDesign } from '@/shared/ui/toast';
 
 interface Props {
   kind: 'customer' | 'supplier';
-  clientId: string;
+  client: Client | null;
   onChange: (c: Client | null) => void;
   emptyText?: string;
   /** Customer screens also show the credit limit. */
@@ -21,17 +21,15 @@ interface Props {
 }
 
 /** "Search Supplier / Customer" with its Balance, and the ledger buttons. A supplier's balance is what we owe them. */
-export function PartyBlock({ kind, clientId, onChange, emptyText, creditLimit, quickLedgerLabel, viewDetails, custom, compact }: Props) {
-  const state = useClientsStore();
-  const client = state.clients.find((c) => c.id === clientId);
-  const raw = clientId ? balanceOf(state, clientId) : 0;
+export function PartyBlock({ kind, client, onChange, emptyText, creditLimit, quickLedgerLabel, viewDetails, custom, compact }: Props) {
+  const raw = client?.balance ?? 0;
   const balance = kind === 'supplier' ? -raw : raw;
 
   return (
     <section className="card">
       <div className={compact ? 'card__body party party--compact' : 'card__body party'}>
         <div className="party__search">
-          <ClientPicker kind={kind} value={clientId} onChange={onChange} emptyText={emptyText} />
+          <ClientPicker kind={kind} value={client} onChange={onChange} emptyText={emptyText} />
         </div>
         <Field
           label="Balance"

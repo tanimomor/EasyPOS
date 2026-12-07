@@ -1,15 +1,12 @@
 export type ClientType = 'Customer' | 'Supplier' | 'Both';
 
-export interface Named {
-  id: string;
-  name: string;
-}
-
+/** A customer or supplier as the screens use it: money in taka (the API keeps whole poisha). */
 export interface Client {
   id: string;
+  /** The "Client ID" people see, like C-202612.1.1. */
+  code: string;
   name: string;
   type: ClientType;
-  /** Customer or Both only. */
   category: string;
   mobile: string;
   address: string;
@@ -21,33 +18,32 @@ export interface Client {
   roadId: string;
   note: string;
   active: boolean;
-  entry: string;
   bank: string;
   contactPerson: string;
   birthDate: string;
+  /** What they owe us (negative: we owe them). Worked out by the server. */
+  balance: number;
+  entry: string;
 }
 
-/**
- * One line of a client's account. `amount` is what the client now owes us more (a sale)
- * or less (a payment, a return); a supplier's purchase is negative. Nobody types a balance:
- * it is the opening balance plus these lines, and lines are only ever added.
- */
-export interface LedgerEntry {
-  id: string;
-  clientId: string;
-  date: string;
-  kind: 'sale' | 'sale-return' | 'receipt' | 'purchase' | 'purchase-return' | 'payment';
-  ref: string;
-  amount: number;
-}
+/** What the Client Entry form holds before it is saved. */
+export type ClientDraft = Omit<Client, 'id' | 'code' | 'type' | 'balance' | 'entry'> & { type: ClientType | '' };
 
-export interface MembershipCard {
-  id: string;
-  cardNo: string;
-  date: string;
-  clientId: string;
-  discount: number;
-  remarks: string;
-  /** "YYYY-MM-DD", or empty for a card that never expires. */
-  expires: string;
-}
+export const blankClient = (): ClientDraft => ({
+  name: '',
+  type: '',
+  category: '',
+  mobile: '',
+  address: '',
+  opening: 0,
+  creditLimit: 0,
+  district: '',
+  thana: '',
+  marketer: '',
+  roadId: '',
+  note: '',
+  active: true,
+  bank: '',
+  contactPerson: '',
+  birthDate: '',
+});

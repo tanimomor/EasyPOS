@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { messageOf } from '@/shared/api/http';
 import { isoDate } from '@/shared/lib/format';
 import { toast, toastError } from '@/shared/ui/toast';
 import { KIND_TITLE } from './doc-html';
-import { useTradeStore } from './trade-store';
+import { tradeApi } from './trade-api';
 import { amountOf, pctOf, totalsOf } from './calc';
 import type { Doc, DocDraft, DocKind, Line } from './types';
 
@@ -21,6 +22,22 @@ export function useEntry(kind: DocKind) {
   const [remarks, setRemarks] = useState('');
   const [sendSms, setSendSms] = useState(false);
   const [date, setDate] = useState(isoDate());
+  const [invoiceNo, setInvoiceNo] = useState('');
+  /** Counts the saves, so lists on the screen know to ask again. */
+  const [version, setVersion] = useState(0);
+  const saving = useRef(false);
+
+  // The number the next document is expected to get. The server gives the real one when it is saved.
+  useEffect(() => {
+    let current = true;
+    tradeApi
+      .nextInvoice(kind)
+      .then((n) => current && setInvoiceNo(n))
+      .catch((err) => current && toastError(messageOf(err)));
+    return () => {
+      current = false;
+    };
+  }, [kind, version]);
 
   const base = totalsOf(kind, lines, { transport: 0, others: 0, discount: 0, cash: 0 });
   const discount = disc.mode === 'pct' ? amountOf(disc.value, base.total) : disc.value;
@@ -50,28 +67,36 @@ export function useEntry(kind: DocKind) {
 
   const draft = (extra: Pick<DocDraft, 'clientId' | 'orderId' | 'refId' | 'employee'> & { hold?: boolean; payMode?: string }): DocDraft => ({
     kind,
-    date,
     lines,
     remarks,
-    sendSms,
     transport,
     others,
-    discountPct,
     discount,
     cash,
     ...extra,
   });
 
   /** Save the document. On success the screen is emptied for the next one and the saved document is returned. */
-  const save = (extra: Parameters<typeof draft>[0]): Doc | null => {
-    const r = useTradeStore.getState().submitDoc(draft(extra));
-    if (!r.ok) {
-      toastError(r.error);
+  const save = async (extra: Parameters<typeof draft>[0]): Promise<Doc | null> => {
+    // A second press while the first is on its way must not make a second invoice.
+    if (saving.current) return null;
+    if (lines.length === 0) {
+      toastError('Add at least one item to the list first.');
       return null;
     }
-    toast(`${KIND_TITLE[kind]} ${r.value.invoiceNo} ${r.value.status === 'Hold' ? 'put on hold' : 'saved'}.`);
-    reset();
-    return r.value;
+    saving.current = true;
+    try {
+      const doc = await tradeApi.create(draft(extra));
+      toast(`${KIND_TITLE[kind]} ${doc.invoiceNo} ${doc.status === 'Hold' ? 'put on hold' : 'saved'}.`);
+      reset();
+      setVersion((v) => v + 1);
+      return doc;
+    } catch (err) {
+      toastError(messageOf(err));
+      return null;
+    } finally {
+      saving.current = false;
+    }
   };
 
   /** Fill the screen from a saved document, for a sale that was put on hold. */
@@ -88,7 +113,7 @@ export function useEntry(kind: DocKind) {
   };
 
   return {
-    load, save, lines, setLines, selected, setSelected, add, cut, reset, draft, totals, base,
+    load, save, invoiceNo, version, lines, setLines, selected, setSelected, add, cut, reset, draft, totals, base,
     transport, setTransport, others, setOthers, discount, discountPct, setDisc, cash, setCashInput, auto, setAuto,
     remarks, setRemarks, sendSms, setSendSms, date, setDate,
   };

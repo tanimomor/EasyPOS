@@ -103,7 +103,7 @@ All routes are under `/api`, need `Authorization: Bearer <access token>`, and wo
 | `discounts` | `GET /discounts`, `GET /discounts/next-ref`, `POST /discounts` (the amount is worked out by the server from the retail price) | `product.read` / `product.write` |
 | `settings` | `GET` and `PUT /settings/label-design` | `product.read` / `product.write` |
 
-Notes: a sub category belongs to one category (its `parentId`) and its name is unique inside it; a category with sub categories cannot be deleted. An item may name a sub category (of its own category) and a Purchase From (who it is bought from, like ABC House); both are optional. Purchase From is its own list for now and moves to the supplier list when the Client API exists. An item code is unique per shop whatever its letter case; changing it goes through `change-code`, which writes the Item Barcode Change line in the same transaction. The `products` repository reads `stock_movements` with a sub-select only to sort by stock (the dashboard's low-stock list); it never writes it. `item-groups` is told by `routes.ts` whether an item uses a group, so the two modules do not import each other.
+Notes: a sub category belongs to one category (its `parentId`) and its name is unique inside it; a category with sub categories cannot be deleted. An item may name a sub category (of its own category) and a Purchase From (who it is bought from, like ABC House); both are optional. Purchase From is still its own list; it is not yet linked to the suppliers in `clients`. An item code is unique per shop whatever its letter case; changing it goes through `change-code`, which writes the Item Barcode Change line in the same transaction. The `products` repository reads `stock_movements` with a sub-select only to sort by stock (the dashboard's low-stock list); it never writes it. `item-groups` is told by `routes.ts` whether an item uses a group, so the two modules do not import each other.
 
 ## Client API
 
@@ -167,13 +167,13 @@ A counter must keep selling when the internet is gone. The React app keeps unsen
 apps/web/src/
   main.tsx  app.tsx   entry and the routes
   shell/              the frame on every screen: sidebar, top bar, menu data (sidebar) and all-menus (every entry of the Menu Dashboard, each with its icon), layout
-  features/           one folder per feature: pages, components, store, mock data, tests
+  features/           one folder per feature: pages, components, API calls, tests
   shared/             ui kit (button, field, card, data table, toast, modal), lib
   styles/             tokens.css, base.css, ui.css, shell.css, one css file per feature
   test/               test setup
 ```
 
-Features built so far: `dashboard` (Dashboard and Menu Dashboard; every figure is worked out from the saved documents, items and clients, and the pinned favourites are kept in the browser), `items` (11 screens), `clients` (4), `purchase` (6), `sales` (10), and `trade`, the invoice parts that Purchase and Sales share (the document store, the entry strip, the list of rows, the totals, the saved-document lists). A purchase or a sale saved in `trade` (a held sale only waits) moves stock through `items` and adds lines to the client's account through `clients`, each only through its `index.ts`. The screens run on **mock data** held in a zustand store per feature (`features/items/items-store.ts`); no API call is made yet. When a screen is connected, only its store changes, so the pages stay as they are. A menu entry whose screen is not built opens `NotBuiltPage`. A feature does not import another feature's internals: it uses what the other's `index.ts` exports (for example `useClientsStore`, `ClientPicker`); shared pieces move to `shared/`. A client's balance is never typed: it is the opening balance plus the account lines that purchases, sales and returns add. Offline selling will live in `shared/offline/`.
+Features built so far: `dashboard` (Dashboard and Menu Dashboard; the figures come from the sales and purchase summaries, items and clients, and the pinned favourites are kept in the browser), `items` (11 screens), `clients` (4), `purchase` (6), `sales` (10), and `trade`, the invoice parts that Purchase and Sales share (`trade-api.ts`, the entry strip, the list of rows, the totals, the saved-document lists). Every screen asks the API: each feature has an `*-api.ts` file that turns the DTOs (money in poisha) into what the screens use (taka), and the server pages and searches the lists. The totals shown while an invoice is typed are only a preview; the server works them out again and moves the stock and the money. A menu entry whose screen is not built opens `NotBuiltPage`. A feature does not import another feature's internals: it uses what the other's `index.ts` exports (for example `clientsApi`, `ClientPicker`); shared pieces move to `shared/`. Employees and marketers are fixed lists until their screens exist. Offline selling will live in `shared/offline/`.
 
 Screens come from the design pictures; `FEATURES.md` lists every screen, and what is only a placeholder is called out in the screen (a toast says "not in the design").
 
@@ -195,7 +195,7 @@ npm run dev:api                      # http://localhost:4000
 npm run dev:web                      # http://localhost:5173, passes /api to the API
 ```
 
-Open `/register` to make a shop, then add items. The web app asks the API for every Items screen; the first Items screens use no made-up data. Clients, Purchase, Sales and the Dashboard's sales figures are still made-up data until their APIs exist (a purchase or a sale made there does not move the real stock). A password needs at least 4 characters.
+Open `/register` to make a shop, then add items, a supplier and a customer. A password needs at least 4 characters.
 
 ## Checks
 

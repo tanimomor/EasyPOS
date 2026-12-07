@@ -1,14 +1,15 @@
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { messageOf } from '@/shared/api/http';
 import { Button } from '@/shared/ui/button';
 import { Field } from '@/shared/ui/field';
-import { clientsOf, useClientsStore } from '../clients-store';
+import { clientsApi } from '../clients-api';
 import type { Client } from '../types';
 import { QuickAddClientModal } from './quick-add-client-modal';
 
 interface ClientPickerProps {
   kind: 'customer' | 'supplier';
-  value: string;
+  value: Client | null;
   onChange: (client: Client | null) => void;
   label?: string;
   /** Shown while nobody is chosen, like "Cash" for a customer who just walks in. */
@@ -17,14 +18,31 @@ interface ClientPickerProps {
 
 /** "Search Customer" / "Search Supplier" with "+ Add New": find a client by name, mobile or id, or add one on the spot. */
 export function ClientPicker({ kind, value, onChange, label, emptyText }: ClientPickerProps) {
-  const clients = useClientsStore((s) => s.clients);
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
-  const selected = clients.find((c) => c.id === value);
+  const [results, setResults] = useState<Client[]>([]);
+  const [problem, setProblem] = useState('');
+  const asked = useRef(0);
+  const selected = value;
   const word = kind === 'customer' ? 'Customer' : 'Supplier';
 
-  const q = query.trim().toLowerCase();
-  const results = q ? clientsOf(clients, kind).filter((c) => [c.name, c.mobile, c.id].some((t) => t.toLowerCase().includes(q))).slice(0, 8) : [];
+  // Typing waits a moment, then asks for the few best matches. An older answer never replaces a newer one.
+  useEffect(() => {
+    const q = query.trim();
+    const id = ++asked.current;
+    setProblem('');
+    if (!q) {
+      setResults([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      clientsApi
+        .list({ page: 1, limit: 8, search: q, kind, active: true })
+        .then((p) => id === asked.current && setResults(p.items))
+        .catch((err) => id === asked.current && setProblem(messageOf(err)));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query, kind]);
 
   const pick = (c: Client) => {
     setQuery('');
@@ -51,14 +69,19 @@ export function ClientPicker({ kind, value, onChange, label, emptyText }: Client
                 Add New
               </Button>
             </div>
-            {!selected && results.length > 0 && (
+            {!selected && query.trim() && (results.length > 0 || problem) && (
               <ul className="picker__list" role="listbox" aria-label={`Matching ${word.toLowerCase()}s`}>
+                {problem && (
+                  <li className="picker__note" role="alert">
+                    {problem}
+                  </li>
+                )}
                 {results.map((c) => (
                   <li key={c.id} role="option" aria-selected={false}>
                     <button type="button" onClick={() => pick(c)}>
                       <b>{c.name}</b>
                       <span className="muted">
-                        {c.mobile || 'no mobile'} · {c.id}
+                        {c.mobile || 'no mobile'} · {c.code}
                       </span>
                     </button>
                   </li>

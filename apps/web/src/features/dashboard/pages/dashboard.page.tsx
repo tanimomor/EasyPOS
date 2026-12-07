@@ -1,20 +1,23 @@
 import { Calendar, CircleAlert, FileText, Gift, Info, Package, Rocket, ShoppingCart, Truck, TrendingUp, UserCheck, Users, Wallet, ShoppingBag, RotateCcw, ArrowUpLeft, ArrowDownRight, Flag, Layers } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { balanceOf, isCustomer, useClientsStore } from '@/features/clients';
+import { clientsApi, type Client } from '@/features/clients';
+import type { PurchaseSummaryDto, SalesSummaryDto } from '@easypos/shared';
 import { productsApi, type Item } from '@/features/items';
-import { useTradeStore, type Doc } from '@/features/trade';
+import { tradeApi, type Doc } from '@/features/trade';
 import { cx } from '@/shared/lib/cx';
 import { formatFixed, formatNumber, isoDate } from '@/shared/lib/format';
+import { toTaka } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
 import { notInDesign } from '@/shared/ui/toast';
 import { BarChart, Donut, short } from '../components/charts';
 import { GreetingBanner } from '../components/greeting-banner';
 import { SectionCard } from '../components/section-card';
-import {
-  categorySales, change, customersOverview, longDate, MONTH_NAMES, monthly, rangeSeries, RANGES, recentSaleLines, topCustomers, topSelling, total, isSale, type Period, type Range,
-} from '../dashboard-data';
+import { booksOf, change, customersOverview, longDate, MONTH_NAMES, monthly, rangeSeries, RANGES, total, type Range } from '../dashboard-data';
 import { usePrefs } from '../prefs-store';
+
+type Period = 'This month' | 'This year' | 'All time';
+const PERIOD_KEY = { 'This month': 'month', 'This year': 'year', 'All time': 'all' } as const;
 
 const SLICE_COLORS = ['var(--color-brand)', 'var(--chart-purchase)', 'var(--chart-sales)', 'var(--status-held-bg)', 'var(--tint-lavender-ink)', 'var(--color-dark-pill)'];
 
@@ -78,16 +81,32 @@ function GettingStarted({ steps }: { steps: Array<{ text: string; done: boolean;
   );
 }
 
-export function DashboardPage() {
-  const docs = useTradeStore((s) => s.docs);
-  // The items come from the server: the five with the least stock, and the counts.
+/** Everything the Dashboard asks the server for. A part the person may not see (purchases, for a cashier) stays empty. */
+function useDashboardData() {
+  const [sales, setSales] = useState<SalesSummaryDto | null>(null);
+  const [purchases, setPurchases] = useState<PurchaseSummaryDto | null>(null);
   const [lowStock, setLowStock] = useState<Item[] | null>(null);
   const [counts, setCounts] = useState<{ products: number; categories: number } | null>(null);
+  const [clientCounts, setClientCounts] = useState({ customers: 0, suppliers: 0 });
+  const [dues, setDues] = useState<Client[]>([]);
+  const [recentSales, setRecentSales] = useState<Doc[]>([]);
+  const [recentPurchases, setRecentPurchases] = useState<Doc[]>([]);
   useEffect(() => {
-    productsApi.list({ page: 1, limit: 5, sort: 'stock', flags: ['active'] }).then((p) => setLowStock(p.items)).catch(() => setLowStock([]));
-    productsApi.stats().then(setCounts).catch(() => setCounts({ products: 0, categories: 0 }));
+    const keep = <T,>(promise: Promise<T>, set: (value: T) => void, otherwise?: () => void) => void promise.then(set).catch(() => otherwise?.());
+    keep(productsApi.list({ page: 1, limit: 5, sort: 'stock', flags: ['active'] }), (p) => setLowStock(p.items), () => setLowStock([]));
+    keep(productsApi.stats(), setCounts);
+    keep(tradeApi.salesSummary(), setSales);
+    keep(tradeApi.purchaseSummary(), setPurchases);
+    keep(clientsApi.stats(), setClientCounts);
+    keep(clientsApi.list({ page: 1, limit: 4, sort: 'due', kind: 'customer' }), (p) => setDues(p.items));
+    keep(tradeApi.list('sale', { page: 1, limit: 5 }), (p) => setRecentSales(p.items));
+    keep(tradeApi.list('purchase', { page: 1, limit: 5 }), (p) => setRecentPurchases(p.items));
   }, []);
-  const clientsState = useClientsStore();
+  return { sales, purchases, lowStock, counts, clientCounts, dues, recentSales, recentPurchases };
+}
+
+export function DashboardPage() {
+  const { sales, purchases, lowStock, counts, clientCounts, dues, recentSales, recentPurchases } = useDashboardData();
   const { hideStart, reportSeen, markReportSeen } = usePrefs();
   const today = isoDate();
 
@@ -100,37 +119,32 @@ export function DashboardPage() {
   const [duePeriod, setDuePeriod] = useState<Period>('This month');
   const [catPeriod, setCatPeriod] = useState<'Today' | 'Weekly'>('Today');
 
-  const sum = (kind: Doc['kind']) => total(docs.filter((d) => (kind === 'sale' ? isSale(d) : d.kind === kind)).map((d) => d.net));
-  const series = useMemo(() => rangeSeries(docs, range, today), [docs, range, today]);
-  const places = useMemo(() => new Map(clientsState.clients.map((c) => [c.id, c.district || c.address] as const)), [clientsState.clients]);
-  const sold = useMemo(() => topSelling(docs), [docs]);
-  const recent = useMemo(() => recentSaleLines(docs, recentOrder), [docs, recentOrder]);
-  const stats = useMemo(() => monthly(docs, year), [docs, year]);
-  const prevStats = useMemo(() => monthly(docs, String(Number(year) - 1)), [docs, year]);
-  const top = useMemo(() => topCustomers(docs, places, custPeriod, today), [docs, places, custPeriod, today]);
-  const dues = useMemo(
-    () => clientsState.clients.map((c) => ({ c, due: balanceOf(clientsState, c.id) })).filter((x) => x.due > 0).sort((a, b) => b.due - a.due).slice(0, 4),
-    [clientsState],
-  );
-  const cats = useMemo(() => categorySales(docs, catPeriod, today), [docs, catPeriod, today]);
-  const ov = useMemo(() => customersOverview(docs, overview, today), [docs, overview, today]);
+  const books = useMemo(() => booksOf(sales, purchases), [sales, purchases]);
+  const series = useMemo(() => rangeSeries(books, range, today), [books, range, today]);
+  const sold = (sales?.topProducts ?? []).map((p) => ({ ...p, price: toTaka(p.price), amount: toTaka(p.amount) }));
+  const recent = (sales?.recent[recentOrder === 'Latest' ? 'latest' : 'highest'] ?? []).map((r) => ({ ...r, price: toTaka(r.price) }));
+  const stats = useMemo(() => monthly(books.days, year), [books, year]);
+  const prevStats = useMemo(() => monthly(books.days, String(Number(year) - 1)), [books, year]);
+  const top = (sales?.topCustomers[PERIOD_KEY[custPeriod]] ?? []).map((p) => ({ ...p, place: p.place || 'Unknown', amount: toTaka(p.amount) }));
+  const cats = sales?.categories[catPeriod === 'Today' ? 'today' : 'week'] ?? [];
+  const ov = useMemo(() => customersOverview(books.days, overview, today), [books, overview, today]);
 
-  const pendingDeliveries = docs.filter((d) => isSale(d) && !d.delivered).length;
-  const years = [...new Set([today.slice(0, 4), ...docs.map((d) => d.date.slice(0, 4))])].sort().reverse();
-  const tabRows = docs.filter((d) => (tab === 'Sales' ? isSale(d) : tab === 'Purchase' ? d.kind === 'purchase' : false)).slice(0, 5);
+  const pendingDeliveries = sales?.pendingDeliveries ?? 0;
+  const years = [...new Set([today.slice(0, 4), ...books.days.map((d) => d.date.slice(0, 4))])].sort().reverse();
+  const tabRows = tab === 'Sales' ? recentSales : tab === 'Purchase' ? recentPurchases : [];
 
   const steps = [
     { text: '১. প্রথম আইটেম যোগ করুন', done: (counts?.products ?? 0) > 0, to: '/inventory/item/add-item' },
-    { text: '২. কাস্টমার যোগ করুন', done: clientsState.clients.some(isCustomer), to: '/client/add' },
-    { text: '৩. প্রথম বিক্রয় করুন', done: docs.some(isSale), to: '/sales/add' },
+    { text: '২. কাস্টমার যোগ করুন', done: clientCounts.customers > 0, to: '/client/add' },
+    { text: '৩. প্রথম বিক্রয় করুন', done: books.days.some((d) => d.kind === 'sale'), to: '/sales/add' },
     { text: '৪. বিক্রয় রিপোর্ট দেখুন', done: reportSeen, to: '/reports', onClick: markReportSeen },
   ];
 
   const cards = [
-    { label: 'Total Sales', value: sum('sale'), to: '/sales/list', Icon: FileText, tone: 'green' },
-    { label: 'Total Sales Return', value: sum('sales-return'), to: '/sales/returned-list', Icon: RotateCcw, tone: 'red' },
-    { label: 'Total Purchase', value: sum('purchase'), to: '/purchase/list', Icon: Gift, tone: 'blue' },
-    { label: 'Total Purchase Return', value: sum('purchase-return'), to: '/purchase/returned-list', Icon: ShoppingBag, tone: 'amber' },
+    { label: 'Total Sales', value: toTaka(sales?.totals.sale ?? 0), to: '/sales/list', Icon: FileText, tone: 'green' },
+    { label: 'Total Sales Return', value: toTaka(sales?.totals.salesReturn ?? 0), to: '/sales/returned-list', Icon: RotateCcw, tone: 'red' },
+    { label: 'Total Purchase', value: toTaka(purchases?.totals.purchase ?? 0), to: '/purchase/list', Icon: Gift, tone: 'blue' },
+    { label: 'Total Purchase Return', value: toTaka(purchases?.totals.purchaseReturn ?? 0), to: '/purchase/returned-list', Icon: ShoppingBag, tone: 'amber' },
   ] as const;
 
   return (
@@ -207,12 +221,12 @@ export function DashboardPage() {
             <div className="dtile dtile--blue">
               <UserCheck size={20} aria-hidden="true" />
               <small>Suppliers</small>
-              <b>{clientsState.clients.filter((c) => c.type !== 'Customer').length}</b>
+              <b>{clientCounts.suppliers}</b>
             </div>
             <div className="dtile dtile--yellow">
               <Users size={20} aria-hidden="true" />
               <small>Customer</small>
-              <b>{clientsState.clients.filter(isCustomer).length}</b>
+              <b>{clientCounts.customers}</b>
             </div>
             <div className="dtile dtile--green">
               <Truck size={20} aria-hidden="true" />
@@ -254,7 +268,7 @@ export function DashboardPage() {
           <ul className="dlist">
             {sold.length === 0 && <li className="muted">No sales yet.</li>}
             {sold.map((p) => (
-              <li key={p.itemId}>
+              <li key={p.productId}>
                 <div>
                   <b>{p.name}</b>
                   <p className="muted">
@@ -404,13 +418,13 @@ export function DashboardPage() {
         <SectionCard icon={Wallet} tone="cream" title="Top Due Customers" actions={<><Pick label="Top due customers period" value={duePeriod} options={['This month', 'This year', 'All time']} onChange={setDuePeriod} /><ReportLink /></>}>
           <ul className="dlist">
             {dues.length === 0 && <li className="muted">No customer owes anything.</li>}
-            {dues.map(({ c, due }) => (
+            {dues.map((c) => (
               <li key={c.id}>
                 <div>
                   <b>{c.name}</b>
                   <p className="muted">◎ {c.district || c.address || 'Unknown'}</p>
                 </div>
-                <b>{formatNumber(due)}</b>
+                <b>{formatNumber(c.balance)}</b>
               </li>
             ))}
           </ul>

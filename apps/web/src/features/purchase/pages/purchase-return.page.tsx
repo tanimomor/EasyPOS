@@ -5,28 +5,27 @@ import { Button } from '@/shared/ui/button';
 import { Field, Select } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { toastError } from '@/shared/ui/toast';
-import { useClientsStore } from '@/features/clients';
-import { ChargesPanel, DocViewModal, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, printDoc, RemarksBlock, useEntry, useTradeStore, type Doc } from '@/features/trade';
+import { clientsApi, type Client } from '@/features/clients';
+import { messageOf } from '@/shared/api/http';
+import { ChargesPanel, DocViewModal, InvoiceDetails, LineEntryForm, LinesTable, PartyBlock, printDoc, RemarksBlock, useDocs, useEntry, type Doc } from '@/features/trade';
 
 export function PurchaseReturnPage() {
   const navigate = useNavigate();
   const e = useEntry('purchase-return');
-  const docs = useTradeStore((s) => s.docs);
-  const invoiceNo = useTradeStore((s) => s.nextInvoiceNo('purchase-return'));
-  const [clientId, setClientId] = useState('');
+  const [client, setClient] = useState<Client | null>(null);
   const [refId, setRefId] = useState('');
   const [shown, setShown] = useState<Doc | null>(null);
-  const purchases = docs.filter((d) => d.kind === 'purchase');
-  const clientName = useClientsStore((s) => s.clients.find((c) => c.id === clientId)?.name ?? '');
+  const purchases = useDocs('purchase', undefined, e.version);
 
   const clear = () => {
     e.reset();
-    setClientId('');
+    setClient(null);
     setRefId('');
   };
-  const submit = () => {
-    if (e.save({ clientId, orderId: '', refId, employee: '' })) {
-      setClientId('');
+  const submit = async () => {
+    if (!client && e.lines.length > 0) return toastError('Choose the supplier first.');
+    if (await e.save({ clientId: client?.id ?? '', orderId: '', refId, employee: '' })) {
+      setClient(null);
       setRefId('');
     }
   };
@@ -35,9 +34,9 @@ export function PurchaseReturnPage() {
     if (e.lines.length === 0) return toastError('Add at least one item to the list first.');
     const t = e.totals;
     printDoc(
-      { id: 'draft', kind: 'purchase-return', invoiceNo, date: e.date, time: '', clientId, clientName: clientName, address: '', mobile: '', lines: e.lines, remarks: e.remarks,
-        transport: e.transport, others: e.others, discountPct: e.discountPct, discount: e.discount, cash: e.cash, total: t.total, billingTotal: t.billingTotal, net: t.net, due: t.due,
-        status: 'Draft', entry: 'Demo', orderId: '', refId, employee: '', payMode: 'Cash', delivered: false },
+      { id: 'draft', kind: 'purchase-return', invoiceNo: e.invoiceNo, date: e.date, time: '', clientId: client?.id ?? '', clientCode: client?.code ?? '', clientName: client?.name ?? '', address: '', mobile: '', lines: e.lines, remarks: e.remarks,
+        transport: e.transport, others: e.others, discount: e.discount, cash: e.cash, total: t.total, billingTotal: t.billingTotal, net: t.net, due: t.due,
+        status: 'Draft', entry: '', orderId: '', orderQty: 0, refId, employee: '', payMode: 'Cash', delivered: false },
       toastError,
     );
   };
@@ -46,7 +45,7 @@ export function PurchaseReturnPage() {
     <>
       <PageHeader title="Purchase Return" description="Process returned products back to the supplier." brandTitle guide />
       <div className="stack">
-        <InvoiceDetails invoiceNo={invoiceNo} date={e.date} defaultOpen={false}>
+        <InvoiceDetails invoiceNo={e.invoiceNo} date={e.date} defaultOpen={false}>
           <Field label="Search Purchase Invoice">
             {(id) => (
               <Select
@@ -57,13 +56,17 @@ export function PurchaseReturnPage() {
                 onChange={(ev) => {
                   setRefId(ev.target.value);
                   const p = purchases.find((d) => d.id === ev.target.value);
-                  if (p) setClientId(p.clientId);
+                  if (p) clientsApi.get(p.clientId).then(setClient).catch((err) => toastError(messageOf(err)));
                 }}
               />
             )}
           </Field>
         </InvoiceDetails>
-        <PartyBlock kind="supplier" clientId={clientId} onChange={(c) => setClientId(c?.id ?? '')} />
+        <PartyBlock kind="supplier" client={client}
+          onChange={(c) => {
+            setClient(c);
+            setRefId('');
+          }} />
         <LineEntryForm kind="purchase-return" fields={['stock', 'qty', 'damage', 'price', 'amount']} priceFrom="purchase" priceLabel="Purchase Price" onAdd={e.add} onCut={e.cut} />
         <LinesTable kind="purchase-return" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'damage', 'price', 'amount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Purchase Price" amountHeader="Total Amount" />
         <section className="card">
@@ -85,7 +88,7 @@ export function PurchaseReturnPage() {
           </div>
         </section>
         <div className="row">
-          <Button variant="primary" icon={<Save size={16} />} onClick={submit}>
+          <Button variant="primary" icon={<Save size={16} />} onClick={() => void submit()}>
             Submit Return
           </Button>
           <Button variant="dark" icon={<Printer size={16} />} onClick={print}>

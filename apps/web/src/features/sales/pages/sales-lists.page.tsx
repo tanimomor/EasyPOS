@@ -2,7 +2,8 @@ import { CircleCheck, DollarSign } from 'lucide-react';
 import { ArrowLeft } from 'lucide-react';
 import { ButtonLink, Button } from '@/shared/ui/button';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
-import { col, DocListPage, qtyOf, useTradeStore } from '@/features/trade';
+import { messageOf } from '@/shared/api/http';
+import { col, DocListPage, qtyOf, tradeApi, type Doc } from '@/features/trade';
 
 export const SalesOrderListPage = () => (
   <DocListPage
@@ -13,7 +14,7 @@ export const SalesOrderListPage = () => (
     addLabel="Add Order"
     addTo="/sales/order"
     placeholder="Ino / Name / Mobile"
-    columns={() => [col.index(), col.text('Name', (d) => d.clientName), col.date(), col.ref(), col.muted('Address', (d) => d.address), col.muted('Mobile', (d) => d.mobile), col.money('Total', (d) => d.total), col.status(), col.entry()]}
+    columns={[col.index(), col.text('Name', (d) => d.clientName), col.date(), col.ref(), col.muted('Address', (d) => d.address), col.muted('Mobile', (d) => d.mobile), col.money('Total', (d) => d.total), col.status(), col.entry()]}
   />
 );
 
@@ -27,8 +28,7 @@ export const SalesListPage = () => (
     addLabel="Add Sales"
     addTo="/sales/add"
     placeholder="Ino / Name / Mobile"
-    filter={(d) => d.status !== 'Hold'}
-    columns={() => [
+    columns={[
       col.index(),
       col.text('Name', (d) => d.clientName),
       col.date(),
@@ -44,9 +44,21 @@ export const SalesListPage = () => (
   />
 );
 
+const PENDING = { delivered: false };
+const DELIVERED = { delivered: true };
+
+async function markDelivered(d: Doc, reload: () => void) {
+  try {
+    await tradeApi.deliver(d.id);
+    toast(`${d.invoiceNo} is delivered.`);
+  } catch (err) {
+    toastError(messageOf(err));
+  }
+  reload();
+}
+
 /** Sales waiting to be handed over. */
 export function SalesDeliveryPage() {
-  const markDelivered = useTradeStore((s) => s.markDelivered);
   return (
     <DocListPage
       kind="sale"
@@ -59,16 +71,14 @@ export function SalesDeliveryPage() {
       placeholder="Invoice / Name / Code / Mobile / Address"
       showAll
       reset
-      filter={(d) => d.status !== 'Hold' && !d.delivered}
-      badges={(rows, all) => (
+      only={PENDING}
+      badges={(shown, all) => (
         <div className="lf__badges">
-          <span className="badge badge--held">Showing {Math.min(rows.length, 100)}</span>
-          <span className="badge badge--held">
-            Total Pending {all.filter((d) => d.kind === 'sale' && d.status !== 'Hold' && !d.delivered).length} — Use Search / Date Filter / Show All To See The Rest
-          </span>
+          <span className="badge badge--held">Showing {shown}</span>
+          <span className="badge badge--held">Total Pending {all} — Use Search / Date Filter To See The Rest</span>
         </div>
       )}
-      columns={() => [
+      columns={[
         col.index(),
         col.text('Name', (d) => d.clientName),
         col.date(),
@@ -79,18 +89,14 @@ export function SalesDeliveryPage() {
         col.muted('Mobile', (d) => d.mobile),
         col.entry(),
       ]}
-      rowActions={(d) => (
+      rowActions={(d, reload) => (
         <>
           <Button small icon={<DollarSign size={16} />} aria-label={`Receive the due of ${d.invoiceNo}`} onClick={() => notInDesign('Client Receive')} />
           <Button
             small
             icon={<CircleCheck size={16} />}
             aria-label={`Mark ${d.invoiceNo} delivered`}
-            onClick={() => {
-              const r = markDelivered(d.id);
-              if (r.ok) toast(`${d.invoiceNo} is delivered.`);
-              else toastError(r.error);
-            }}
+            onClick={() => void markDelivered(d, reload)}
           />
         </>
       )}
@@ -115,8 +121,8 @@ export const DeliveredListPage = () => (
     placeholder=""
     noFilters
     noView
-    filter={(d) => d.status !== 'Hold' && d.delivered}
-    columns={() => [
+    only={DELIVERED}
+    columns={[
       col.index(),
       col.text('Name', (d) => d.clientName),
       col.date(),
@@ -140,12 +146,12 @@ export const SalesReturnedListPage = () => (
     addLabel="Return Sales"
     addTo="/sales/return"
     placeholder="Ino / Name / Mobile"
-    columns={() => [
+    columns={[
       col.index(),
       col.text('Customer Name', (d) => d.clientName),
       col.ref('Invoice No'),
       col.date(),
-      col.muted('Customer ID', (d) => d.clientId),
+      col.muted('Customer ID', (d) => d.clientCode),
       col.qty('Total Quantity', (d) => d.lines.reduce((a, l) => a + l.qty + l.damageQty, 0)),
       col.money('Total Amount', (d) => d.total),
       col.entry(),

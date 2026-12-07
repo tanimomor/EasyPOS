@@ -1,13 +1,14 @@
 import { Eye, Plus, Printer } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { usePaged } from '@/shared/lib/use-paged';
 import { formatDate, formatFixed } from '@/shared/lib/format';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { DataTable, type Column } from '@/shared/ui/data-table';
-import { inRange, ListFilters, NO_FILTER, type Applied } from '@/shared/ui/list-filters';
+import { ListFilters } from '@/shared/ui/list-filters';
 import { PageHeader } from '@/shared/ui/page-header';
 import { toastError } from '@/shared/ui/toast';
 import { printDoc } from '../doc-html';
-import { useTradeStore } from '../trade-store';
+import { tradeApi, type DocQuery } from '../trade-api';
 import type { Doc, DocKind } from '../types';
 import { DocViewModal } from './doc-view-modal';
 
@@ -44,11 +45,12 @@ interface Props {
   reset?: boolean;
   dates?: boolean;
   or?: boolean;
-  /** Columns before "Actions"; `all` is every saved document, for columns that look at another one. */
-  columns: (all: Doc[]) => Column<Doc>[];
-  filter?: (d: Doc) => boolean;
-  /** Extra buttons in every row, after View and Print. */
-  rowActions?: (d: Doc) => ReactNode;
+  /** Columns before "Actions". */
+  columns: Column<Doc>[];
+  /** Only the documents with this status, or delivered or not. */
+  only?: Pick<DocQuery, 'status' | 'delivered'>;
+  /** Extra buttons in every row, after View and Print. `reload` asks for the list again. */
+  rowActions?: (d: Doc, reload: () => void) => ReactNode;
   header?: ReactNode;
   /** No search card above the table (the Delivered List). */
   noFilters?: boolean;
@@ -56,25 +58,23 @@ interface Props {
   noView?: boolean;
   /** Replaces the add button, like "Back to pending for delivery list". */
   action?: ReactNode;
-  /** A line of badges under the search boxes. */
-  badges?: (rows: Doc[], all: Doc[]) => ReactNode;
+  /** A line of badges under the search boxes: how many are shown, and how many there are without a search. */
+  badges?: (shown: number, all: number) => ReactNode;
 }
 
 /** A saved-documents list: the search card, the table, and View / Print on each row. */
-export function DocListPage({ kind, title, description, brandTitle, breadcrumb, addLabel, addTo, placeholder, submitLabel, showAll, reset, dates = true, or, columns, filter, rowActions, header, noFilters, noView, action, badges }: Props) {
-  const docs = useTradeStore((s) => s.docs);
-  const [applied, setApplied] = useState<Applied>(NO_FILTER);
+export function DocListPage({ kind, title, description, brandTitle, breadcrumb, addLabel, addTo, placeholder, submitLabel, showAll, reset, dates = true, or, columns, only, rowActions, header, noFilters, noView, action, badges }: Props) {
+  const [range, setDates] = useState({ from: '', to: '' });
   const [viewing, setViewing] = useState<Doc | null>(null);
-  const [tableKey, setTableKey] = useState(0);
-
-  const rows = useMemo(() => {
-    const q = applied.text.trim().toLowerCase();
-    return docs.filter((d) => {
-      if (d.kind !== kind || (filter && !filter(d))) return false;
-      if (!inRange(d.date, applied)) return false;
-      return !q || [d.invoiceNo, d.clientName, d.mobile, d.address].some((t) => t.toLowerCase().includes(q));
-    });
-  }, [docs, kind, filter, applied]);
+  const [all, setAll] = useState(0);
+  const list = usePaged(
+    async ({ page, limit, search }) => {
+      const result = await tradeApi.list(kind, { page, limit, search, ...range, ...only });
+      if (!search && !range.from && !range.to) setAll(result.total);
+      return result;
+    },
+    [kind, range, only],
+  );
 
   const actions: Column<Doc> = {
     header: 'Actions',
@@ -82,7 +82,7 @@ export function DocListPage({ kind, title, description, brandTitle, breadcrumb, 
       <div className="table-actions">
         {!noView && <Button small icon={<Eye size={16} />} aria-label={`View ${d.invoiceNo}`} onClick={() => setViewing(d)} />}
         <Button small icon={<Printer size={16} />} aria-label={`Print ${d.invoiceNo}`} onClick={() => printDoc(d, toastError)} />
-        {rowActions?.(d)}
+        {rowActions?.(d, list.reload)}
       </div>
     ),
   };
@@ -104,12 +104,17 @@ export function DocListPage({ kind, title, description, brandTitle, breadcrumb, 
       />
       <div className="stack">
         {!noFilters && (
-          <ListFilters placeholder={placeholder} dates={dates} or={or} submitLabel={submitLabel} reset={reset} showAll={showAll} onApply={setApplied} onClear={() => setTableKey((k) => k + 1)}>
+          <ListFilters placeholder={placeholder} dates={dates} or={or} submitLabel={submitLabel} reset={reset} showAll={showAll} onApply={(a) => { setDates({ from: a.from, to: a.to }); list.setSearch(a.text, true); }}>
             {header}
-            {badges?.(rows, docs)}
+            {badges?.(list.rows.length, all)}
           </ListFilters>
         )}
-        <DataTable key={tableKey} columns={[...columns(docs), actions]} rows={rows} rowKey={(d) => d.id} />
+        <DataTable
+          columns={[...columns, actions]}
+          rows={list.rows}
+          rowKey={(d) => d.id}
+          remote={{ page: list.page, pages: list.pages, size: list.size, search: list.search, loading: list.loading, error: list.error, onPage: list.setPage, onSize: list.setSize, onSearch: list.setSearch, onRetry: list.reload }}
+        />
       </div>
       {viewing && <DocViewModal doc={viewing} onClose={() => setViewing(null)} />}
     </>

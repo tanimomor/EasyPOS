@@ -1,42 +1,58 @@
 import { CreditCard, Eye, Hash, ListChecks, Lock, Percent, Plus, Save, User } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { messageOf } from '@/shared/api/http';
 import { isoDate } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Field, NumberInput, Switch, TextInput } from '@/shared/ui/field';
 import { GuideButtons } from '@/shared/ui/page-header';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
 import { ClientPicker } from '../components/client-picker';
-import { useClientsStore } from '../clients-store';
+import { clientsApi } from '../clients-api';
+import type { Client } from '../types';
 
 export function MembershipCardPage() {
-  const { clients, addCard, nextCardNo } = useClientsStore();
   const [editNo, setEditNo] = useState(false);
   const [cardNo, setCardNo] = useState('');
   const [date, setDate] = useState(isoDate());
-  const [clientId, setClientId] = useState('');
+  const [client, setClient] = useState<Client | null>(null);
   const [discount, setDiscount] = useState(0);
   const [remarks, setRemarks] = useState('');
   const [expiry, setExpiry] = useState(false);
   const [expires, setExpires] = useState('');
-  const client = clients.find((c) => c.id === clientId);
-  const shownNo = editNo ? cardNo : nextCardNo();
+  const [autoNo, setAutoNo] = useState('');
+  const [busy, setBusy] = useState(false);
+  const shownNo = editNo ? cardNo : autoNo;
+
+  const loadNo = useCallback(() => {
+    clientsApi.nextCardNo().then(setAutoNo).catch((err) => toastError(messageOf(err)));
+  }, []);
+  useEffect(loadNo, [loadNo]);
 
   const reset = () => {
     setEditNo(false);
     setCardNo('');
     setDate(isoDate());
-    setClientId('');
+    setClient(null);
     setDiscount(0);
     setRemarks('');
     setExpiry(false);
     setExpires('');
   };
 
-  const submit = () => {
-    const r = addCard({ cardNo: shownNo, date, clientId, discount, remarks, expires: expiry ? expires : '' });
-    if (!r.ok) return toastError(r.error);
-    toast(`Card ${r.value.cardNo} issued.`);
-    reset();
+  const submit = async () => {
+    if (busy) return;
+    if (!client) return toastError('Choose the customer this card is issued to.');
+    setBusy(true);
+    try {
+      const card = await clientsApi.createCard({ cardNo: shownNo, date, clientId: client.id, discount, remarks, expires: expiry ? expires : '' });
+      toast(`Card ${card.cardNo} issued.`);
+      reset();
+      loadNo();
+    } catch (err) {
+      toastError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const dash = (t?: string) => t || '—';
@@ -95,9 +111,9 @@ export function MembershipCardPage() {
               </div>
             </header>
             <div className="card__body stack">
-              <ClientPicker kind="customer" label="Search Customer" value={clientId} onChange={(c) => setClientId(c?.id ?? '')} emptyText="Type customer name..." />
+              <ClientPicker kind="customer" label="Search Customer" value={client} onChange={setClient} emptyText="Type customer name..." />
               <div className="grid grid--2">
-                <Field label="Customer ID">{(id) => <TextInput id={id} readOnly value={client?.id ?? ''} />}</Field>
+                <Field label="Customer ID">{(id) => <TextInput id={id} readOnly value={client?.code ?? ''} />}</Field>
                 <Field label="Customer Name">{(id) => <TextInput id={id} readOnly value={client?.name ?? ''} />}</Field>
                 <Field label="Address">{(id) => <TextInput id={id} readOnly value={client?.address ?? ''} />}</Field>
                 <Field label="Mobile">{(id) => <TextInput id={id} readOnly value={client?.mobile ?? ''} />}</Field>
@@ -166,7 +182,7 @@ export function MembershipCardPage() {
               </div>
             </div>
             <dl className="mc__details">
-              <div><dt>Customer ID</dt><dd>{dash(client?.id)}</dd></div>
+              <div><dt>Customer ID</dt><dd>{dash(client?.code)}</dd></div>
               <div><dt>Mobile</dt><dd>{dash(client?.mobile)}</dd></div>
               <div><dt>Address</dt><dd>{dash(client?.address)}</dd></div>
               <div><dt>Remarks</dt><dd>{dash(remarks)}</dd></div>
@@ -181,7 +197,7 @@ export function MembershipCardPage() {
         <div className="row">
           <Button icon={<ListChecks size={16} />} onClick={() => notInDesign('Membership card list')}>View</Button>
           <Button icon={<Plus size={16} />} onClick={reset}>New</Button>
-          <Button variant="primary" icon={<Save size={16} />} onClick={submit}>Submit</Button>
+          <Button variant="primary" disabled={busy} icon={<Save size={16} />} onClick={() => void submit()}>Submit</Button>
         </div>
       </div>
     </>

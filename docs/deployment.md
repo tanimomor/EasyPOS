@@ -35,3 +35,7 @@ Ask the hosting support: which Node versions are available, whether the plan inc
 ## Moving to a VPS later
 
 Nothing here is tied to the hosting: the app reads its settings from environment variables and keeps no state on disk. Moving means a Dockerfile and a new host.
+
+## The web app on Vercel (optional)
+
+The React app is static, so it can also be served from Vercel. Import the repository, set the **Root Directory** to `apps/web`; `apps/web/vercel.json` holds the install and build commands and sends every address to `index.html`, so a refresh on `/sales/pos` works. No environment variable is needed while the screens run on mock data. When the app calls the API it will need `VITE_API_URL`, and the API's `CORS_ORIGINS` must name the Vercel address. The API itself stays on the host above: it is a long-running Express process, not a Vercel function.

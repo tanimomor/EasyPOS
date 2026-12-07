@@ -1,0 +1,143 @@
+# EasyPOS architecture
+
+A multi-tenant point-of-sale SaaS. Plain and easy to follow, and strict where it matters for keeping it maintainable. No DDD ceremony: one folder per feature, and four kinds of file in it.
+
+```text
+apps/api         Express + TypeScript + PostgreSQL (Drizzle ORM)
+apps/web         React + TypeScript
+packages/shared  DTOs (zod schemas and their types) and helpers used by both
+docs             this file, deployment notes, decisions (adr/)
+```
+
+It is an npm workspace: `apps/*` and `packages/*`.
+
+## The API
+
+```text
+apps/api/
+  app.js              the file the hosting panel starts (loads dist/main.js)
+  drizzle/            database migrations
+  src/
+    main.ts  app.ts  routes.ts
+    config/           env.ts  (environment read and checked once, at start)
+    db/               client, transaction helper, schema index, seeds
+    middleware/       authenticate, authorize, tenant, validate, error-handler, rate-limit, request-logger ...
+    lib/              errors, logger, password (scrypt), jwt, tokens, pagination, money, clock
+    modules/          one folder per resource (below)
+    jobs/             scripts the hosting cron runs
+  tests/              unit, integration, e2e
+```
+
+### A module
+
+Every folder in `src/modules/` (`products`, `sales`, `customers` ...) has the same files:
+
+| File | Job |
+|---|---|
+| `product.routes.ts` | URL → controller, with the middleware (auth, permission, validation) |
+| `product.controller.ts` | HTTP only: read the request, call one service method, send the response |
+| `product.service.ts` | the business rules; one method per use case; starts transactions |
+| `product.repository.ts` | **the only place with database queries** |
+| `product.schema.ts` | the Drizzle table definition |
+| `product.mapper.ts` | database row → DTO |
+| `index.ts` | what other modules may use (the service) |
+
+```text
+request → routes → validate (zod DTO) → controller → service → repository → PostgreSQL
+```
+
+### Rules (checked by `.dependency-cruiser.cjs`)
+
+1. A controller calls the service, never a repository or the database.
+2. A service knows nothing about Express (no `req`, no `res`).
+3. Only repositories run queries.
+4. A module uses another module only through its `index.ts` (its service), never its repository. The one exception: a table may name another module's table in a foreign key (`users.tenant_id` points at `tenants`); it must not query it.
+5. `lib/`, `middleware/`, `db/` and `config/` know no module.
+
+Rule 4 is the one that keeps the code from tangling as it grows.
+
+### Repositories
+
+A repository file holds an interface (`UserRepository`) and the class that implements it (`DrizzleUserRepository`). The service receives the interface in its constructor. Each module's `index.ts` has a one-line factory (`createUserService(db)`), and `routes.ts` calls the factories once to wire everything. A method that must run inside a transaction takes an optional last argument `tx`; the service starts the transaction with `withTransaction`. Tests give the service a fake repository, so business rules are tested without a database.
+
+### DTOs
+
+DTOs are zod schemas in `packages/shared/src/<resource>/<resource>.dto.ts`, with their types (`CreateProductDto`, `ProductDto`). The API validates every request body and query with them, and the React app uses the same types, so the two sides cannot disagree. Services return DTOs (or plain objects), never database rows.
+
+### Multi-tenancy
+
+- Every tenant-owned table has `tenant_id` (`db/tenant-columns.ts`).
+- The `tenant` middleware reads the tenant from the signed-in user and puts it on the request.
+- Every repository method takes `tenantId` as its first argument and puts it in the query. A method without it does not compile.
+- Permissions are checked on the server by `authorize`; the UI only hides things.
+- `subscriptions` decides which features and limits a tenant has.
+
+### Other conventions
+
+- Money is an integer in the smallest unit (poisha), never a float. Quantities are integers.
+- Errors: services throw `AppError` subclasses (`NotFoundError`, `ConflictError` ...); one `error-handler` turns them into responses.
+- Stock, money and balances are computed from rows that are only added to (a stock movement, a payment), never typed in.
+- Background work (`jobs/`) is a script run by cron; no queue server.
+- Tests sit in `tests/` by kind; a service's unit test is `tests/unit/products/product.service.test.ts`.
+
+## Modules
+
+| Group | Modules |
+|---|---|
+| Accounts and access | `auth`, `users`, `roles`, `audit-logs` |
+| SaaS | `tenants` (a shop's own record and sign-up), `subscriptions` (plans and what each allows), `billing` (taking payment for a plan, invoices), `platform` (the owner's screens over all shops) |
+| Shop | `products`, `categories`, `brands`, `stock`, `sales`, `customers`, `suppliers`, `purchases`, `expenses`, `accounts`, `reports`, `settings` |
+| Support | `sync` (offline sales), `notifications` (email and SMS), `files` (pictures) |
+
+## Tenant data
+
+The decision and the reasons are in [adr/0001](adr/0001-shared-database-multitenancy.md). In short:
+
+- One shared database; every index starts with `tenant_id` (`src/db/index-rules.md`).
+- Every repository method takes `tenantId` first.
+- A tenant's database is found in one place, so a large tenant can move to its own later.
+- Row-level security is added later as a second lock.
+- Measure early: `src/db/seeds/benchmark.ts` fills 50 made-up shops so speed is known before it matters.
+
+## Plans and limits
+
+`subscriptions` says what a plan allows (users, products, features). The `plan-limit` middleware refuses an action past the limit, and `billing` moves a shop between plans. The platform owner's screens (`platform` module) use `platform-only`, a separate permission from a shop's admin.
+
+## Offline selling
+
+A counter must keep selling when the internet is gone. The React app keeps unsent sales in the browser (`shared/offline/`: local database, queue, sync engine, service worker). Each sale carries an idempotency key, and the `idempotency` middleware and `sync` module save a sale sent twice only once. Stock and money are always computed on the server from the sales that arrive.
+
+## React app
+
+```text
+apps/web/src/
+  app/         router, providers, protected route, layouts
+  features/    one folder per feature: api, components, hooks, pages
+  shared/      ui kit, hooks, lib, api (http client)
+```
+
+Features: `auth`, `dashboard`, `pos`, `products`, `categories`, `stock`, `customers`, `suppliers`, `purchases`, `expenses`, `accounts`, `reports`, `users`, `roles`, `settings`, `tenants`, `billing`, `platform`. Offline selling lives in `shared/offline/`. A feature does not import another feature's internals; shared pieces move to `shared/`.
+
+## File names
+
+kebab-case, a dot and the role before the extension:
+
+`product.service.ts`, `product.repository.ts`, `product.controller.ts`, `product.routes.ts`, `product.schema.ts`, `product.mapper.ts`, `product.dto.ts`, `product.service.test.ts`.
+
+Classes and React components are PascalCase (`ProductService`, `ProductCard`); a component's file is `product-card.tsx`, a hook's is `use-products.ts`, a page's is `product-list.page.tsx`.
+
+## Checks
+
+```bash
+npm run lint -w @easypos/api    # typecheck + the layer rules (dependency-cruiser)
+npm run test -w @easypos/api    # unit tests, and integration tests on a real PostgreSQL
+```
+
+The integration tests use the `easypos_test` database from `docker-compose.yml` (port 5433) and empty its tables between tests. TypeScript is on version 6, because dependency-cruiser cannot read 7.0 and would silently check nothing.
+
+## Sign-in
+
+- Sign-in takes the shop code, email and password. Passwords are hashed with scrypt (built into Node, nothing to compile on the hosting).
+- The access token (15 minutes) holds the user, the shop and the role. It is checked without a query. A blocked user is stopped when the token is next renewed.
+- A refresh token (30 days) works once and is stored only as a hash. Showing a used one again ends every session of that person.
+- Every error leaves as `{ error: { code, message, details } }`. A wrong shop, email or password all give the same answer.

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.log
+.DS_Store
+# Local settings and secrets
+.env
+.env.*
+!.env.example

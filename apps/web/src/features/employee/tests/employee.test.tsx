@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { show } from '@/test/render';
+import { isoDate } from '@/shared/lib/format';
 import type { Employee } from '../employee-data';
 import { attendances, salaryPayments, wagesItems } from '../employee-data';
 import { resetEmployeesStore, useEmployeesStore } from '../employees-store';
@@ -124,7 +125,7 @@ describe('employee screens', () => {
 
 describe('HR dashboard', () => {
   it('counts today from the saved attendance and finds one employee over a date range', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = isoDate();
     loaded(person({ id: 'e1', ref: 'EMP-1', name: 'Robin' }), person({ id: 'e2', ref: 'EMP-2', name: 'Nipun' }));
     act(() => {
       attendances.useRows.getState().add({ date: today, marks: { e1: 'P', e2: 'A' } });

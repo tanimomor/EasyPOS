@@ -168,8 +168,9 @@ Built on the web with the shared record screens; the data is kept in the browser
 - **Salary Configuration** ("Employee Salary Settings"): date, month, setting type (Salary Setting or Bonus), employee type, employee, basic salary, over time and its amount, total salary, absent and its amount, grand total salary, "Apply to All Employees of This Type"; on the right the list of settings already made.
 - **Payment Salary** ("Salary Disbursement"): invoice number, date, search employee with balance, name, mobile, address, amount \*, pay mode, note, Send SMS. **Payment List** ("Salary Payment List"): search, from and to dates; table with Name, Invoice, Date, Employee ID, Mobile, Amount, Pay Mode, Entry.
 - **Employee Attendance**: date, **Load Employees**, All Present / All Absent / All Leave, search, a P / A / L choice for each person, totals, **Save Attendance**, **New / Clear**; the "Attendance Reports" button is not in the design.
+- **HR Dashboard**: banner; overview cards (total employees, present today, absent today, on leave, salary paid this month); **Employee Attendance Insight** (search an employee, from and to dates, **Load report**, and this device's location); Quick Actions (Add Employee, View Employee List, Take Attendance, Pay Salary, Salary Settings); Reports & Settings (Attendance, Employee, Salary Settings and Salary Payment reports: not in the design yet).
 - **Honorarium**: **Add Items** ("Add Wages Item": code, name \*, price \*, Active) and its list; **Add Honorarium** (search employee, item, qty, price, Add / Cut, list of items, number of items, qty, total amount, remarks, Send SMS) and **Honorarium List**.
-- **SR Commission List**: period, employee (SR), net total, commission %, commission amount, entry date. Its entry screen and **HR Dashboard** have no picture.
+- **SR Commission List**: period, employee (SR), net total, commission %, commission amount, entry date. Its entry screen has no picture.
 
 ## 9. Bank (pictures in `Bank/`)
 
@@ -197,7 +198,7 @@ Same record screens and local data (`features/others/others-data.ts`).
 
 ## 11. Menu entries with no design picture
 
-Everything in the sidebar and Menu Dashboard that is not described above: Accounts, Security & Setup, Client Payment, Client Receive, Shop Visit, HR Dashboard, SR Sales Commission entry, Assets, Stock Audit, Membership Card List, Reports of the Menu Dashboard that have no data yet. They open the "not built" page.
+Everything in the sidebar and Menu Dashboard that is not described above: Accounts, Security & Setup, Client Payment, Client Receive, Shop Visit, SR Sales Commission entry, Assets, Stock Audit, Membership Card List, Reports of the Menu Dashboard that have no data yet. They open the "not built" page.
 
 ## Build order
 

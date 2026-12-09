@@ -203,7 +203,7 @@ export const MENU: MenuSection[] = [
     heading: 'Employee',
     groups: [
       group('employee', 'Employee', Users, [
-        [n('HR Dashboard', '/employee/hr-dashboard')],
+        [leaf('HR Dashboard', '/employee/hr-dashboard', 'built')],
         [
           leaf('Add Employee', '/employee', 'built'),
           leaf('Employee List', '/employee/list', 'built'),

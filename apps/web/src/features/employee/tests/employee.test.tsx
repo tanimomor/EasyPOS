@@ -81,3 +81,23 @@ describe('employee screens', () => {
     expect(within(document.body).getAllByText(/saved/i).length).toBeGreaterThan(0);
   });
 });
+
+describe('HR dashboard', () => {
+  it('counts today from the saved attendance and finds one employee over a date range', async () => {
+    const { HrDashboardPage } = await import('../pages/hr-dashboard.page');
+    const today = new Date().toISOString().slice(0, 10);
+    act(() => {
+      const a = employees.useRows.getState().add({ ref: 'EMP-1', name: 'Robin', mobile: '017', active: true } as never);
+      const b = employees.useRows.getState().add({ ref: 'EMP-2', name: 'Nipun', mobile: '018', active: true } as never);
+      attendances.useRows.getState().add({ date: today, marks: { [a.id]: 'P', [b.id]: 'A' } });
+    });
+    const user = userEvent.setup();
+    show(<HrDashboardPage />);
+    expect(screen.getByText('Total Employees').parentElement).toHaveTextContent('2');
+    expect(screen.getByText('Present Today').parentElement).toHaveTextContent('1');
+    expect(screen.getByText('Absent Today').parentElement).toHaveTextContent('1');
+    await user.type(screen.getByLabelText('Employee'), 'robin');
+    await user.click(screen.getByRole('button', { name: /load report/i }));
+    expect(await screen.findByText(/1 present, 0 absent/i)).toBeInTheDocument();
+  });
+});

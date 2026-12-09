@@ -2,6 +2,7 @@ import { Route } from 'react-router-dom';
 import { AttendancePage } from './pages/attendance.page';
 import { EmployeeEntryPage } from './pages/employee-entry.page';
 import { EmployeeListPage } from './pages/employee-list.page';
+import { HrDashboardPage } from './pages/hr-dashboard.page';
 import { HonorariumListPage } from './pages/honorarium-list.page';
 import { HonorariumPage } from './pages/honorarium.page';
 import { SalaryPaymentListPage } from './pages/payment-list.page';
@@ -11,9 +12,10 @@ import { SrCommissionListPage } from './pages/sr-commission-list.page';
 import { WagesItemListPage } from './pages/wages-item-list.page';
 import { WagesItemPage } from './pages/wages-item.page';
 
-/** Every screen of Employee and Honorarium that has a design. HR Dashboard and SR Sales Commission entry have none. */
+/** Every screen of Employee and Honorarium that has a design. SR Sales Commission entry has no picture. */
 export const EmployeeRoutes = () => (
   <>
+    <Route path="/employee/hr-dashboard" element={<HrDashboardPage />} />
     <Route path="/employee" element={<EmployeeEntryPage />} />
     <Route path="/employee/list" element={<EmployeeListPage />} />
     <Route path="/employee/salary-configuration" element={<SalarySettingPage />} />

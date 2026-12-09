@@ -86,7 +86,7 @@ export const ALL_MENUS: MenuCategory[] = [
   {
     name: 'Employee',
     entries: [
-      e('Employee', 'HR Dashboard', LayoutGrid, '/employee/hr-dashboard'),
+      e('Employee', 'HR Dashboard', LayoutGrid, '/employee/hr-dashboard', 'built'),
       e('Employee', 'Add Employee', Users, '/employee', 'built'),
       e('Employee', 'Employee List', List, '/employee/list', 'built'),
       e('Employee', 'Salary Configuration', Settings, '/employee/salary-configuration', 'built'),

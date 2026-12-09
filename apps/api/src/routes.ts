@@ -20,6 +20,9 @@ import { createSaleController, saleRoutes } from './modules/sales';
 import { createSettingController, settingRoutes } from './modules/settings';
 import { createShopVisitController, createShopVisitService, shopVisitRoutes } from './modules/shop-visits';
 import { createStockAuditController, createStockAuditService, stockAuditRoutes } from './modules/stock-audits';
+import { bankAccountRoutes, bankEntryRoutes, createBankAccountController, createBankEntryControllers, createBankService } from './modules/banks';
+import { checkEntryRoutes, createCheckEntryControllers, createCheckService, createPendingCheckController, pendingCheckRoutes } from './modules/checks';
+import { assetRoutes, createAssetController, createAssetService } from './modules/assets';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -54,6 +57,11 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const employees = createEmployeeService({ db, users, clock });
   const shopVisits = createShopVisitService({ db, users });
   const stockAudits = createStockAuditService({ db, products, stock, users });
+  const bankService = createBankService({ db, users, clock });
+  const bankEntries = createBankEntryControllers(bankService);
+  const checkService = createCheckService({ db, banks: bankService, users });
+  const checkEntries = createCheckEntryControllers(checkService);
+  const assetService = createAssetService({ db, users, clock });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -73,5 +81,13 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/files', fileRoutes({ controller: createFileController(storage), authenticate: requireSignIn }));
   router.use('/shop-visits', shopVisitRoutes({ controller: createShopVisitController(shopVisits), authenticate: requireSignIn }));
   router.use('/stock-audits', stockAuditRoutes({ controller: createStockAuditController(stockAudits), authenticate: requireSignIn }));
+  router.use('/banks', bankAccountRoutes({ controller: createBankAccountController(bankService), authenticate: requireSignIn }));
+  router.use('/bank-receives', bankEntryRoutes({ controller: bankEntries.receives, authenticate: requireSignIn }));
+  router.use('/bank-payments', bankEntryRoutes({ controller: bankEntries.payments, authenticate: requireSignIn }));
+  router.use('/bank-charges', bankEntryRoutes({ controller: bankEntries.charges, authenticate: requireSignIn }));
+  router.use('/pending-checks', pendingCheckRoutes({ controller: createPendingCheckController(checkService), authenticate: requireSignIn }));
+  router.use('/check-receives', checkEntryRoutes({ controller: checkEntries.receives, authenticate: requireSignIn }));
+  router.use('/check-payments', checkEntryRoutes({ controller: checkEntries.payments, authenticate: requireSignIn }));
+  router.use('/assets', assetRoutes({ controller: createAssetController(assetService), authenticate: requireSignIn }));
   return router;
 }

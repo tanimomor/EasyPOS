@@ -21,3 +21,6 @@ export * from './sales/sale.dto';
 export * from './files/file.dto';
 export * from './shop-visits/shop-visit.dto';
 export * from './stock-audits/stock-audit.dto';
+export * from './banks/bank.dto';
+export * from './checks/check.dto';
+export * from './assets/asset.dto';

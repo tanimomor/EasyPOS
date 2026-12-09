@@ -86,7 +86,7 @@ DTOs are zod schemas in `packages/shared/src/<resource>/<resource>.dto.ts`, with
 |---|---|
 | Accounts and access | `auth`, `users`, `roles`, `audit-logs` |
 | SaaS | `tenants` (a shop's own record and sign-up), `subscriptions` (plans and what each allows), `billing` (taking payment for a plan, invoices), `platform` (the owner's screens over all shops) |
-| Shop | `employees`, `products`, `item-groups`, `transfers`, `imeis`, `discounts`, `categories`, `brands`, `stock`, `sales`, `clients` (customers and suppliers), `purchases`, `expenses`, `accounts`, `reports`, `settings` |
+| Shop | `employees`, `products`, `item-groups`, `transfers`, `imeis`, `discounts`, `categories`, `brands`, `stock`, `sales`, `clients` (customers and suppliers), `purchases`, `expenses`, `accounts`, `reports`, `settings`, `shop-visits`, `stock-audits`, `banks`, `checks`, `assets` |
 | Support | `sync` (offline sales), `notifications` (email and SMS), `files` (pictures) |
 
 ## Items API
@@ -165,6 +165,34 @@ All routes are under `/api/stock-audits`, `stock.read` / `stock.write`.
 |---|---|
 | `GET /?date=&page=&limit=`, `POST /`, `PATCH /:id`, `DELETE /:id` | the system stock is read on the server, never sent by the screen; counting the same item again on the same day replaces the first count instead of adding a second row |
 
+## Bank API
+
+`bank.read` / `bank.write` (owner and manager; not a cashier).
+
+| Routes | What it does |
+|---|---|
+| `GET /banks?active=`, `POST /banks`, `PATCH /banks/:id` | `balance` is the opening plus every receive, minus every payment and charge — worked out, never typed |
+| `GET`, `POST /bank-receives`, `/bank-payments`, `/bank-charges` (same shape, three directions) | each numbers its own list (`BR-`, `BP-`, `BC-`); a row is never changed or deleted, like client money |
+
+## Pending Check API
+
+`bank.read` / `bank.write`.
+
+| Routes | What it does |
+|---|---|
+| `GET`, `POST /pending-checks`, `PATCH`, `DELETE /pending-checks/:id` | a check held for a customer (to receive) or a supplier (to send); numbered `PCE-1`, `PCE-2` ... |
+| `GET`, `POST /check-receives`, `/check-payments`, `PATCH /:id` | a pending check paid out or received, by cash or through a bank; its `balance` is the matching pending check's amount at the moment it is saved |
+
+## Asset API
+
+`bank.read` / `bank.write`.
+
+| Routes | What it does |
+|---|---|
+| `GET /assets?status=`, `POST /assets`, `PATCH /assets/:id` | numbered `AST-0001`; `bookValue` (the cost less its depreciation, never below the salvage value) is worked out for today, on the server |
+| `GET`, `POST /assets/maintenance`, `DELETE /assets/maintenance/:id` | a repair or service cost against an asset |
+| `GET`, `POST /assets/disposals` | sells, scraps or writes off an asset: the book value is read on the server and the asset's status changes in the same transaction; refuses a second disposal (409 `already_disposed`) |
+
 ## Employee API
 
 All routes are under `/api/employees` with `employee.read` / `employee.write` (the owner and the manager have them, a cashier does not).
@@ -212,7 +240,7 @@ apps/web/src/
   test/               test setup
 ```
 
-Features built so far: `dashboard` (Dashboard and Menu Dashboard; the figures come from the sales and purchase summaries, items and clients, and the pinned favourites are kept in the browser), `items` (11 screens), `clients` (4), `purchase` (6), `sales` (10), and `trade`, the invoice parts that Purchase and Sales share (`trade-api.ts`, the entry strip, the list of rows, the totals, the saved-document lists). Every screen asks the API: each feature has an `*-api.ts` file that turns the DTOs (money in poisha) into what the screens use (taka), and the server pages and searches the lists. The totals shown while an invoice is typed are only a preview; the server works them out again and moves the stock and the money. A menu entry whose screen is not built opens `NotBuiltPage`. `reports` (`/reports`) is the Reports Dashboard and one screen that draws every report from a definition (`report-defs.ts`): it reads the existing list routes page by page (at most 2,000 rows, and says so when there are more), adds up the columns, and prints them. A report whose data has no entry screen yet is shown as "Later". `employee` (Employee and Honorarium; Employee Entry and List use the API, `employees-store.ts` gives the other screens the employees), `bank` (Bank, Check and Assets), `accounts` (Income, Expense, Item Wise, Others Bill, Cash), `security` (Branch Information and the Help Center) and `others` (Utility, Discount Card, Target, Installment, Warranty, Monthly Bill, Vehicle, Mobile Banking) are screens only, until their API exists: they are built from the shared record kit (`shared/ui/record-form`, `record-list`, `lines-form`, `report-picker`, `stat-card`) and keep their records in the browser through `shared/lib/local-collection.ts`. Each feature holds every collection in one `*-data.ts` file, so giving a screen its API means changing that file and nothing else. A feature does not import another feature's internals: it uses what the other's `index.ts` exports (for example `clientsApi`, `ClientPicker`); shared pieces move to `shared/`. A drop-down whose names the shop keeps ends with "+ Create new" (`Select`'s `onCreate`), which opens a small box on the same screen, so what is already typed stays. `shared/lib/list-options-store.ts` joins the built-in names with the shop's own. Offline selling will live in `shared/offline/`.
+Features built so far: `dashboard` (Dashboard and Menu Dashboard; the figures come from the sales and purchase summaries, items and clients, and the pinned favourites are kept in the browser), `items` (11 screens), `clients` (4), `purchase` (6), `sales` (10), and `trade`, the invoice parts that Purchase and Sales share (`trade-api.ts`, the entry strip, the list of rows, the totals, the saved-document lists). Every screen asks the API: each feature has an `*-api.ts` file that turns the DTOs (money in poisha) into what the screens use (taka), and the server pages and searches the lists. The totals shown while an invoice is typed are only a preview; the server works them out again and moves the stock and the money. A menu entry whose screen is not built opens `NotBuiltPage`. `reports` (`/reports`) is the Reports Dashboard and one screen that draws every report from a definition (`report-defs.ts`): it reads the existing list routes page by page (at most 2,000 rows, and says so when there are more), adds up the columns, and prints them. A report whose data has no entry screen yet is shown as "Later". `employee` (Employee and Honorarium; Employee Entry and List use the API, `employees-store.ts` gives the other screens the employees), `bank` (Bank, Check and Assets all use the API; Salary, Attendance and Honorarium are still local) and `security` (Branch Information uses the API; the Help Center is static) are screens built on the API. `accounts` (Income, Expense, Item Wise, Others Bill, Cash) and `others` (Utility, Discount Card, Target, Installment, Warranty, Monthly Bill, Vehicle, Mobile Banking) are screens only, until their API exists: they are built from the shared record kit (`shared/ui/record-form`, `record-list`, `lines-form`, `report-picker`, `stat-card`) and keep their records in the browser through `shared/lib/local-collection.ts`. Each feature holds every collection in one `*-data.ts` file, so giving a screen its API means changing that file and nothing else. A feature does not import another feature's internals: it uses what the other's `index.ts` exports (for example `clientsApi`, `ClientPicker`); shared pieces move to `shared/`. A drop-down whose names the shop keeps ends with "+ Create new" (`Select`'s `onCreate`), which opens a small box on the same screen, so what is already typed stays. `shared/lib/list-options-store.ts` joins the built-in names with the shop's own. Offline selling will live in `shared/offline/`.
 
 Screens come from the design pictures; `FEATURES.md` lists every screen, and what is only a placeholder is called out in the screen (a toast says "not in the design").
 

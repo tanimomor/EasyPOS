@@ -9,9 +9,6 @@ const blankMove = (invoice: string): Omit<BankMove, 'id'> => ({ invoice, date: i
 /** Bank Payment and Bank Receive differ only in the word and the collection. */
 function MoveEntry({ title, noun, amountLabel, collection, prefix, listPath }: { title: string; noun: string; amountLabel: string; collection: Collection<BankMove>; prefix: string; listPath: string }) {
   const list = banks.useRows((s) => s.rows).filter((b) => b.active);
-  const receives = bankReceives.useRows((s) => s.rows);
-  const payments = bankPayments.useRows((s) => s.rows);
-  const charges = bankCharges.useRows((s) => s.rows);
   const derive = (d: Draft): Draft => {
     const b = list.find((x) => x.id === d.bankId);
     return b ? { ...d, bankName: b.accountName, accountNo: b.accountNo, address: b.address } : { ...d, bankName: '', accountNo: '', address: '' };
@@ -34,7 +31,7 @@ function MoveEntry({ title, noun, amountLabel, collection, prefix, listPath }: {
           {
             cols: 2,
             fields: [
-              { key: 'bankId', label: 'Search', kind: 'select', required: true, options: list.map((x) => ({ value: x.id, label: `${x.accountName} (${x.accountNo})` })), hint: `Current Balance: ${b ? formatFixed(bankBalance(b, receives, payments, charges)) : '0.00'}` },
+              { key: 'bankId', label: 'Search', kind: 'select', required: true, options: list.map((x) => ({ value: x.id, label: `${x.accountName} (${x.accountNo})` })), hint: `Current Balance: ${b ? formatFixed(bankBalance(b)) : '0.00'}` },
             ],
           },
           {
@@ -62,6 +59,7 @@ function MoveList({ title, description, addLabel, addPath, collection }: { title
       collection={collection}
       addLabel={addLabel}
       addPath={addPath}
+      edit={false}
       dateOf={(m) => m.date}
       textOf={(m) => `${m.bankName} ${m.accountNo} ${m.invoice} ${m.address}`}
       printRow={(m) => printLines(m.invoice, [['Bank', m.bankName], ['Amount', formatFixed(Number(m.amount))], ['Date', m.date]])}
@@ -125,6 +123,7 @@ export function BankChargeListPage() {
       collection={bankCharges}
       addLabel="Add Bank Charge"
       addPath="/bank/charge"
+      edit={false}
       dateOf={(m) => m.date}
       textOf={(m) => `${m.bankName} ${m.invoice} ${m.chargeType} ${m.remarks}`}
       columns={[

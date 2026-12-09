@@ -13,7 +13,7 @@ export function BankEntryPage() {
       listPath="/bank/list"
       print={false}
       listLabel="View"
-      blank={() => ({ type: 'Bank/Card', group: '', accountName: '', accountNo: '', address: '', knownPerson: '', designation: '', mobile: '', opening: 0, isDefault: false, active: true })}
+      blank={() => ({ type: 'Bank/Card', group: '', accountName: '', accountNo: '', address: '', knownPerson: '', designation: '', mobile: '', opening: 0, balance: 0, isDefault: false, active: true })}
       sections={[
         {
           cols: 2,

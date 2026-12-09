@@ -1,6 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installFakeApi } from '@/test/fake-api';
 import { show } from '@/test/render';
 import { bankBalance, bankCharges, bankPayments, bankReceives, banks, pendingChecks } from '../bank-data';
 import { BankEntryPage } from '../pages/bank-entry.page';
@@ -9,8 +10,10 @@ import { PendingCheckEntryPage } from '../pages/check.pages';
 
 beforeEach(() => {
   localStorage.clear();
+  installFakeApi();
   [banks, bankPayments, bankReceives, bankCharges, pendingChecks].forEach((c) => act(() => c.reset()));
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe('bank screens', () => {
   it('saves a bank and needs its account number', async () => {
@@ -24,17 +27,19 @@ describe('bank screens', () => {
     expect(banks.all()[0]).toMatchObject({ accountName: 'MTB Bank', accountNo: '545454', active: true });
   });
 
-  it('a bank balance is its opening plus receives, minus payments and charges', () => {
-    const bank = { id: 'b', opening: 1000 } as never;
-    const move = (amount: number) => ({ bankId: 'b', amount }) as never;
-    expect(bankBalance(bank, [move(500)], [move(200)], [move(50)])).toBe(1250);
+  it('a bank balance is what the server already worked out', () => {
+    expect(bankBalance({ id: 'b', balance: 1250 } as never)).toBe(1250);
   });
 
   it('pays from a bank and keeps the record', async () => {
-    act(() => {
-      banks.useRows.getState().add({ type: 'Bank/Card', accountName: 'Sonali', accountNo: '55', address: 'Feni', opening: 100, active: true } as never);
-    });
+    const first = show(<BankEntryPage />);
     const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/^account name/i), 'Sonali');
+    await user.type(screen.getByLabelText(/account no/i), '55');
+    await user.click(screen.getByRole('button', { name: /^submit$/i }));
+    expect(banks.all()[0]).toMatchObject({ accountName: 'Sonali' });
+    first.unmount();
+
     show(<BankPaymentPage />);
     await user.selectOptions(screen.getByLabelText(/^search/i), banks.all()[0]!.id);
     await user.type(screen.getByLabelText(/payment amount/i), '40');
@@ -58,8 +63,8 @@ describe('bank screens', () => {
     await user.type(screen.getByLabelText(/check no/i), '0128784');
     await user.type(screen.getByLabelText(/^amount/i), '300000');
     await user.click(screen.getByRole('button', { name: /save voucher/i }));
-    expect(pendingChecks.all()[0]).toMatchObject({ name: 'Asif', checkNo: '0128784', amount: 300000, type: 'Receive' });
     expect(await screen.findByText('Asif')).toBeInTheDocument();
+    expect(pendingChecks.all()[0]).toMatchObject({ name: 'Asif', checkNo: '0128784', amount: 300000, type: 'Receive' });
   });
 });
 

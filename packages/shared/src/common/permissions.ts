@@ -16,6 +16,8 @@ export const PERMISSIONS = [
   'expense.write',
   'employee.read',
   'employee.write',
+  'bank.read',
+  'bank.write',
   'report.read',
   'user.manage',
   'settings.read',

@@ -1,4 +1,22 @@
-import type { BarcodeChangeDto, BranchInfoDto, DiscountDto, ImeiDto, ItemGroupDto, LabelDesignDto, ProductDto, ShopVisitDto, StockAuditDto, TransferDto } from '@easypos/shared';
+import type {
+  AssetDisposalDto,
+  AssetDto,
+  AssetMaintenanceDto,
+  BankDto,
+  BankEntryDto,
+  BarcodeChangeDto,
+  BranchInfoDto,
+  CheckEntryDto,
+  DiscountDto,
+  ImeiDto,
+  ItemGroupDto,
+  LabelDesignDto,
+  PendingCheckDto,
+  ProductDto,
+  ShopVisitDto,
+  StockAuditDto,
+  TransferDto,
+} from '@easypos/shared';
 import { vi } from 'vitest';
 import { endSession } from '@/shared/api/session';
 import { fakeTrade, type FakeTrade } from './fake-trade';
@@ -18,6 +36,13 @@ export interface FakeApi {
   shopVisits: ShopVisitDto[];
   stockAudits: StockAuditDto[];
   branchInfo: BranchInfoDto;
+  banks: BankDto[];
+  bankEntries: BankEntryDto[];
+  pendingChecks: PendingCheckDto[];
+  checkEntries: CheckEntryDto[];
+  assets: AssetDto[];
+  assetMaintenance: AssetMaintenanceDto[];
+  assetDisposals: AssetDisposalDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -68,6 +93,7 @@ export function installFakeApi(): FakeApi {
   const api: FakeApi = {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
+    banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -292,6 +318,111 @@ export function installFakeApi(): FakeApi {
         return json(200, api.branchInfo);
       }
       return json(200, api.branchInfo);
+    }
+
+    // ---- banks ----
+    const bankBalanceOf = (bank: BankDto) => api.bankEntries.filter((e) => e.bankId === bank.id).reduce((a, e) => (e.direction === 'receive' ? a + e.amount : a - e.amount), bank.opening);
+    if (path === '/banks' && method === 'GET') return json(200, page(api.banks.map((b) => ({ ...b, balance: bankBalanceOf(b) })), q));
+    if (path === '/banks' && method === 'POST') {
+      if (!String(body.accountName ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'accountName', message: 'Account Name is required' }]);
+      const b = { type: 'Bank/Card', group: '', address: '', knownPerson: '', designation: '', mobile: '', opening: 0, isDefault: false, active: true, ...body, id: id('bk'), balance: Number(body.opening) || 0, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as BankDto;
+      api.banks.push(b);
+      return json(201, b);
+    }
+    if ((m = path.match(/^\/banks\/([^/]+)$/)) && method === 'PATCH') {
+      const b = api.banks.find((x) => x.id === m![1]);
+      if (!b) return err(404, 'not_found', 'Bank account not found');
+      Object.assign(b, body);
+      return json(200, { ...b, balance: bankBalanceOf(b) });
+    }
+    if ((m = path.match(/^\/bank-(receives|payments|charges)$/))) {
+      const direction = { receives: 'receive', payments: 'payment', charges: 'charge' }[m[1]!]!;
+      if (method === 'GET') return json(200, page(api.bankEntries.filter((e) => e.direction === direction).slice().reverse(), q));
+      if (method === 'POST') {
+        const bank = api.banks.find((x) => x.id === body.bankId);
+        if (!bank) return err(404, 'not_found', 'Bank account not found');
+        if (!(Number(body.amount) > 0)) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'amount', message: 'Amount must be more than zero' }]);
+        const e = { ...body, id: id('be'), direction, invoiceNo: `B${m[1]![0]!.toUpperCase()}-${n}`, bankName: bank.accountName, accountNo: bank.accountNo, address: bank.address, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as BankEntryDto;
+        api.bankEntries.push(e);
+        return json(201, e);
+      }
+    }
+
+    // ---- pending checks and check vouchers ----
+    if (path === '/pending-checks' && method === 'GET') return json(200, page(api.pendingChecks.slice().reverse(), q));
+    if (path === '/pending-checks' && method === 'POST') {
+      const p = { ...body, id: id('pc'), voucher: `PCE-${api.pendingChecks.length + 1}`, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as PendingCheckDto;
+      api.pendingChecks.push(p);
+      return json(201, p);
+    }
+    if ((m = path.match(/^\/pending-checks\/([^/]+)$/))) {
+      const p = api.pendingChecks.find((x) => x.id === m![1]);
+      if (!p) return err(404, 'not_found', 'Pending check not found');
+      if (method === 'PATCH') {
+        Object.assign(p, body);
+        return json(200, p);
+      }
+      if (method === 'DELETE') {
+        api.pendingChecks.splice(api.pendingChecks.indexOf(p), 1);
+        return json(204, null);
+      }
+    }
+    if ((m = path.match(/^\/check-(receives|payments)$/))) {
+      const direction = m[1] === 'receives' ? 'receive' : 'payment';
+      if (method === 'GET') return json(200, page(api.checkEntries.filter((e) => e.direction === direction).slice().reverse(), q));
+      if (method === 'POST') {
+        const matching = api.pendingChecks.find((c) => c.checkNo === body.checkNo && c.type === (direction === 'receive' ? 'Receive' : 'Send'));
+        const bank = body.bankId ? api.banks.find((x) => x.id === body.bankId) : undefined;
+        const e = { ...body, id: id('ce'), direction, voucher: `${direction === 'receive' ? 'PCR' : 'PCP'}-${n}`, balance: matching?.amount ?? 0, bankName: bank?.accountName ?? '', entry: 'Demo', createdAt: new Date().toISOString() } as unknown as CheckEntryDto;
+        api.checkEntries.push(e);
+        return json(201, e);
+      }
+    }
+    if ((m = path.match(/^\/check-(receives|payments)\/([^/]+)$/)) && method === 'PATCH') {
+      const e = api.checkEntries.find((x) => x.id === m![2]);
+      if (!e) return err(404, 'not_found', 'Voucher not found');
+      Object.assign(e, body);
+      return json(200, e);
+    }
+
+    // ---- assets ----
+    if (path === '/assets' && method === 'GET') return json(200, page(api.assets.slice().reverse(), q));
+    if (path === '/assets' && method === 'POST') {
+      const seq = api.assets.length + 1;
+      const a = { depreciation: 0, salvage: 0, qty: 1, ...body, id: id('as'), code: `AST-${String(seq).padStart(4, '0')}`, invoice: `ASP-${month}.${seq}.1`, status: 'Active', entry: 'Demo', createdAt: new Date().toISOString() } as unknown as AssetDto;
+      api.assets.push(a);
+      return json(201, a);
+    }
+    if ((m = path.match(/^\/assets\/([^/]+)$/)) && method === 'PATCH') {
+      const a = api.assets.find((x) => x.id === m![1]);
+      if (!a) return err(404, 'not_found', 'Asset not found');
+      Object.assign(a, body);
+      return json(200, a);
+    }
+    if (path === '/assets/maintenance' && method === 'GET') return json(200, page(api.assetMaintenance.slice().reverse(), q));
+    if (path === '/assets/maintenance' && method === 'POST') {
+      const asset = api.assets.find((x) => x.id === body.assetId);
+      if (!asset) return err(404, 'not_found', 'Asset not found');
+      const mt = { ...body, id: id('am'), invoice: `AM-${month}.${api.assetMaintenance.length + 1}.1`, assetCode: asset.code, assetName: asset.name, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as AssetMaintenanceDto;
+      api.assetMaintenance.push(mt);
+      return json(201, mt);
+    }
+    if ((m = path.match(/^\/assets\/maintenance\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.assetMaintenance.findIndex((x) => x.id === m![1]);
+      if (i < 0) return err(404, 'not_found', 'Maintenance entry not found');
+      api.assetMaintenance.splice(i, 1);
+      return json(204, null);
+    }
+    if (path === '/assets/disposals' && method === 'GET') return json(200, page(api.assetDisposals.slice().reverse(), q));
+    if (path === '/assets/disposals' && method === 'POST') {
+      const asset = api.assets.find((x) => x.id === body.assetId);
+      if (!asset) return err(404, 'not_found', 'Asset not found');
+      if (asset.status !== 'Active') return err(409, 'already_disposed', `${asset.name} was already disposed`);
+      const bookValue = 0;
+      const d = { ...body, id: id('ad'), invoice: `AD-${month}.${api.assetDisposals.length + 1}.1`, assetCode: asset.code, assetName: asset.name, bookValue, gain: Number(body.amount) - bookValue, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as AssetDisposalDto;
+      api.assetDisposals.push(d);
+      asset.status = d.type;
+      return json(201, d);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

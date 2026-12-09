@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { cx } from '../lib/cx';
 
-export type ButtonVariant = 'primary' | 'dark' | 'success' | 'outline' | 'brand-outline' | 'soft' | 'violet';
+export type ButtonVariant = 'primary' | 'dark' | 'teal' | 'success' | 'outline' | 'brand-outline' | 'soft' | 'violet';
 
 interface Look {
   variant?: ButtonVariant;

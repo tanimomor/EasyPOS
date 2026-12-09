@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import { create } from 'zustand';
 
 interface ToastState {
@@ -25,6 +26,7 @@ export function ToastHost() {
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
         <p key={t.id} className={t.error ? 'toast toast--error' : 'toast'} role={t.error ? 'alert' : 'status'}>
+          {t.error ? <CircleAlert size={20} aria-hidden /> : <CircleCheck size={20} aria-hidden />}
           {t.text}
         </p>
       ))}

@@ -44,6 +44,7 @@ function SalesOrderForm({ editId }: { editId: string }) {
 
   const submit = async (show: boolean) => {
     if (editId && !editing) return;
+    if (!client) return toastError('Choose a customer first.');
     const doc = await e.save({ clientId: client?.id ?? '', orderId: '', refId: '', employee: '' }, editId || undefined);
     if (!doc) return;
     setClient(null);
@@ -61,7 +62,7 @@ function SalesOrderForm({ editId }: { editId: string }) {
       <PageHeader title={editId ? 'Edit Sales Order' : 'Sales Order Entry'} description="Take an order from a customer" brandTitle guide />
       <div className="stack">
         <InvoiceDetails invoiceNo={editing?.invoiceNo ?? e.invoiceNo} date={e.date} defaultOpen={false} />
-        <PartyBlock kind="customer" client={client} onChange={setClient} />
+        <PartyBlock kind="customer" client={client} onChange={setClient} required />
         <LineEntryForm kind="sales-order" fields={['stock', 'qty', 'price', 'amount']} priceFrom="sales" priceLabel="Sales Price" entry={e} />
         <LinesTable kind="sales-order" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'price', 'amount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Sales Price" amountHeader="Total Amount" />
         <section className="card">
@@ -76,8 +77,8 @@ function SalesOrderForm({ editId }: { editId: string }) {
         </section>
         <div className="card action-bar">
           <div className="row">
-            <Button variant="dark" icon={<Printer size={16} />} onClick={() => void submit(false)}>
-              {editId ? 'Update Order' : 'Submit Order'}
+            <Button variant="teal" icon={<Printer size={16} />} onClick={() => void submit(false)}>
+              Submit Order
             </Button>
             <Button variant="primary" icon={<Printer size={16} />} onClick={() => void submit(true)}>
               Save & Show

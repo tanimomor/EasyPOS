@@ -27,6 +27,9 @@ describe('sales', () => {
     const put = (id: string, body: Record<string, unknown>) => request(t.app).put(`/api/sales/${id}`).set(bearer(s.token)).send(body);
     const order = (await post(s.token, s.body({ kind: 'sales-order', clientId: s.customer.id, cash: 0 })).expect(201)).body;
 
+    await post(s.token, s.body({ kind: 'sales-order', cash: 0 })).expect(400);
+    await put(order.id, s.body({ kind: 'sales-order' })).expect(400);
+
     const changed = (await put(order.id, s.body({ kind: 'sales-order', clientId: s.customer.id, lines: [s.line(3)], remarks: 'Friday' })).expect(200)).body;
     expect(changed).toMatchObject({ id: order.id, invoiceNo: order.invoiceNo, total: 375000, cash: 0, due: 0, status: 'Pending', remarks: 'Friday' });
     expect(changed.lines).toHaveLength(1);
@@ -38,7 +41,7 @@ describe('sales', () => {
     await put(sale.id, s.body({ kind: 'sales-order' })).expect(400);
 
     const other = await openShop(t.app, { shopName: 'Other Shop', shopCode: 'other', email: 'other@example.com' });
-    await request(t.app).put(`/api/sales/${order.id}`).set(bearer(other.token)).send(s.body({ kind: 'sales-order' })).expect(404);
+    await request(t.app).put(`/api/sales/${order.id}`).set(bearer(other.token)).send(s.body({ kind: 'sales-order', clientId: s.customer.id })).expect(404);
   });
 
   it('takes stock out and writes the money on the account', async () => {

@@ -26,20 +26,28 @@
   --color-link-on-dark: #7cc4ff; /* a link on the dark banner: 9:1 */
 
   /* ---- brand orange ---- */
-  --color-brand: #c9430d; /* white text on it is 4.9:1 */
-  --color-brand-bright: #ee6326; /* fills and highlights, never behind white text (3.3:1) */
-  --color-brand-deep: #b93a08;
+  --color-brand: #ff9f43; /* button and selected fills, white text (2.1:1, the owner's choice) */
+  --color-brand-bright: #ffb366; /* highlights and accents */
+  --color-brand-deep: #f28a26; /* hover */
   --color-brand-text: #b53c08; /* orange text and links on white or peach: 5.8:1 */
   --color-brand-text-hover: #8f2f06;
   --color-brand-tint: #fff1e7; /* peach card */
   --color-brand-tint-strong: #ffe3d1;
-  --gradient-brand: linear-gradient(180deg, #ee6326 0%, #c9430d 100%); /* the logo tile */
-  --gradient-button: linear-gradient(180deg, #cc450e 0%, #b93a08 100%); /* a primary button */
+  --gradient-brand: linear-gradient(180deg, #ffb366 0%, #ff9f43 100%); /* the logo tile */
+  --gradient-button: linear-gradient(180deg, #ff9f43 0%, #ff9f43 100%); /* a primary button */
 
   /* ---- semantic ---- */
   --color-danger: #b42318; /* required stars, negative stock: 6.5:1 on white */
   --color-success: #2e6b0e; /* a confirm button: white text on it is 6.9:1 */
   --color-success-hover: #245509;
+  /* button fills, lighter than the text colours above */
+  --color-success-fill: #3eb780;
+  --color-success-fill-hover: #33a06f;
+  --color-teal: #11453f;
+  --color-teal-hover: #1b5a52;
+  --color-navy: #092c4c;
+  --color-navy-hover: #123d66;
+  --color-violet-fill: #7367f0;
 
   /* ---- the dark counter card ---- */
   --color-dark: #18181b;
@@ -113,11 +121,11 @@
   --touch-target: 44px; /* nothing a finger taps is smaller */
 
   /* ---- depth ---- */
-  --shadow-brand: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 10px 18px -10px rgb(185 58 8 / 0.9);
-  --shadow-logo: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 8px 16px -8px rgb(201 67 13 / 0.8);
+  --shadow-brand: 0 8px 16px -10px rgb(255 159 67 / 0.9);
+  --shadow-logo: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 8px 16px -8px rgb(255 159 67 / 0.8);
   --shadow-tooltip: 0 12px 24px -10px rgb(24 24 27 / 0.55);
   --shadow-selected-bar: 0 12px 20px -10px rgb(232 86 27 / 0.85);
-  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-brand);
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-brand-text);
 
   /* ---- type scale ---- */
   --text-micro: 11px;

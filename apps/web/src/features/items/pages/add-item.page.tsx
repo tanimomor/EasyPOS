@@ -300,16 +300,17 @@ function AddItemForm() {
             </Field>
           </div>
 
+          <PictureField url={draft.imageUrl} file={picture} onFile={setPicture} onRemove={() => set('imageUrl', '')} />
+
           <div>
             <Button small variant="outline" aria-expanded={moreOpen} icon={moreOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} onClick={() => setMoreOpen(!moreOpen)}>
-              More options (Low / Up Stock, Vat, Discount, Image)
+              More options (Low / Up Stock, Vat, Discount)
             </Button>
             {moreOpen && (
               <div className="placeholder" role="note">
                 Low / Up Stock, Vat and Discount: these fields are named in the design but not shown in any picture, so they are not built.
               </div>
             )}
-            {moreOpen && <PictureField url={draft.imageUrl} file={picture} onFile={setPicture} onRemove={() => set('imageUrl', '')} />}
           </div>
 
           <div className="flags">

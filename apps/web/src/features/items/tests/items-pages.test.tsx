@@ -25,6 +25,20 @@ afterEach(() => vi.unstubAllGlobals());
 const idOf = (code: string) => api.products.find((p) => p.code === code)!.id;
 
 describe('View Items', () => {
+  it('shows the items as a grid, and remembers that choice', async () => {
+    const user = userEvent.setup();
+    const first = show(<ViewItemsPage />);
+    await screen.findByText('T Shirt Polo');
+    await user.click(screen.getByRole('button', { name: 'Grid' }));
+    expect(screen.getByRole('article', { name: 'T Shirt Polo' })).toHaveTextContent('৳1,250');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    first.unmount();
+    show(<ViewItemsPage />);
+    expect(await screen.findByRole('article', { name: 'T Shirt Polo' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'List' }));
+    expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
   it('shows a loading line, then the items the server sent', async () => {
     show(<ViewItemsPage />);
     expect(screen.getByRole('heading', { name: /product list/i })).toBeInTheDocument();
@@ -211,7 +225,6 @@ describe('Add Item', () => {
     const user = userEvent.setup();
     show(<AddItemPage />, '/add-item');
     await fill(user, 'With picture');
-    await user.click(screen.getByRole('button', { name: /more options/i }));
     await user.upload(screen.getByLabelText('Item Picture'), new File(['png'], 'polo.png', { type: 'image/png' }));
     expect(api.calls.some((c) => c.path === '/files/images')).toBe(false);
     await user.click(screen.getByRole('button', { name: /submit item/i }));

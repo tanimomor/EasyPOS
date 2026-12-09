@@ -43,7 +43,7 @@ export function PurchaseOrderPage() {
         </section>
         <div className="card action-bar">
           <div className="row">
-            <Button variant="dark" icon={<Printer size={16} />} onClick={() => void submit(false)}>
+            <Button variant="teal" icon={<Printer size={16} />} onClick={() => void submit(false)}>
               Submit Order
             </Button>
             <Button variant="primary" icon={<Printer size={16} />} onClick={() => void submit(true)}>

@@ -34,6 +34,8 @@ interface DataTableProps<T> {
   /** Hide the "Show N entries" and "Search:" row. */
   bare?: boolean;
   remote?: RemoteTable;
+  /** Draws each row as a tile instead: same search, pages and messages, no columns. */
+  tile?: (row: T) => ReactNode;
 }
 
 /** The whole page window for the pager: ‹ 1 2 3 4 5 ... 10 › */
@@ -48,7 +50,7 @@ function pageWindow(current: number, pages: number): Array<number | '…'> {
   return out;
 }
 
-export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 100], empty = 'No data available in table', bare, remote }: DataTableProps<T>) {
+export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 100], empty = 'No data available in table', bare, remote, tile }: DataTableProps<T>) {
   const [localSize, setLocalSize] = useState(pageSizes[0]!);
   const [localQuery, setLocalQuery] = useState('');
   const [localPage, setLocalPage] = useState(1);
@@ -68,6 +70,20 @@ export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 1
   const pages = remote ? remote.pages : Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pages);
   const visible = remote ? filtered : filtered.slice((current - 1) * size, current * size);
+
+  const state = remote?.error ? (
+    <>
+      {remote.error}{' '}
+      <button type="button" className="linkish" onClick={remote.onRetry}>
+        Try again
+      </button>
+    </>
+  ) : visible.length > 0 ? null : remote?.loading ? (
+    'Loading...'
+  ) : (
+    empty
+  );
+  const stateRole = remote?.error ? 'alert' : remote?.loading ? 'status' : undefined;
 
   return (
     <section className="card table-card">
@@ -106,54 +122,52 @@ export function DataTable<T>({ columns, rows, rowKey, pageSizes = [10, 25, 50, 1
           </label>
         </div>
       )}
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              {columns.map((c) => (
-                <th key={c.header} className={cx(c.numeric && 'num')}>
-                  {c.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {remote?.error && (
+      {tile ? (
+        <>
+          {state && (
+            <p className="table__empty" role={stateRole}>
+              {state}
+            </p>
+          )}
+          <ul className="tiles">
+            {visible.map((row) => (
+              <li key={rowKey(row)}>{tile(row)}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
               <tr>
-                <td className="table__empty" colSpan={columns.length} role="alert">
-                  {remote.error}{' '}
-                  <button type="button" className="linkish" onClick={remote.onRetry}>
-                    Try again
-                  </button>
-                </td>
-              </tr>
-            )}
-            {remote?.loading && visible.length === 0 && !remote.error && (
-              <tr>
-                <td className="table__empty" colSpan={columns.length} role="status">
-                  Loading...
-                </td>
-              </tr>
-            )}
-            {visible.length === 0 && !remote?.loading && !remote?.error && (
-              <tr>
-                <td className="table__empty" colSpan={columns.length}>
-                  {empty}
-                </td>
-              </tr>
-            )}
-            {visible.map((row, i) => (
-              <tr key={rowKey(row)}>
                 {columns.map((c) => (
-                  <td key={c.header} className={cx(c.numeric && 'num', c.className)}>
-                    {c.cell(row, (current - 1) * size + i)}
-                  </td>
+                  <th key={c.header} className={cx(c.numeric && 'num')}>
+                    {c.header}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {state && (
+                <tr>
+                  <td className="table__empty" colSpan={columns.length} role={stateRole}>
+                    {state}
+                  </td>
+                </tr>
+              )}
+              {visible.map((row, i) => (
+                <tr key={rowKey(row)}>
+                  {columns.map((c) => (
+                    <td key={c.header} className={cx(c.numeric && 'num', c.className)}>
+                      {c.cell(row, (current - 1) * size + i)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <nav className="pager" aria-label="Pages">
         <button type="button" aria-label="Previous page" disabled={current === 1} onClick={() => setPage(current - 1)}>
           ‹

@@ -14,10 +14,11 @@ interface ClientPickerProps {
   label?: string;
   /** Shown while nobody is chosen, like "Cash" for a customer who just walks in. */
   emptyText?: string;
+  required?: boolean;
 }
 
 /** "Search Customer" / "Search Supplier" with "+ Add New": find a client by name, mobile or id, or add one on the spot. */
-export function ClientPicker({ kind, value, onChange, label, emptyText }: ClientPickerProps) {
+export function ClientPicker({ kind, value, onChange, label, emptyText, required }: ClientPickerProps) {
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
   const [results, setResults] = useState<Client[]>([]);
@@ -51,7 +52,7 @@ export function ClientPicker({ kind, value, onChange, label, emptyText }: Client
 
   return (
     <>
-      <Field label={label ?? `Search ${word}`}>
+      <Field label={label ?? `Search ${word}`} required={required}>
         {(id) => (
           <div className="picker">
             <div className="input-group">

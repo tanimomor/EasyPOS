@@ -18,10 +18,11 @@ interface Props {
   custom?: boolean;
   /** In a narrow column (POS): the search box on its own line. */
   compact?: boolean;
+  required?: boolean;
 }
 
 /** "Search Supplier / Customer" with its Balance, and the ledger buttons. A supplier's balance is what we owe them. */
-export function PartyBlock({ kind, client, onChange, emptyText, creditLimit, quickLedgerLabel, viewDetails, custom, compact }: Props) {
+export function PartyBlock({ kind, client, onChange, emptyText, creditLimit, quickLedgerLabel, viewDetails, custom, compact, required }: Props) {
   const raw = client?.balance ?? 0;
   const balance = kind === 'supplier' ? -raw : raw;
 
@@ -29,7 +30,7 @@ export function PartyBlock({ kind, client, onChange, emptyText, creditLimit, qui
     <section className="card">
       <div className={compact ? 'card__body party party--compact' : 'card__body party'}>
         <div className="party__search">
-          <ClientPicker kind={kind} value={client} onChange={onChange} emptyText={emptyText} />
+          <ClientPicker kind={kind} value={client} onChange={onChange} emptyText={emptyText} required={required} />
         </div>
         <Field
           label="Balance"

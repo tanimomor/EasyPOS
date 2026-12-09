@@ -31,18 +31,25 @@
   background: var(--color-brand-deep);
 }
 .btn--dark {
-  background: var(--color-dark);
+  background: var(--color-navy);
   color: var(--color-text-on-dark);
 }
 .btn--dark:hover:not(:disabled) {
-  background: var(--color-dark-raised);
+  background: var(--color-navy-hover);
+}
+.btn--teal {
+  background: var(--color-teal);
+  color: var(--color-text-on-dark);
+}
+.btn--teal:hover:not(:disabled) {
+  background: var(--color-teal-hover);
 }
 .btn--success {
-  background: var(--color-success);
+  background: var(--color-success-fill);
   color: var(--color-text-on-dark);
 }
 .btn--success:hover:not(:disabled) {
-  background: var(--color-success-hover);
+  background: var(--color-success-fill-hover);
 }
 .btn--outline {
   background: var(--color-surface);
@@ -68,7 +75,7 @@
   background: var(--color-brand-tint-strong);
 }
 .btn--violet {
-  background: var(--tint-lavender-ink);
+  background: var(--color-violet-fill);
   color: var(--color-text-on-dark);
 }
 .btn--sm {
@@ -491,20 +498,30 @@
 .toasts {
   position: fixed;
   right: var(--space-8);
-  bottom: var(--space-8);
+  top: var(--space-8);
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: var(--space-4);
   z-index: 50;
 }
 .toast {
-  max-width: 360px;
-  padding: var(--space-6) var(--space-7);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 260px;
+  max-width: min(420px, calc(100vw - 2 * var(--space-8)));
+  margin: 0;
+  padding: var(--space-7) var(--space-8);
   border-radius: var(--radius-tile);
-  background: var(--color-dark);
+  background: var(--color-success);
   color: var(--color-text-on-dark);
-  font-size: var(--text-small);
-  font-weight: 600;
+  box-shadow: var(--shadow-tooltip);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.toast svg {
+  flex: none;
 }
 .toast--error {
   background: var(--color-danger);

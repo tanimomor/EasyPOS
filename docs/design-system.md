@@ -14,9 +14,10 @@ Spirit: calm, fast, premium. Numbers are the hero. One clear primary action per 
 | Border | `--color-border` | `#E6E6E1` |
 | Text | `--color-text` | `#18181B` |
 | Secondary text | `--color-text-secondary` | `#6B6B72` |
-| Brand (a button, active menu item) | `--color-brand` / `--gradient-button` | `#C9430D`; `#D4480F → #B93A08` |
+| Brand (a button, active menu item) | `--color-brand` / `--gradient-button` | `#FF9F43` |
 | Brand text and links | `--color-brand-text` | `#B53C08` |
-| Brand highlight (fills only) | `--color-brand-bright` | `#EE6326` |
+| Brand highlight (fills only) | `--color-brand-bright` | `#FFB366` |
+| Button fills: green, teal (Submit), navy, violet | `--color-success-fill`, `--color-teal`, `--color-navy`, `--color-violet-fill` | `#3EB780`, `#11453F`, `#092C4C`, `#7367F0` |
 | Dark counter card | `--color-dark` | `#18181B` |
 
 Soft number cards pair a tint with its ink: lavender `#EEEFFC`/`#4146B8`, peach `#FFF1E7`/`#B53C08`, mint `#EBF3EC`/`#2E6B0E`, cream `#FFF7DD`/`#8A5A00`. Status pills pair a fill with its text: Paid green `#84C441`/`#1B3A07`, Held yellow `#F7C843`/`#4A3500`, Refunded and neutral grey `#EFEFEC`/`#45454E`.
@@ -28,8 +29,7 @@ Body text needs 4.5:1. Every pair in the mockup passes except three, which the t
 | Pair | Ratio | What to do |
 |---|---|---|
 | `#B7B7BE` on white | 2.0 | Decoration only (chart axis ticks, placeholders). Never for information. Named `--color-text-muted`. |
-| White on `#EE6326` | 3.3 | Never put white text on the bright orange. The logo tile is an icon, not text. Buttons use the deeper gradient. |
-| White on the top of the button gradient (was `#D4480F`, 4.4) | 4.8 | The top is now `#CC450E` (4.8) and the bottom `#B93A08` (5.7), so white text passes everywhere on the button. |
+| White on `#FF9F43` and `#3EB780` | 2.1, 2.5 | Below 4.5. The owner chose the lighter look. Use these only as fills of short, bold button labels; orange and green **text** stays `--color-brand-text` and `--color-success`. |
 
 Colour is never the only signal: a status pill always has a word ("Paid", "Held"), an over-limit bar has a number.
 
@@ -51,7 +51,8 @@ Colour is never the only signal: a status pill always has a word ("Paid", "Held"
 
 | Pattern | Look |
 |---|---|
-| **Selected chip, range button, page number** | Filled with the deeper `--color-brand` with **white** text. Never dark text or icons on an orange or dark fill; never white on the bright orange. The coloured stat cards and icon tiles (`--stat-*`, `--tile-*`) are dark enough for white text on every part of the gradient. A figure in text colour uses `--color-success` or `--color-brand-text`, not the chart colours. |
+| **Selected chip, range button, page number** | Filled with `--color-brand` with **white** text. Never dark text or icons on an orange or dark fill. The coloured stat cards and icon tiles (`--stat-*`, `--tile-*`) are dark enough for white text on every part of the gradient. A figure in text colour uses `--color-success` or `--color-brand-text`, not the chart colours. |
+| **Toast** | Top right, above everything. Every save says so here: green with a check when it worked, red with an alert mark when it did not. |
 | **Stat card** | White card, small label and a percent on one line, a 30px figure, a striped progress bar below (orange, green or yellow by meaning). |
 | **Soft number card** | A tint fill, the label in its ink, a bold figure, a small arrow button at the corner. |
 | **Counter card** | Dark (`--color-dark`), the counter name, a status pill, who is on it, and its takings at the bottom right. |

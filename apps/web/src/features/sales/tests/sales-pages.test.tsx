@@ -160,7 +160,7 @@ describe('Sales lists', () => {
 });
 
 describe('Sales order edit', () => {
-  it('brings a saved order back into the form, and Update writes over it', async () => {
+  it('brings a saved order back into the form, and Submit Order writes over it', async () => {
     const user = userEvent.setup();
     const order = api.trade.docs.find((d) => d.kind === 'sales-order')!;
     const { id, invoiceNo } = order;
@@ -169,8 +169,19 @@ describe('Sales order edit', () => {
     expect(await screen.findByRole('cell', { name: 'T Shirt Polo' })).toBeInTheDocument();
     expect(screen.getByLabelText('Qty of Item')).toHaveValue('2');
     await user.type(screen.getByLabelText('Remarks'), 'Friday');
-    await user.click(screen.getByRole('button', { name: /update order/i }));
+    await user.click(screen.getByRole('button', { name: /submit order/i }));
     await waitFor(() => expect(api.trade.docs.find((d) => d.id === id)).toMatchObject({ invoiceNo, remarks: 'Friday', clientName: 'Kasem' }));
+    expect(api.trade.docs).toHaveLength(count);
+  });
+});
+
+describe('Customer is required', () => {
+  it('Sales Entry does not save without a customer', async () => {
+    const user = userEvent.setup();
+    const count = api.trade.docs.length;
+    show(<SalesPage />);
+    await user.click(screen.getByRole('button', { name: /^submit$/i }));
+    expect(await screen.findByText('Choose a customer first.')).toBeInTheDocument();
     expect(api.trade.docs).toHaveLength(count);
   });
 });

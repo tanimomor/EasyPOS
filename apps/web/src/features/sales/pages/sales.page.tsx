@@ -70,6 +70,11 @@ export function SalesPage() {
     setImei('');
   };
   const finish = async (hold = false) => {
+    // A parked sale may wait for its customer; a finished one needs it.
+    if (!hold && !client) {
+      toastError('Choose a customer first.');
+      return null;
+    }
     const doc = await e.save({ clientId: client?.id ?? '', orderId: complete ? orderId : '', refId: '', employee, hold });
     if (doc) {
       setClient(null);
@@ -100,7 +105,7 @@ export function SalesPage() {
           onChange={(c) => {
             setClient(c);
             setOrderId('');
-          }} quickLedgerLabel="Quick Ledger" custom creditLimit />
+          }} quickLedgerLabel="Quick Ledger" custom creditLimit required />
         <section className="card">
           <div className="card__body sales__modebar">
             <div className="seg" role="group" aria-label="Price list">
@@ -162,7 +167,7 @@ export function SalesPage() {
             <Button variant="success" icon={<Printer size={16} />} onClick={() => void finish().then((d) => d && printDoc(d, toastError))}>
               Save & Print
             </Button>
-            <Button variant="dark" icon={<Printer size={16} />} onClick={() => void finish()}>
+            <Button variant="teal" icon={<Printer size={16} />} onClick={() => void finish()}>
               Submit
             </Button>
             <Button variant="primary" icon={<Printer size={16} />} onClick={() => void finish().then((d) => d && setShown(d))}>

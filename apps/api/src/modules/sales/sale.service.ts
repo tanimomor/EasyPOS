@@ -83,6 +83,7 @@ export class SaleService {
       const wrong = kind === 'sale' ? l.qty === 0 : l.qty < 0 || moved <= 0;
       if (wrong) throw new BadRequestError('bad_quantity', 'Qty must be more than zero');
     }
+    if (isOrder && !input.clientId) throw new BadRequestError('needs_customer', 'Choose a customer for the order');
     const items = await products.snapshots(tenantId, input.lines.map((l) => l.productId));
     const lines = toNewLines(
       input.lines.map((l) => ({ ...l, damageQty: isReturn ? l.damageQty : 0 })),
@@ -155,6 +156,7 @@ export class SaleService {
     const { db, repository, clients, products } = this.deps;
     const order = await this.getById(tenantId, id);
     if (order.kind !== 'sales-order' || input.kind !== 'sales-order') throw new BadRequestError('not_an_order', 'Only a sales order can be changed');
+    if (!input.clientId) throw new BadRequestError('needs_customer', 'Choose a customer for the order');
     if (input.lines.some((l) => l.qty <= 0)) throw new BadRequestError('bad_quantity', 'Qty must be more than zero');
     const items = await products.snapshots(tenantId, input.lines.map((l) => l.productId));
     const lines = toNewLines(input.lines.map((l) => ({ ...l, damageQty: 0 })), items);

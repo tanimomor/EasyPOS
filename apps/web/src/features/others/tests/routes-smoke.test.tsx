@@ -4,9 +4,11 @@ import { installFakeApi } from '@/test/fake-api';
 import { show } from '@/test/render';
 import { BankRoutes } from '@/features/bank/bank-routes';
 import { EmployeeRoutes } from '@/features/employee/employee-routes';
+import { AccountsRoutes } from '@/features/accounts/accounts-routes';
+import { SecurityRoutes } from '@/features/security/security-routes';
 import { OthersRoutes } from '../others-routes';
 
-/** Every route of Employee, Bank and Others, as [path, page]. */
+/** Every route of Employee, Bank, Others, Accounts and Security, as [path, page]. */
 const routes = (fragment: ReactElement): Array<[string, ReactElement]> => {
   const out: Array<[string, ReactElement]> = [];
   const walk = (node: ReactElement) =>
@@ -19,7 +21,7 @@ const routes = (fragment: ReactElement): Array<[string, ReactElement]> => {
   walk(fragment);
   return out;
 };
-const all = [...routes(EmployeeRoutes()), ...routes(BankRoutes()), ...routes(OthersRoutes())];
+const all = [...routes(EmployeeRoutes()), ...routes(BankRoutes()), ...routes(OthersRoutes()), ...routes(AccountsRoutes()), ...routes(SecurityRoutes())];
 
 beforeEach(() => {
   localStorage.clear();
@@ -27,9 +29,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('every built screen of Employee, Bank and Others', () => {
+describe('every built screen of Employee, Bank, Others, Accounts and Security', () => {
   it('has the screens we expect', () => {
-    expect(all.length).toBeGreaterThanOrEqual(70);
+    expect(all.length).toBeGreaterThanOrEqual(95);
     expect(new Set(all.map(([p]) => p)).size).toBe(all.length);
   });
   it.each(all)('%s opens with a title and no crash', (_path, element) => {

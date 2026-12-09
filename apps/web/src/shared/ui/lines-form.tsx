@@ -21,7 +21,8 @@ export interface LineColumn {
   numeric?: boolean;
 }
 
-export type TotalsMode = 'count' | 'full';
+/** count: items, qty, total. full: transport, discount, cash, due. total: one total amount. pay: total, payment, due. */
+export type TotalsMode = 'count' | 'full' | 'total' | 'pay';
 
 interface LinesFormProps<T extends HasId> {
   title: string;
@@ -104,7 +105,7 @@ export function LinesForm<T extends HasId>(props: LinesFormProps<T>) {
     const missing = header.flatMap((s) => s.fields).find((f) => f.required && (draft[f.key] === '' || draft[f.key] === undefined));
     if (missing) return toastError(`${missing.label} is required.`);
     if (lines.length === 0) return toastError('Add at least one item.');
-    const record = { ...draft, lines, itemCount: sums.items, totalQty: sums.qty, total: sums.total, net: sums.net, cash: sums.cash, due: sums.due, discountAmt: sums.discountAmt };
+    const record = { ...draft, lines, itemCount: sums.items, totalQty: sums.qty, total: sums.total, net: totals === 'pay' ? sums.total : sums.net, cash: totals === 'pay' ? num(draft.cash) : sums.cash, due: totals === 'pay' ? Math.max(0, sums.total - num(draft.cash)) : sums.due, discountAmt: sums.discountAmt };
     if (editing) collection.useRows.getState().update(editing.id, record as unknown as Partial<T>);
     else collection.useRows.getState().add(record as unknown as Omit<T, 'id'>);
     toast(`${noun} ${String(draft[refKey] ?? '')} ${editing ? 'updated' : 'saved'}.`);
@@ -185,7 +186,17 @@ export function LinesForm<T extends HasId>(props: LinesFormProps<T>) {
         <Card>
           <div className={totals === 'full' ? 'record__split' : 'stack'}>
             <div className="stack">
-              {totals === 'count' ? (
+              {totals === 'total' || totals === 'pay' ? (
+                <div className="grid grid--3">
+                  <Field label="Total Amount">{(id) => <input id={id} className="input" readOnly value={formatFixed(sums.total)} />}</Field>
+                  {totals === 'pay' && (
+                    <>
+                      <Field label="Payment">{(id) => <NumberInput id={id} min={0} value={draft.cash === '' ? '' : num(draft.cash)} onChange={(e) => set('cash', e.target.value === '' ? '' : Number(e.target.value))} />}</Field>
+                      <Field label="Due">{(id) => <input id={id} className="input record__due" readOnly value={formatFixed(Math.max(0, sums.total - num(draft.cash)))} />}</Field>
+                    </>
+                  )}
+                </div>
+              ) : totals === 'count' ? (
                 <div className="grid grid--3">
                   <Field label="Number of Item">{(id) => <input id={id} className="input" readOnly value={sums.items} />}</Field>
                   <Field label="Qty of Item">{(id) => <input id={id} className="input" readOnly value={sums.qty} />}</Field>

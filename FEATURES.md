@@ -196,12 +196,28 @@ Same record screens and local data (`features/others/others-data.ts`).
 - **Vehicle Management**: **Dashboard**, **Vehicle Setup** (with driver assign), **Driver Setup**, **Daily Collection Entry / History** (mark as deposited), **Service & Expense Entry / List**, **Vehicle Downtime Entry / List**, **Vehicle Reports**, **Cylinder Test Setup / Entry / List / Reports** (expansion, result and next test date are worked out).
 - **Mobile Banking**: **Dashboard** (hand cash, profit, receivable, payable, each service's balance), **Add Transaction** (ten types, four mobile services and three recharge services, the balances before and after), **Transaction List**, **Day-End Balance Check**, **Due Book**, **Mobile Banking Report**, **Wallet & Opening Setup**.
 
-## 11. Menu entries with no design picture
+## 11. Accounts (pictures in `Accounts/`)
 
-Everything in the sidebar and Menu Dashboard that is not described above: Accounts, Security & Setup, Client Payment, Client Receive, Shop Visit, SR Sales Commission entry, Stock Audit, Membership Card List, Reports of the Menu Dashboard that have no data yet. They open the "not built" page.
+Same record screens and local data (`features/accounts/accounts-data.ts`).
+
+- **Income** and **Expense**: an entry screen (invoice no, date, for an expense also the invoice type; "Add Items" with a **+ New** to the head setup, Search Items, Amount, Add / Cut, the list of Particular Name and Amount, Total Amount, Note, Payment Type) and a list (Invoice No, Date, Invoice Type or Exp Items Name, Amount, Pay Type, Bank Name, Entry).
+- **Income Items Setup** and **Expense Items Setup** ("Expense & Income Item Entry"): item name, item type, group, opening balance, amount, remind date (days), Active, Auto Settings, Save, Delete (in the list), New; and the Item List with a search box.
+- **Expense Auto Settings**: pick a date and **Run Auto Settings Now**: it makes the month's expense for every active head ticked Auto Settings; running the same month again makes nothing new.
+- **Item Wise Income / Expense**: invoice, date, search client (ID, name, address, mobile), search item (code, name), transaction mode, receive or payment amount, discount amount, Is Effect Of Profit, remarks; and the lists.
+- **Others Bill** ("Add Other Bill"): invoice, date, name, address, mobile; item name, qty, price, amount, Add / Cut; list of items; total amount, payment, due, remarks; and **Others Bill List**.
+- **Cash Transfer** (from and to branch with their balances, transfer amount) and its list; **Cash Adjustment** (cash short or excess, employee, branch; the adjustments listed below); **Cash Count** (how many of each note from ৳1,000 to ৳1, coins, total, "Total only", the software's cash in hand and the difference; nothing is saved).
+
+## 12. Security & Setup (pictures in `Security & Setuup/`)
+
+- **Branch Information** ("Branch Management"): the branch logo (PNG or JPG under 1 MB, with a preview), Branch ID (made once, read only), mobile, branch name, address; "All changes saved" or "Unsaved changes", **Reset** and **Save Changes**. It is kept in the browser until the API exists (`features/security/security-data.ts`).
+- **Help Center**: a search box and a card for each task (Create Item, Sales Entry, Bank Payment ...) whose **Start** button opens the screen where it is done. The Bangla descriptions on the cards and the video tutorials are not copied from the picture.
+
+## 13. Menu entries with no design picture
+
+Everything in the sidebar and Menu Dashboard that is not described above: Security & Setup (User Branch Settings, Create Branch, User Management, Project Settings, Ticket, Reminder, Calculator, Sorol Note, Task, SMS, Software Updates), Client Payment, Client Receive, Shop Visit, SR Sales Commission entry, Stock Audit and its report, Membership Card List. They open the "not built" page.
 
 ## Build order
 
 1. Items, Client, Purchase, Sales and Reports: built, with their API.
 2. Employee, Bank and Others: screens built on the web with data kept in the browser. **Current step: the API for them, one module at a time.**
-3. Accounts and Security & Setup: waiting for their pictures.
+3. The rest of Security & Setup: waiting for its pictures.

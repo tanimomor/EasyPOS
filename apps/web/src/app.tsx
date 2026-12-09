@@ -3,6 +3,8 @@ import { AuthGate } from './features/auth/auth-gate';
 import { RegisterPage } from './features/auth/register.page';
 import { SignInPage } from './features/auth/sign-in.page';
 import { ClientsRoutes } from './features/clients/clients-routes';
+import { AccountsRoutes } from './features/accounts/accounts-routes';
+import { SecurityRoutes } from './features/security/security-routes';
 import { BankRoutes } from './features/bank/bank-routes';
 import { EmployeeRoutes } from './features/employee/employee-routes';
 import { OthersRoutes } from './features/others/others-routes';
@@ -29,6 +31,8 @@ export function App() {
         {EmployeeRoutes()}
         {BankRoutes()}
         {OthersRoutes()}
+        {AccountsRoutes()}
+        {SecurityRoutes()}
         {PurchaseRoutes()}
         {SalesRoutes()}
         {ReportsRoutes()}

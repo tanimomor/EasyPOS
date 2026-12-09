@@ -251,31 +251,31 @@ export const MENU: MenuSection[] = [
   {
     heading: 'Accounts',
     groups: [
-      group('income', 'Income', TrendingUp, [[n('Add Income', '/accounts/add-income'), n('View Income', '/accounts/view-income'), n('Income Items Setup', '/accounts/income-items-setup')]]),
+      group('income', 'Income', TrendingUp, [[leaf('Add Income', '/accounts/add-income', 'built'), leaf('View Income', '/accounts/view-income', 'built'), leaf('Income Items Setup', '/accounts/income-items-setup', 'built')]]),
       group('expense', 'Expense', TrendingDown, [
         [
-          n('Add Expense', '/accounts/add-expense'),
-          n('View Expense', '/accounts/view-expense'),
-          n('Expense Items Setup', '/accounts/expense-items-setup'),
-          n('Expense Auto Settings', '/accounts/expense-auto-settings'),
+          leaf('Add Expense', '/accounts/add-expense', 'built'),
+          leaf('View Expense', '/accounts/view-expense', 'built'),
+          leaf('Expense Items Setup', '/accounts/expense-items-setup', 'built'),
+          leaf('Expense Auto Settings', '/accounts/expense-auto-settings', 'built'),
         ],
       ]),
-      group('item-income', 'Item Wise Income', TrendingUp, [[n('Add Item Wise Income', '/accounts/add-item-wise-income'), n('View Item Wise Income', '/accounts/view-item-wise-income')]]),
-      group('item-expense', 'Item Wise Expense', TrendingDown, [[n('Add Item Wise Expense', '/accounts/add-item-wise-expense'), n('View Item Wise Expense', '/accounts/view-item-wise-expense')]]),
-      group('billing', 'Billing', FileText, [[n('Add Other Bill', '/accounts/add-other-bill'), n('View Other Bills', '/accounts/view-other-bills')]]),
+      group('item-income', 'Item Wise Income', TrendingUp, [[leaf('Add Item Wise Income', '/accounts/add-item-wise-income', 'built'), leaf('View Item Wise Income', '/accounts/view-item-wise-income', 'built')]]),
+      group('item-expense', 'Item Wise Expense', TrendingDown, [[leaf('Add Item Wise Expense', '/accounts/add-item-wise-expense', 'built'), leaf('View Item Wise Expense', '/accounts/view-item-wise-expense', 'built')]]),
+      group('billing', 'Billing', FileText, [[leaf('Add Other Bill', '/accounts/add-other-bill', 'built'), leaf('View Other Bills', '/accounts/view-other-bills', 'built')]]),
       group('cash', 'Cash', Banknote, [
-        [n('Add Transfer', '/accounts/add-transfer'), n('View Transfer', '/accounts/view-transfer')],
-        [n('Add Cash Adjustment', '/accounts/cash-adjustment'), n('Cash Count', '/accounts/cash-count')],
+        [leaf('Add Transfer', '/accounts/add-transfer', 'built'), leaf('View Transfer', '/accounts/view-transfer', 'built')],
+        [leaf('Add Cash Adjustment', '/accounts/cash-adjustment', 'built'), leaf('Cash Count', '/accounts/cash-count', 'built')],
       ]),
     ],
   },
   {
     heading: 'Security & Setup',
     groups: [
-      group('branch', 'Branch', Building2, [[n('Create Branch', '/security/create-branch'), n('User Branch Settings', '/security/branch-access'), n('Branch Information', '/security/branch-information')]]),
+      group('branch', 'Branch', Building2, [[n('Create Branch', '/security/create-branch'), n('User Branch Settings', '/security/branch-access'), leaf('Branch Information', '/security/branch-information', 'built')]]),
       group('user-management', 'User Management', UserPlus, [[n('Create User', '/security/create-user'), n('Change Password', '/security/change-password'), n('Setup Custom Login ID', '/security/custom-login-id')]]),
       group('tools', 'Tools', Settings, [
-        [n('Help Center', '/security/help-center')],
+        [leaf('Help Center', '/security/help-center', 'built')],
         [n('Project Settings', '/security/project-settings')],
         [n('New Ticket', '/security/new-ticket'), n('View Ticket', '/security/view-ticket')],
         [n('Add Reminder', '/security/reminder-entry'), n('Reminder List', '/security/reminder-list')],

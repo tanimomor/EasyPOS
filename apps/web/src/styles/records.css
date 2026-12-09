@@ -1,0 +1,202 @@
+/* The record screens of Employee, Bank and Others: sections, stat cards, pills, the report picker. Colours come from tokens.css only. */
+.record__section {
+  font-size: var(--text-strong);
+  font-weight: 700;
+  color: var(--color-brand-text);
+}
+.record__warning {
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--tint-cream-bg);
+  color: var(--tint-cream-ink);
+  font-size: var(--text-small);
+}
+.record__split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.record__sums {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-small);
+  background: var(--color-surface-subtle);
+}
+.record__due {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .record__split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+.pill--green {
+  background: var(--status-paid-bg);
+  color: var(--status-paid-text);
+}
+.pill--yellow {
+  background: var(--status-held-bg);
+  color: var(--status-held-text);
+}
+.pill--neutral {
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-text);
+}
+.pill--blue {
+  background: var(--tint-lavender-bg);
+  color: var(--tint-lavender-ink);
+}
+.pill--red {
+  background: var(--color-danger);
+  color: var(--color-text-on-dark);
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.stat {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+}
+.stat__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--color-text-on-dark);
+}
+.stat__icon--orange {
+  background: var(--tile-orange);
+}
+.stat__icon--blue {
+  background: var(--tile-blue);
+}
+.stat__icon--green {
+  background: var(--tile-green);
+}
+.stat__icon--violet {
+  background: var(--tile-violet);
+}
+.stat__icon--navy {
+  background: var(--color-navy);
+}
+.stat__icon--red {
+  background: var(--stat-red);
+}
+.stat__label {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+.stat__value {
+  font-size: var(--text-title);
+  font-weight: 800;
+  font-feature-settings: 'tnum';
+}
+.stat__note {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.report-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.report-pick__head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: var(--color-navy);
+  color: var(--color-brand-bright);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .report-pick {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hub {
+  padding: 18px;
+  border-radius: var(--radius-tile);
+  background: var(--color-navy);
+  color: var(--color-text-on-dark);
+}
+.hub--green {
+  background: var(--color-teal);
+}
+.hub--violet {
+  background: var(--color-violet-fill);
+}
+.hub__title {
+  font-size: var(--text-title);
+  font-weight: 800;
+}
+.hub__sub {
+  color: var(--color-text-on-dark-secondary);
+  font-size: var(--text-small);
+}
+.hub__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.hub__actions a {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 14px 8px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-row .btn--active {
+  background: var(--color-brand);
+  color: var(--color-text-on-dark);
+}
+.type-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.record__aside-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .record__aside-grid {
+    grid-template-columns: 1fr;
+  }
+}

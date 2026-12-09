@@ -1,0 +1,205 @@
+import { createCollection } from '@/shared/lib/local-collection';
+
+/** Every collection of Others lives here, so moving a screen to the API changes this file only. */
+
+type Lines = Array<Record<string, string | number | boolean>>;
+
+/** An invoice of lines: a transfer, a quotation, a chalan or a damage. */
+export type LineDoc = {
+  id: string;
+  invoice: string;
+  date: string;
+  fromBranch: string;
+  toBranch: string;
+  clientCode: string;
+  clientName: string;
+  mobile: string;
+  address: string;
+  damageType: string;
+  remarks: string;
+  transport: number | '';
+  others: number | '';
+  discountPct: number | '';
+  discountAmt: number | '';
+  cash: number | '';
+  cashAuto: boolean;
+  itemCount: number;
+  totalQty: number;
+  total: number;
+  net: number;
+  due: number;
+  lines: Lines;
+  entry: string;
+};
+export const transfers = createCollection<LineDoc>('others-transfers');
+export const quotations = createCollection<LineDoc>('others-quotations');
+export const chalans = createCollection<LineDoc>('others-chalans');
+export const damages = createCollection<LineDoc>('others-damages');
+
+export type Coupon = {
+  id: string;
+  name: string;
+  code: string;
+  type: string;
+  discount: number | '';
+  usageLimit: number | '';
+  used: number;
+  start: string;
+  end: string;
+  description: string;
+  active: boolean;
+};
+export const coupons = createCollection<Coupon>('others-coupons');
+
+export type GiftCard = { id: string; cardNo: string; customer: string; issued: string; expiry: string; amount: number | ''; active: boolean };
+export const giftCards = createCollection<GiftCard>('others-gift-cards');
+
+export type Target = {
+  id: string;
+  type: string;
+  reference: string;
+  refCode: string;
+  period: string;
+  start: string;
+  end: string;
+  target: number | '';
+  achieved: number | '';
+};
+export const targets = createCollection<Target>('others-targets');
+
+export type Installment = {
+  id: string;
+  installmentId: string;
+  invoice: string;
+  clientName: string;
+  mobile: string;
+  total: number | '';
+  down: number | '';
+  remaining: number;
+  type: string;
+  date: string;
+  amount: number | '';
+  count: number | '';
+  paid: number;
+  reminder: boolean;
+  complete: boolean;
+  endedBy: string;
+  endedDate: string;
+};
+export const installments = createCollection<Installment>('others-installments');
+
+export type BillItem = { id: string; code: string; name: string; price: number | ''; description: string; active: boolean; entry: string };
+export const billItems = createCollection<BillItem>('others-bill-items');
+
+export type Billing = {
+  id: string;
+  billNo: string;
+  date: string;
+  clientName: string;
+  mobile: string;
+  address: string;
+  employee: string;
+  remarks: string;
+  recurring: boolean;
+  discountPct: number | '';
+  discountAmt: number | '';
+  taxPct: number | '';
+  taxAmt: number | '';
+  qty: number;
+  total: number;
+  net: number;
+  lines: Lines;
+  entry: string;
+};
+export const billings = createCollection<Billing>('others-billings');
+
+export type BillSetting = { id: string; date: string; month: string; customer: string; total: number; discountPct: number | ''; discountAmt: number | ''; taxPct: number | ''; taxAmt: number | ''; net: number };
+export const billSettings = createCollection<BillSetting>('others-bill-settings');
+
+/** A warranty case moves received -> sent -> returned -> delivered. */
+export type Warranty = {
+  id: string;
+  wid: string;
+  date: string;
+  clientCode: string;
+  customer: string;
+  mobile: string;
+  address: string;
+  itemCode: string;
+  item: string;
+  serial: string;
+  newSerial: string;
+  problem: string;
+  status: 'Pending' | 'Sent' | 'Returned' | 'Delivered';
+  supplier: string;
+  supplierMobile: string;
+  supplierAddress: string;
+  transport: string;
+  sentDate: string;
+  returnDate: string;
+  returnStatus: string;
+  supplierCost: number | '';
+  deliveredDate: string;
+  total: number | '';
+  paid: number | '';
+};
+export const warranties = createCollection<Warranty>('others-warranties');
+
+export type MbService = { id: string; name: string; type: string; number: string; opening: number | ''; openingDate: string; order: number | ''; active: boolean };
+export const mbServices = createCollection<MbService>('mb-services');
+
+export type MbEntry = { id: string; at: string; type: string; serviceId: string; service: string; party: string; amount: number; profit: number; cash: number; serviceDelta: number; due: number; refNo: string; invoice: string; note: string; entry: string };
+export const mbEntries = createCollection<MbEntry>('mb-entries');
+
+export type MbPerson = { id: string; name: string; mobile: string; kind: 'Receivable' | 'Payable'; amount: number; lastEntry: string; active: boolean };
+export const mbPeople = createCollection<MbPerson>('mb-people');
+
+export type MbSettings = { id: string; handCashOpening: number; handCashDate: string };
+export const mbSettings = createCollection<MbSettings>('mb-settings');
+
+export type Vehicle = { id: string; number: string; model: string; dailyTarget: number | ''; status: string; purchaseDate: string; purchasePrice: number | ''; note: string; photo: string; document: string; driverId: string };
+export const vehicles = createCollection<Vehicle>('vehicles');
+
+export type Driver = { id: string; name: string; mobile: string; nid: string; status: string; licenseNo: string; licenseExpiry: string; joinDate: string; deposit: number | ''; address: string; guarantor: string; guarantorMobile: string; note: string };
+export const drivers = createCollection<Driver>('drivers');
+
+export type Collect = { id: string; date: string; vehicleId: string; vehicle: string; driverId: string; driver: string; status: string; deposit: number | ''; expense: number | ''; deposited: boolean; remark: string; photo: string };
+export const collections = createCollection<Collect>('vehicle-collections');
+
+export type ServiceExpense = { id: string; voucher: string; date: string; vehicleId: string; vehicle: string; type: string; amount: number | ''; paidBy: string; payStatus: string; downtime: string; mechanic: string; billNo: string; description: string; photo: string };
+export const serviceExpenses = createCollection<ServiceExpense>('vehicle-expenses');
+
+export type Downtime = { id: string; vehicleId: string; vehicle: string; driver: string; from: string; restarted: string; type: string; reason: string; loss: number | ''; note: string; photo: string };
+export const downtimes = createCollection<Downtime>('vehicle-downtimes');
+
+export type CylinderSetup = { id: string; station: string; regNo: string; address: string; phone1: string; phone2: string; phone3: string; email: string; prefix: string; padding: number | ''; pressure: number | ''; seconds: number | ''; peLimit: number | ''; retestMonths: number | ''; testedBy: string; approvedBy: string; testerPrint: string; approverPrint: string };
+export const cylinderSetups = createCollection<CylinderSetup>('cylinder-setup');
+
+export type CylinderTest = {
+  id: string;
+  cert: string;
+  refNo: string;
+  date: string;
+  serial: string;
+  owner: string;
+  ownerPhone: string;
+  cylinderNo: string;
+  size: string;
+  vehicleNo: string;
+  pressure: number | '';
+  seconds: number | '';
+  peLimit: number | '';
+  actual: number | '';
+  totalExp: number | '';
+  permExp: number | '';
+  elastic: number | '';
+  percent: number | '';
+  result: string;
+  next: string;
+  steam: boolean;
+  remark: string;
+  testedBy: string;
+  approvedBy: string;
+  scan: string;
+};
+export const cylinderTests = createCollection<CylinderTest>('cylinder-tests');

@@ -19,6 +19,7 @@ import './styles/trade.css';
 import './styles/sales.css';
 import './styles/dashboard.css';
 import './styles/reports.css';
+import './styles/records.css';
 import './styles/auth.css';
 
 createRoot(document.getElementById('root')!).render(

@@ -159,11 +159,48 @@ Source: `/home/tanim/Pictures/easypos` (94 pictures). This list has only what is
 - **Add Sales Return**: Invoice Number \*, Date \*, Search Sales Invoice (drop-down and an eye button); Search Customer (+ Add New), Balance; Scan Barcode, Search Item, Stock; Qty, Damage Qty, Sales Price, Amount; **Add**, **Cut**; List (SL, Item ID, Item Name, Unit, Qty, Damage Qty, Sales Price, Total Amount); Number of Item, Total Qty, Remarks; Total, Transport, Other's, Discount (%), Net Total, Cash Amount, Due; **Submit Return**, **Print**, **New**, **View**.
 - **Returned List** ("Sales Returns Overview"): **Return Sales**; Search (Multiple), From Date, To Date, **Search**; table: #, Supplier Name, Invoice No, Date, Supplier ID, Total Quantity, Total Amount, Entry, Actions.
 
-## 8. Menu entries with no design picture
+## 8. Employee (pictures in `Employee/`)
 
-Everything in the sidebar and Menu Dashboard lists in sections 1 and 3 that is not described in sections 4 to 7: Accounts, Bank, Client Payment, Client Receive, Shop Visit, Employee, Honorarium, Others (Transfer, Quotation, Chalan, Damage), Reports, Security, Utility, Discount Card, Target Settings, Installment, Warranty, Monthly Bill, Vehicle Management, Mobile Banking. They show a "design not provided" placeholder.
+Built on the web with the shared record screens; the data is kept in the browser until the API exists (`features/employee/employee-data.ts`).
+
+- **Add Employee** ("Employee Entry"): Employee ID (made by the screen), name \*, date, type, district, thana, father's and mother's names, date of birth \*, marital status, blood group, gender, religion, addresses, mobile, National ID, email, picture, designation, working hours \*, present salary \*, conveyance, Iftari bill, Eid bonus, increment range, previous company / address / designation / salary, join and end dates, opening balance; **Active** and **Auto Salary** switches; Submit, Print, New, View.
+- **Employee List**: **Add Employee**; table: #, Name, Date, EID, Designation, Mobile, Status, Entry, edit and print.
+- **Salary Configuration** ("Employee Salary Settings"): date, month, setting type (Salary Setting or Bonus), employee type, employee, basic salary, over time and its amount, total salary, absent and its amount, grand total salary, "Apply to All Employees of This Type"; on the right the list of settings already made.
+- **Payment Salary** ("Salary Disbursement"): invoice number, date, search employee with balance, name, mobile, address, amount \*, pay mode, note, Send SMS. **Payment List** ("Salary Payment List"): search, from and to dates; table with Name, Invoice, Date, Employee ID, Mobile, Amount, Pay Mode, Entry.
+- **Employee Attendance**: date, **Load Employees**, All Present / All Absent / All Leave, search, a P / A / L choice for each person, totals, **Save Attendance**, **New / Clear**; the "Attendance Reports" button is not in the design.
+- **Honorarium**: **Add Items** ("Add Wages Item": code, name \*, price \*, Active) and its list; **Add Honorarium** (search employee, item, qty, price, Add / Cut, list of items, number of items, qty, total amount, remarks, Send SMS) and **Honorarium List**.
+- **SR Commission List**: period, employee (SR), net total, commission %, commission amount, entry date. Its entry screen and **HR Dashboard** have no picture.
+
+## 9. Bank (pictures in `Bank/`)
+
+Same record screens and local data (`features/bank/bank-data.ts`).
+
+- **Add Bank** ("Bank Info Entry"): type (Bank/Card, Owner, Borrower & Lender), group, account name, account no (no change), address, known person, designation, mobile, opening balance, Is Default, Active. **Bank List**: Account Name, Account No, Address, Type, Opening Balance, Is Default, Status; edit and a star that makes a bank the default.
+- **Bank Payment** and **Bank Receive**: search a bank (its current balance is shown), pay mode, amount, remarks; **Bank Payment List** and **Bank Received List**: search, dates; Bank Account, Bank Name, Address, Amount, Invoice No, Entry.
+- **Bank Charge**: date, bank account, charge type, amount, note; **Bank Charge List**.
+- **Pending Check** ("Pending Check Entry"): four stat cards (today, this month, pending total, next voucher), a date and search filter, the table (Voucher, Date, Name, Mobile, Check No, Issue Date, Type Receive or Send, Amount, edit, delete) and **New Voucher**.
+- **Pending Check Payment / Receive** (entry and list): stat cards, voucher and date, search client (CID, name, address, mobile), check no, balance, cash or bank type (with the bank account), amount, note.
+- **Assets** (Add Asset, Maintenance, Sale / Dispose, Asset Report) have no pictures yet.
+
+## 10. Others (pictures in `Others/`)
+
+Same record screens and local data (`features/others/others-data.ts`).
+
+- **Utility**: **Transfer Entry / List** (from and to branch, lines with transfer price, transport, other's, discount, cash, due), **Quotation Entry / List**, **Challan Entry / List**, **Damage Entry / List** (Qty and Damage Qty, damage type). Stock Audit has no picture.
+- **Discount Card**: **Add Membership Card** opens the Client > Membership Card screen (the list of cards needs the API); **Coupon** (name, code, percent or fixed, discount, usage limit, dates, description, Active, live preview) and **Coupon Code List**; **Gift Card** and **Gift Card List**.
+- **Target Settings**: four stat cards, Table / Grid, filters (type, period, status), the targets with progress and status (Achieved, In Progress, Missed), **New Target**.
+- **Installment**: **Add Installment** (ID, sales invoice, down payment, remaining, type, date, amount, count, reminder, complete, ended by / date) and **Installment List** with a status filter.
+- **Warranty**: **Dashboard** (counts by status, overdue, expiring soon, in progress, quick actions, latest activity), **Received**, **Sent to Supplier**, **Returned from Supplier**, **Delivered to Customer** (a case moves along these four), **Warranty List** (status filter) and **Warranty Reports** (eight reports).
+- **Monthly Bill**: **Add Bill Item** and its list, **Add Billing** (customer, items, discount, tax, recurring) and **Billing List**, **Monthly Bill Setting**.
+- **Vehicle Management**: **Dashboard**, **Vehicle Setup** (with driver assign), **Driver Setup**, **Daily Collection Entry / History** (mark as deposited), **Service & Expense Entry / List**, **Vehicle Downtime Entry / List**, **Vehicle Reports**, **Cylinder Test Setup / Entry / List / Reports** (expansion, result and next test date are worked out).
+- **Mobile Banking**: **Dashboard** (hand cash, profit, receivable, payable, each service's balance), **Add Transaction** (ten types, four mobile services and three recharge services, the balances before and after), **Transaction List**, **Day-End Balance Check**, **Due Book**, **Mobile Banking Report**, **Wallet & Opening Setup**.
+
+## 11. Menu entries with no design picture
+
+Everything in the sidebar and Menu Dashboard that is not described above: Accounts, Security & Setup, Client Payment, Client Receive, Shop Visit, HR Dashboard, SR Sales Commission entry, Assets, Stock Audit, Membership Card List, Reports of the Menu Dashboard that have no data yet. They open the "not built" page.
 
 ## Build order
 
-1. Items module (11 screens, with the shell around it), frontend only with mock data. **Current step.**
-2. The rest, one module at a time, only after confirmation.
+1. Items, Client, Purchase, Sales and Reports: built, with their API.
+2. Employee, Bank and Others: screens built on the web with data kept in the browser. **Current step: the API for them, one module at a time.**
+3. Accounts and Security & Setup: waiting for their pictures.

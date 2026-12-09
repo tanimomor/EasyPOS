@@ -30,8 +30,9 @@ Source: `/home/tanim/Pictures/easypos` (94 pictures). This list has only what is
   - **Client**: Add Client, Clients List, Add Road Setup, Membership Card Registration · Client Payment, Payment List · Client Receive, Received List · Shop Visit Information, Shop Visit List, Shop Visit Report.
   - **Purchase**: Add Purchase Order, Purchase Order List · Add Purchase, Purchase List · Add Purchase Return, Purchase Returned List.
   - **Sales**: Sales Dashboard, POS - Quick Sales · Add Sales Order, Sales Order List · Add Sales, Sales List · Sales Delivery, Delivered List · Add Sales Return, Returned List.
-- **Others**: Utility, Discount Card, Target Settings, Installment, Warranty, Monthly Bill, Vehicle Management, Mobile Banking.
-- **Employee**: Employee. **Bank**: Bank, and one more entry cut off in the picture ("Check…").
+- **Others**: Utility, Discount Card, Target Settings, Installment, Warranty, Monthly Bill, Vehicle Management, Mobile Banking. Each opens into its own entries (for example Utility: Transfer, Quotation, Chalan, Damage, Stock Audit).
+- **Employee**: HR Dashboard, Employee, Salary, SR Commission, Attendance, Honorarium. **Bank**: Bank, Check, Assets. **Accounts**: Income, Expense, Item Wise Income and Expense, Billing, Cash. **Security & Setup**: Branch, User Management, Tools, SMS, Software Updates. **Reports**: All Reports Overview.
+- The sidebar lists every entry of the live product, taken from its menu. An entry with no design picture yet opens the "not built" page (`shell/menu-data.ts`, status `none`).
 - Groups are separated by lines; the list scrolls.
 
 ### Page frame

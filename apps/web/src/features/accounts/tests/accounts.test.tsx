@@ -1,16 +1,20 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installFakeApi, type FakeApi } from '@/test/fake-api';
 import { show } from '@/test/render';
 import { accountItems, cashAdjustments, expenses, incomes } from '../accounts-data';
 import { CashCountPage } from '../pages/cash-count.page';
 import { ExpenseAutoSettingsPage, IncomeItemsSetupPage } from '../pages/items-setup.pages';
 import { IncomeEntryPage } from '../pages/voucher.pages';
 
+let api: FakeApi;
 beforeEach(() => {
   localStorage.clear();
+  api = installFakeApi();
   [accountItems, incomes, expenses, cashAdjustments].forEach((c) => act(() => c.reset()));
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe('accounts screens', () => {
   it('saves an income head, then makes an income from it and adds up the lines', async () => {
@@ -50,16 +54,17 @@ describe('accounts screens', () => {
 
   it('cash count adds the notes and compares with the cash book', async () => {
     const today = new Date().toISOString().slice(0, 10);
-    act(() => {
-      incomes.useRows.getState().add({ invoice: 'IN-1', date: today, payType: 'Cash', total: 1000, lines: [] } as never);
-      expenses.useRows.getState().add({ invoice: 'E-1', date: today, payType: 'Cash', total: 300, lines: [] } as never);
-      expenses.useRows.getState().add({ invoice: 'E-2', date: today, payType: 'Bank', total: 999, lines: [] } as never);
-    });
+    api.vouchers.push(
+      { id: 'i1', invoice: 'IN-1', direction: 'income', date: today, invoiceType: '', payType: 'Cash', bankName: '', note: '', cash: 0, total: 100000, itemNames: '', lines: [], entry: 'Demo', createdAt: today } as never,
+      { id: 'e1', invoice: 'E-1', direction: 'expense', date: today, invoiceType: '', payType: 'Cash', bankName: '', note: '', cash: 0, total: 30000, itemNames: '', lines: [], entry: 'Demo', createdAt: today } as never,
+      { id: 'e2', invoice: 'E-2', direction: 'expense', date: today, invoiceType: '', payType: 'Bank', bankName: '', note: '', cash: 0, total: 99900, itemNames: '', lines: [], entry: 'Demo', createdAt: today } as never,
+    );
     const user = userEvent.setup();
     show(<CashCountPage />);
     await user.type(screen.getByLabelText('৳500'), '1');
     await user.type(screen.getByLabelText('৳100'), '2');
     expect(screen.getByText('৳700.00', { selector: 'span' })).toBeInTheDocument();
+    expect(await screen.findByText('Cash in Hand (Software)')).toBeInTheDocument();
     expect(screen.getByText('Cash in Hand (Software)').parentElement).toHaveTextContent('৳700.00');
     expect(screen.getByText('Difference (Count - Software)').parentElement).toHaveTextContent('0.00');
   });

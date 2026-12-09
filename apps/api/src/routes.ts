@@ -17,12 +17,27 @@ import { createItemGroupController, createItemGroupService, itemGroupRoutes } fr
 import { createProductController, createProductService, productRoutes, type ProductService } from './modules/products';
 import { createPurchaseController, purchaseRoutes } from './modules/purchases';
 import { createSaleController, saleRoutes } from './modules/sales';
-import { createSettingController, settingRoutes } from './modules/settings';
+import { createSettingController, createSettingService, settingRoutes } from './modules/settings';
 import { createShopVisitController, createShopVisitService, shopVisitRoutes } from './modules/shop-visits';
 import { createStockAuditController, createStockAuditService, stockAuditRoutes } from './modules/stock-audits';
 import { bankAccountRoutes, bankEntryRoutes, createBankAccountController, createBankEntryControllers, createBankService } from './modules/banks';
 import { checkEntryRoutes, createCheckEntryControllers, createCheckService, createPendingCheckController, pendingCheckRoutes } from './modules/checks';
 import { assetRoutes, createAssetController, createAssetService } from './modules/assets';
+import {
+  accountItemRoutes,
+  cashAdjustmentRoutes,
+  cashTransferRoutes,
+  createAccountItemController,
+  createAccountService,
+  createCashAdjustmentController,
+  createCashTransferController,
+  createItemWiseControllers,
+  createOtherBillController,
+  createVoucherControllers,
+  itemWiseRoutes,
+  otherBillRoutes,
+  voucherRoutes,
+} from './modules/accounts';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -62,6 +77,10 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const checkService = createCheckService({ db, banks: bankService, users });
   const checkEntries = createCheckEntryControllers(checkService);
   const assetService = createAssetService({ db, users, clock });
+  const settings = createSettingService(db, tenants, storage);
+  const accountService = createAccountService({ db, users, employees, settings, clock });
+  const vouchers = createVoucherControllers(accountService);
+  const itemWise = createItemWiseControllers(accountService);
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -71,7 +90,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/transfers', transferRoutes({ controller: createTransferController({ db, products, stock, users, clock }), authenticate: requireSignIn }));
   router.use('/imeis', imeiRoutes({ controller: createImeiController(createImeiService(db, products)), authenticate: requireSignIn }));
   router.use('/discounts', discountRoutes({ controller: createDiscountController(db, products, clock), authenticate: requireSignIn }));
-  router.use('/settings', settingRoutes({ controller: createSettingController(db, tenants, storage), authenticate: requireSignIn }));
+  router.use('/settings', settingRoutes({ controller: createSettingController(settings), authenticate: requireSignIn }));
   router.use('/clients', clientRoutes({ controller: createClientController(clients), authenticate: requireSignIn }));
   router.use('/purchases', purchaseRoutes({ controller: createPurchaseController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
   router.use('/sales', saleRoutes({ controller: createSaleController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
@@ -89,5 +108,13 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/check-receives', checkEntryRoutes({ controller: checkEntries.receives, authenticate: requireSignIn }));
   router.use('/check-payments', checkEntryRoutes({ controller: checkEntries.payments, authenticate: requireSignIn }));
   router.use('/assets', assetRoutes({ controller: createAssetController(assetService), authenticate: requireSignIn }));
+  router.use('/account-items', accountItemRoutes({ controller: createAccountItemController(accountService), authenticate: requireSignIn }));
+  router.use('/account-incomes', voucherRoutes({ controller: vouchers.incomes, authenticate: requireSignIn }));
+  router.use('/account-expenses', voucherRoutes({ controller: vouchers.expenses, authenticate: requireSignIn }));
+  router.use('/item-wise-incomes', itemWiseRoutes({ controller: itemWise.incomes, authenticate: requireSignIn }));
+  router.use('/item-wise-expenses', itemWiseRoutes({ controller: itemWise.expenses, authenticate: requireSignIn }));
+  router.use('/other-bills', otherBillRoutes({ controller: createOtherBillController(accountService), authenticate: requireSignIn }));
+  router.use('/cash-transfers', cashTransferRoutes({ controller: createCashTransferController(accountService), authenticate: requireSignIn }));
+  router.use('/cash-adjustments', cashAdjustmentRoutes({ controller: createCashAdjustmentController(accountService), authenticate: requireSignIn }));
   return router;
 }

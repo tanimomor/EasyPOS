@@ -20,3 +20,4 @@ export * from '../modules/stock-audits/stock-audit.schema';
 export * from '../modules/banks/bank.schema';
 export * from '../modules/checks/check.schema';
 export * from '../modules/assets/asset.schema';
+export * from '../modules/accounts/account.schema';

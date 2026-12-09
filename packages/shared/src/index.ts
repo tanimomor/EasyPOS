@@ -24,3 +24,4 @@ export * from './stock-audits/stock-audit.dto';
 export * from './banks/bank.dto';
 export * from './checks/check.dto';
 export * from './assets/asset.dto';
+export * from './accounts/account.dto';

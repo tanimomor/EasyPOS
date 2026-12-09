@@ -1,4 +1,5 @@
 import type {
+  AccountItemDto,
   AssetDisposalDto,
   AssetDto,
   AssetMaintenanceDto,
@@ -6,16 +7,22 @@ import type {
   BankEntryDto,
   BarcodeChangeDto,
   BranchInfoDto,
+  CashAdjustmentDto,
+  CashTransferDto,
   CheckEntryDto,
   DiscountDto,
   ImeiDto,
   ItemGroupDto,
+  ItemWiseDto,
   LabelDesignDto,
+  OtherBillDto,
   PendingCheckDto,
   ProductDto,
   ShopVisitDto,
   StockAuditDto,
   TransferDto,
+  VoucherDto,
+  VoucherLineOutDto,
 } from '@easypos/shared';
 import { vi } from 'vitest';
 import { endSession } from '@/shared/api/session';
@@ -43,6 +50,12 @@ export interface FakeApi {
   assets: AssetDto[];
   assetMaintenance: AssetMaintenanceDto[];
   assetDisposals: AssetDisposalDto[];
+  accountItems: AccountItemDto[];
+  vouchers: VoucherDto[];
+  itemWise: ItemWiseDto[];
+  otherBills: OtherBillDto[];
+  cashTransfers: CashTransferDto[];
+  cashAdjustments: CashAdjustmentDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -94,6 +107,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -423,6 +437,106 @@ export function installFakeApi(): FakeApi {
       api.assetDisposals.push(d);
       asset.status = d.type;
       return json(201, d);
+    }
+
+    // ---- account items ----
+    if (path === '/account-items' && method === 'GET') return json(200, page(api.accountItems.slice().reverse(), q));
+    if (path === '/account-items' && method === 'POST') {
+      if (!String(body.name ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'name', message: 'Item Name is required' }]);
+      const item = { opening: 0, amount: 0, group: '', remindDays: '', active: true, auto: false, ...body, id: id('ai'), itemId: api.accountItems.length + 1, createdAt: new Date().toISOString() } as unknown as AccountItemDto;
+      api.accountItems.push(item);
+      return json(201, item);
+    }
+    if ((m = path.match(/^\/account-items\/([^/]+)$/))) {
+      const x = api.accountItems.find((r) => r.id === m![1]);
+      if (!x) return err(404, 'not_found', 'Account item not found');
+      if (method === 'PATCH') {
+        Object.assign(x, body);
+        return json(200, x);
+      }
+      if (method === 'DELETE') {
+        api.accountItems.splice(api.accountItems.indexOf(x), 1);
+        return json(204, null);
+      }
+    }
+
+    // ---- income / expense vouchers ----
+    const voucherLinesOf = (lines: Array<{ name: string; qty: number; price: number }>): VoucherLineOutDto[] => lines.map((l) => ({ ...l, amount: l.qty * l.price }));
+    if ((m = path.match(/^\/account-(incomes|expenses)$/))) {
+      const direction = m[1] === 'incomes' ? 'income' : 'expense';
+      if (method === 'GET') return json(200, page(api.vouchers.filter((v) => v.direction === direction).slice().reverse(), q));
+      if (method === 'POST') {
+        const lines = voucherLinesOf((body.lines as Array<{ name: string; qty: number; price: number }>) ?? []);
+        if (lines.length === 0) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'lines', message: 'Add at least one item' }]);
+        const total = lines.reduce((a, l) => a + l.amount, 0);
+        const v = { bankName: '', note: '', cash: 0, ...body, id: id('vo'), direction, invoice: `${direction === 'income' ? 'IN' : 'E'}-${month}.${api.vouchers.length + 1}`, lines, total, itemNames: lines.map((l) => l.name).join(', '), entry: 'Demo', createdAt: new Date().toISOString() } as unknown as VoucherDto;
+        api.vouchers.push(v);
+        return json(201, v);
+      }
+    }
+    if ((m = path.match(/^\/account-(incomes|expenses)\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.vouchers.findIndex((v) => v.id === m![2]);
+      if (i < 0) return err(404, 'not_found', 'Voucher not found');
+      api.vouchers.splice(i, 1);
+      return json(204, null);
+    }
+
+    // ---- item wise income / expense ----
+    if ((m = path.match(/^\/item-wise-(incomes|expenses)$/))) {
+      const direction = m[1] === 'incomes' ? 'income' : 'expense';
+      if (method === 'GET') return json(200, page(api.itemWise.filter((v) => v.direction === direction).slice().reverse(), q));
+      if (method === 'POST') {
+        if (!String(body.clientName ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'clientName', message: 'Search Client is required' }]);
+        const w = { address: '', mobile: '', itemCode: '', itemName: '', discount: 0, profit: false, remarks: '', ...body, id: id('iw'), direction, invoice: `${direction === 'income' ? 'I-IN' : 'I-EX'}-${month}.${api.itemWise.length + 1}`, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as ItemWiseDto;
+        api.itemWise.push(w);
+        return json(201, w);
+      }
+    }
+    if ((m = path.match(/^\/item-wise-(incomes|expenses)\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.itemWise.findIndex((v) => v.id === m![2]);
+      if (i < 0) return err(404, 'not_found', 'Entry not found');
+      api.itemWise.splice(i, 1);
+      return json(204, null);
+    }
+
+    // ---- other bills ----
+    if (path === '/other-bills' && method === 'GET') return json(200, page(api.otherBills.slice().reverse(), q));
+    if (path === '/other-bills' && method === 'POST') {
+      const lines = voucherLinesOf((body.lines as Array<{ name: string; qty: number; price: number }>) ?? []);
+      if (lines.length === 0) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'lines', message: 'Add at least one item' }]);
+      const total = lines.reduce((a, l) => a + l.amount, 0);
+      const cash = Number(body.cash) || 0;
+      const b = { address: '', mobile: '', remarks: '', ...body, id: id('ob'), invoice: `OB-${month}.${api.otherBills.length + 1}`, lines, total, cash, due: Math.max(0, total - cash), entry: 'Demo', createdAt: new Date().toISOString() } as unknown as OtherBillDto;
+      api.otherBills.push(b);
+      return json(201, b);
+    }
+
+    // ---- cash transfers and adjustments ----
+    if (path === '/cash-transfers' && method === 'GET') return json(200, page(api.cashTransfers.slice().reverse(), q));
+    if (path === '/cash-transfers' && method === 'POST') {
+      if (body.fromBranch === body.toBranch) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'toBranch', message: 'From Branch and To Branch must be different' }]);
+      const ct = { ...body, id: id('ct'), invoice: `CT-${month}.${api.cashTransfers.length + 1}`, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as CashTransferDto;
+      api.cashTransfers.push(ct);
+      return json(201, ct);
+    }
+    if ((m = path.match(/^\/cash-transfers\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.cashTransfers.findIndex((v) => v.id === m![1]);
+      if (i < 0) return err(404, 'not_found', 'Cash transfer not found');
+      api.cashTransfers.splice(i, 1);
+      return json(204, null);
+    }
+    if (path === '/cash-adjustments' && method === 'GET') return json(200, page(api.cashAdjustments.slice().reverse(), q));
+    if (path === '/cash-adjustments' && method === 'POST') {
+      if (!(Number(body.short) > 0 || Number(body.excess) > 0)) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'short', message: 'Give a Cash Short Amount or a Cash Excess Amount' }]);
+      const ca = { short: 0, excess: 0, employeeId: null, ...body, id: id('ca'), invoice: `CA-${month}.${api.cashAdjustments.length + 1}`, employeeName: '', branchId: api.branchInfo.branchId, branchName: api.branchInfo.name, createdAt: new Date().toISOString() } as unknown as CashAdjustmentDto;
+      api.cashAdjustments.push(ca);
+      return json(201, ca);
+    }
+    if ((m = path.match(/^\/cash-adjustments\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.cashAdjustments.findIndex((v) => v.id === m![1]);
+      if (i < 0) return err(404, 'not_found', 'Cash adjustment not found');
+      api.cashAdjustments.splice(i, 1);
+      return json(204, null);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

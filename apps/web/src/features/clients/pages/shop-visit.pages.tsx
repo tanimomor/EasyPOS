@@ -29,7 +29,7 @@ export function ShopVisitPage() {
       listLabel="List"
       print={false}
       submitLabel="Save"
-      blank={() => ({ visitDate: isoDate(), clientType: 'Client', clientCode: '', name: '', mobile: '', address: '', visitedBy: 'Demo', followUp: '', purpose: '', remarks: '' })}
+      blank={() => ({ visitDate: isoDate(), clientType: 'Client', clientCode: '', name: '', mobile: '', address: '', visitedBy: 'Demo', followUp: '', purpose: '', remarks: '', entry: '', createdAt: '' })}
       onSaved={() => setClient(null)}
       lead={(d, set) => (
         <div className="stack">

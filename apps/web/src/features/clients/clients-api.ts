@@ -1,4 +1,4 @@
-import type { ClientMoneyDto, CreateClientMoneyDto, ClientDto, MembershipCardRowDto, ClientStatsDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto } from '@easypos/shared';
+import type { ClientMoneyDto, CreateClientMoneyDto, CreateShopVisitDto, ClientDto, MembershipCardRowDto, ClientStatsDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto, ShopVisitDto, UpdateShopVisitDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { toPoisha, toTaka } from '@/shared/lib/money';
 import type { Client, ClientDraft, ClientType } from './types';
@@ -98,3 +98,10 @@ const moneyApi = (path: 'client-payments' | 'client-receives') => ({
 });
 export const clientPaymentsApi = moneyApi('client-payments');
 export const clientReceivesApi = moneyApi('client-receives');
+
+export const shopVisitsApi = {
+  list: (page: number, limit: number) => http.get<Page<ShopVisitDto>>('/shop-visits', { page, limit }),
+  create: (d: CreateShopVisitDto) => http.post<ShopVisitDto>('/shop-visits', d),
+  update: (id: string, d: UpdateShopVisitDto) => http.patch<ShopVisitDto>(`/shop-visits/${id}`, d),
+  remove: (id: string) => http.delete(`/shop-visits/${id}`),
+};

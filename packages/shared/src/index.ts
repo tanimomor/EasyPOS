@@ -19,3 +19,4 @@ export * from './trade/totals';
 export * from './purchases/purchase.dto';
 export * from './sales/sale.dto';
 export * from './files/file.dto';
+export * from './shop-visits/shop-visit.dto';

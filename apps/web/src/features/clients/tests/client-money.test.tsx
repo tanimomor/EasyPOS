@@ -13,7 +13,13 @@ vi.mock('../clients-api', async (original) => {
     nextInvoice: vi.fn(async () => 'CP-202612.2.1'),
     create: vi.fn(),
   });
-  return { ...real, clientPaymentsApi: money(), clientReceivesApi: money() };
+  const shopVisitsApi = {
+    list: vi.fn(async () => ({ items: [], total: 0, page: 1, limit: 100, pages: 1 })),
+    create: vi.fn(async (d) => ({ ...d, id: 'sv1', entry: 'Demo', createdAt: '' })),
+    update: vi.fn(),
+    remove: vi.fn(),
+  };
+  return { ...real, clientPaymentsApi: money(), clientReceivesApi: money(), shopVisitsApi };
 });
 import { clientPaymentsApi, clientReceivesApi } from '../clients-api';
 

@@ -148,6 +148,14 @@ All routes are under `/api/sales`, with `sale.read` / `sale.create`.
 
 A sales order needs a customer (Sales Entry asks for one too; POS may sell to a walk-in "Cash" customer). A sale takes stock out (stock may go below zero) and writes the money on the customer's account. An amount left due needs a customer, and a sale may not take the customer past the credit limit; the customer's row is locked while this is checked. A row with a negative qty is a piece taken back at the counter; the whole total may not go below zero. A sales return puts only the good pieces back in stock. An order turns `Billed` once a sale is made from it; until then `PUT /:id` writes over it (it moved no stock and no money), keeping its number and date.
 
+## Shop Visit API
+
+All routes are under `/api/shop-visits`, `customer.read` / `customer.write` (a cashier has both).
+
+| Route | What it does |
+|---|---|
+| `GET /?search=&from=&to=&page=&limit=`, `POST /`, `PATCH /:id`, `DELETE /:id` | newest visit date first; not linked to `clients`, since a visit may be to a prospect with no client row yet |
+
 ## Employee API
 
 All routes are under `/api/employees` with `employee.read` / `employee.write` (the owner and the manager have them, a cashier does not).

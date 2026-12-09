@@ -53,7 +53,7 @@
 }
 .btn--outline {
   background: var(--color-surface);
-  border-color: var(--color-text-strong);
+  border-color: var(--color-border);
   color: var(--color-text);
 }
 .btn--outline:hover:not(:disabled) {

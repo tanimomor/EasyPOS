@@ -51,7 +51,7 @@ Colour is never the only signal: a status pill always has a word ("Paid", "Held"
 
 | Pattern | Look |
 |---|---|
-| **Selected chip, range button, page number** | Filled with `--color-brand` with **white** text. Never dark text or icons on an orange or dark fill. The coloured stat cards and icon tiles (`--stat-*`, `--tile-*`) are dark enough for white text on every part of the gradient. A figure in text colour uses `--color-success` or `--color-brand-text`, not the chart colours. |
+| **Selected chip, range button, page number** | Filled with `--color-brand` with **white** text. Never dark text or icons on an orange or dark fill. Banners, number cards and menu tiles are white cards with a thin border; colour goes only into a soft icon square (a `--tint-*-bg` with its ink). No gradient or dark blocks on a screen. A figure in text colour uses `--color-success` or `--color-brand-text`, not the chart colours. |
 | **Toast** | Top right, above everything. Every save says so here: green with a check when it worked, red with an alert mark when it did not. |
 | **Stat card** | White card, small label and a percent on one line, a 30px figure, a striped progress bar below (orange, green or yellow by meaning). |
 | **Soft number card** | A tint fill, the label in its ink, a bold figure, a small arrow button at the corner. |

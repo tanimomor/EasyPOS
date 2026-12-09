@@ -5,12 +5,13 @@ import { CouponEntryPage, CouponListPage, GiftCardEntryPage, GiftCardListPage } 
 import { InstallmentEntryPage, InstallmentListPage } from './pages/installment.pages';
 import { MbDayEndPage, MbDueBookPage, MbReportsPage, MbSetupPage, MbTransactionEntryPage, MbTransactionListPage, MobileBankingDashboardPage } from './pages/mobile-banking.pages';
 import { BillingEntryPage, BillingListPage, BillItemListPage, BillItemPage, BillSettingPage } from './pages/monthly-bill.pages';
+import { StockAuditPage, StockAuditReportPage } from './pages/stock-audit.pages';
 import { TargetSettingsPage } from './pages/target.page';
 import { ChalanEntryPage, ChalanListPage, DamageEntryPage, DamageListPage, QuotationEntryPage, QuotationListPage, TransferEntryPage, TransferListPage } from './pages/utility.pages';
 import { CollectionHistoryPage, DailyCollectionPage, DowntimeListPage, DowntimePage, DriverSetupPage, ServiceExpenseListPage, ServiceExpensePage, VehicleDashboardPage, VehicleReportsPage, VehicleSetupPage } from './pages/vehicle.pages';
 import { WarrantyDashboardPage, WarrantyDeliveredPage, WarrantyListPage, WarrantyReceivedPage, WarrantyReportsPage, WarrantyReturnedPage, WarrantySentPage } from './pages/warranty.pages';
 
-/** Every screen of Others that has a design. Stock Audit and the Membership Card List have none (the list needs the API). */
+/** Every screen of Others that has a design. The Membership Card List needs the API. */
 export const OthersRoutes = () => (
   <>
     <Route path="/others/transfer-entry" element={<TransferEntryPage />} />
@@ -21,6 +22,8 @@ export const OthersRoutes = () => (
     <Route path="/others/chalan-list" element={<ChalanListPage />} />
     <Route path="/others/damage-entry" element={<DamageEntryPage />} />
     <Route path="/others/damage-list" element={<DamageListPage />} />
+    <Route path="/others/stock-audit" element={<StockAuditPage />} />
+    <Route path="/others/stock-audit-report" element={<StockAuditReportPage />} />
     <Route path="/others/membership-card" element={<MembershipCardPage />} />
     <Route path="/others/coupon" element={<CouponEntryPage />} />
     <Route path="/others/coupon-list" element={<CouponListPage />} />

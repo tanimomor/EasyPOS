@@ -77,8 +77,8 @@ export const ALL_MENUS: MenuCategory[] = [
       e('Client', 'Membership Card Registration', IdCard, '/client/membership-card', 'built', 'Membership Card'),
     ],
   },
-  { name: 'Client Payment', entries: [e('Client Payment', 'Client Payment', CreditCard, '/client/payment'), e('Client Payment', 'Payment List', List, '/client/payment-list')] },
-  { name: 'Client Receive', entries: [e('Client Receive', 'Client Receive', Wallet, '/client/receive'), e('Client Receive', 'Received List', List, '/client/received-list')] },
+  { name: 'Client Payment', entries: [e('Client Payment', 'Client Payment', CreditCard, '/client/payment', 'built'), e('Client Payment', 'Payment List', List, '/client/payment-list', 'built')] },
+  { name: 'Client Receive', entries: [e('Client Receive', 'Client Receive', Wallet, '/client/receive', 'built'), e('Client Receive', 'Received List', List, '/client/received-list', 'built')] },
   {
     name: 'Dashboard',
     entries: [e('Dashboard', 'Dashboard', LayoutGrid, '/dashboard', 'built'), e('Dashboard', 'Menu Dashboard', List, '/dashboard/menu', 'built')],

@@ -203,3 +203,7 @@ export type CylinderTest = {
   scan: string;
 };
 export const cylinderTests = createCollection<CylinderTest>('cylinder-tests');
+
+/** One item counted by hand on a day, against what the system says. Nothing here changes the stock. */
+export type StockAuditLine = { id: string; date: string; itemCode: string; itemName: string; stock: number; physical: number; difference: number; entry: string };
+export const stockAudits = createCollection<StockAuditLine>('stock-audits');

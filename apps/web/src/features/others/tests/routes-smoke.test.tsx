@@ -4,6 +4,7 @@ import { installFakeApi } from '@/test/fake-api';
 import { show } from '@/test/render';
 import { BankRoutes } from '@/features/bank/bank-routes';
 import { EmployeeRoutes } from '@/features/employee/employee-routes';
+import { ClientsRoutes } from '@/features/clients/clients-routes';
 import { AccountsRoutes } from '@/features/accounts/accounts-routes';
 import { SecurityRoutes } from '@/features/security/security-routes';
 import { OthersRoutes } from '../others-routes';
@@ -21,7 +22,7 @@ const routes = (fragment: ReactElement): Array<[string, ReactElement]> => {
   walk(fragment);
   return out;
 };
-const all = [...routes(EmployeeRoutes()), ...routes(BankRoutes()), ...routes(OthersRoutes()), ...routes(AccountsRoutes()), ...routes(SecurityRoutes())];
+const all = [...routes(EmployeeRoutes()), ...routes(BankRoutes()), ...routes(OthersRoutes()), ...routes(AccountsRoutes()), ...routes(SecurityRoutes()), ...routes(ClientsRoutes()).filter(([p]) => ['payment', 'receive', 'shop-visit'].some((k) => p.includes(k)))];
 
 beforeEach(() => {
   localStorage.clear();

@@ -16,3 +16,4 @@ export * from '../modules/sales/sale.schema';
 export * from '../modules/employees/employee.schema';
 export * from '../modules/client-money/client-money.schema';
 export * from '../modules/shop-visits/shop-visit.schema';
+export * from '../modules/stock-audits/stock-audit.schema';

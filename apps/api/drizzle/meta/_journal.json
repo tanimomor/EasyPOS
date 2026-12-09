@@ -78,6 +78,13 @@
       "when": 1796847280199,
       "tag": "0010_shiny_pride",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796847907574,
+      "tag": "0011_sticky_susan_delgado",
+      "breakpoints": true
     }
   ]
 }

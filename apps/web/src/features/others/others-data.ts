@@ -1,3 +1,6 @@
+import type { Page, StockAuditDto } from '@easypos/shared';
+import { http } from '@/shared/api/http';
+import { createApiCollection } from '@/shared/lib/api-collection';
 import { createCollection } from '@/shared/lib/local-collection';
 
 /** Every collection of Others lives here, so moving a screen to the API changes this file only. */
@@ -205,5 +208,10 @@ export type CylinderTest = {
 export const cylinderTests = createCollection<CylinderTest>('cylinder-tests');
 
 /** One item counted by hand on a day, against what the system says. Nothing here changes the stock. */
-export type StockAuditLine = { id: string; date: string; itemCode: string; itemName: string; stock: number; physical: number; difference: number; entry: string };
-export const stockAudits = createCollection<StockAuditLine>('stock-audits');
+export type StockAuditLine = StockAuditDto;
+export const stockAudits = createApiCollection<StockAuditLine>('stock-audits', {
+  list: (page, limit) => http.get<Page<StockAuditDto>>('/stock-audits', { page, limit }),
+  create: (row) => http.post<StockAuditDto>('/stock-audits', { date: row.date, productId: row.productId, physical: row.physical }),
+  update: (id, patch) => http.patch<StockAuditDto>(`/stock-audits/${id}`, { physical: patch.physical ?? 0 }),
+  remove: (id) => http.delete(`/stock-audits/${id}`),
+});

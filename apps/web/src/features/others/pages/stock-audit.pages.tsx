@@ -27,7 +27,7 @@ export function StockAuditPage() {
   const add = () => {
     if (!item) return toastError('Choose an item first.');
     if (physical === '') return toastError('Physical Stock is required.');
-    const line = { date, itemCode: item.code, itemName: item.name, stock, physical: n(physical), difference: n(physical) - stock, entry: 'Demo' };
+    const line = { date, productId: item.id, itemCode: item.code, itemName: item.name, stock, physical: n(physical), difference: n(physical) - stock, entry: 'Demo', createdAt: '' };
     const there = stockAudits.all().find((r) => r.date === date && r.itemCode === item.code);
     // Counting the same item again on the same day replaces the first count.
     if (there) stockAudits.useRows.getState().update(there.id, line);

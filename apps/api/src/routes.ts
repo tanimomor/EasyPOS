@@ -19,6 +19,7 @@ import { createPurchaseController, purchaseRoutes } from './modules/purchases';
 import { createSaleController, saleRoutes } from './modules/sales';
 import { createSettingController, settingRoutes } from './modules/settings';
 import { createShopVisitController, createShopVisitService, shopVisitRoutes } from './modules/shop-visits';
+import { createStockAuditController, createStockAuditService, stockAuditRoutes } from './modules/stock-audits';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -52,6 +53,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const clientMoney = createClientMoneyControllers(createClientMoneyService({ db, clients, users, clock }));
   const employees = createEmployeeService({ db, users, clock });
   const shopVisits = createShopVisitService({ db, users });
+  const stockAudits = createStockAuditService({ db, products, stock, users });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -70,5 +72,6 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/employees', employeeRoutes({ controller: createEmployeeController(employees), authenticate: requireSignIn }));
   router.use('/files', fileRoutes({ controller: createFileController(storage), authenticate: requireSignIn }));
   router.use('/shop-visits', shopVisitRoutes({ controller: createShopVisitController(shopVisits), authenticate: requireSignIn }));
+  router.use('/stock-audits', stockAuditRoutes({ controller: createStockAuditController(stockAudits), authenticate: requireSignIn }));
   return router;
 }

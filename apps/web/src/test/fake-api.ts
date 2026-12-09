@@ -1,4 +1,4 @@
-import type { BarcodeChangeDto, DiscountDto, ImeiDto, ItemGroupDto, LabelDesignDto, ProductDto, TransferDto } from '@easypos/shared';
+import type { BarcodeChangeDto, DiscountDto, ImeiDto, ItemGroupDto, LabelDesignDto, ProductDto, ShopVisitDto, StockAuditDto, TransferDto } from '@easypos/shared';
 import { vi } from 'vitest';
 import { endSession } from '@/shared/api/session';
 import { fakeTrade, type FakeTrade } from './fake-trade';
@@ -15,6 +15,8 @@ export interface FakeApi {
   imeis: ImeiDto[];
   discounts: DiscountDto[];
   labelDesign: LabelDesignDto | null;
+  shopVisits: ShopVisitDto[];
+  stockAudits: StockAuditDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -63,7 +65,7 @@ export function installFakeApi(): FakeApi {
   })).reverse();
   products.find((p) => p.code === 'I2589418')!.imei = true;
   const api: FakeApi = {
-    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, calls: [],
+    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [], calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
     trade: fakeTrade(products, json, err),
@@ -229,6 +231,57 @@ export function installFakeApi(): FakeApi {
       }
       return json(200, api.labelDesign ?? { lines: { department: false, branch: true, name: true, price: true, footer: false }, fontSize: { department: 6, branch: 12, name: 12, price: 10, code: 8, footer: 10 }, branchName: 'Rahim Electronics' });
     }
+    // ---- shop visits ----
+    if (path === '/shop-visits' && method === 'GET') return json(200, page([...api.shopVisits].reverse(), q));
+    if (path === '/shop-visits' && method === 'POST') {
+      if (!String(body.name ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'name', message: 'Client / Shop Name is required' }]);
+      const v = { ...body, id: id('sv'), entry: 'Demo', createdAt: new Date().toISOString() } as unknown as ShopVisitDto;
+      api.shopVisits.push(v);
+      return json(201, v);
+    }
+    if ((m = path.match(/^\/shop-visits\/([^/]+)$/))) {
+      const v = api.shopVisits.find((x) => x.id === m![1]);
+      if (!v) return err(404, 'not_found', 'Shop visit not found');
+      if (method === 'PATCH') {
+        Object.assign(v, body);
+        return json(200, v);
+      }
+      if (method === 'DELETE') {
+        api.shopVisits.splice(api.shopVisits.indexOf(v), 1);
+        return json(204, null);
+      }
+    }
+
+    // ---- stock audits ----
+    if (path === '/stock-audits' && method === 'GET') return json(200, page([...api.stockAudits].filter((a) => !q.get('date') || a.date === q.get('date')).reverse(), q));
+    if (path === '/stock-audits' && method === 'POST') {
+      const p = products.find((x) => x.id === body.productId);
+      if (!p) return err(404, 'not_found', 'Item not found');
+      const there = api.stockAudits.find((a) => a.date === body.date && a.productId === p.id);
+      const physical = Number(body.physical);
+      if (there) {
+        there.physical = physical;
+        there.difference = physical - there.stock;
+        return json(201, there);
+      }
+      const a: StockAuditDto = { id: id('sa'), date: String(body.date), productId: p.id, itemCode: p.code, itemName: p.name, stock: p.stock, physical, difference: physical - p.stock, entry: 'Demo', createdAt: new Date().toISOString() };
+      api.stockAudits.push(a);
+      return json(201, a);
+    }
+    if ((m = path.match(/^\/stock-audits\/([^/]+)$/))) {
+      const a = api.stockAudits.find((x) => x.id === m![1]);
+      if (!a) return err(404, 'not_found', 'Stock audit line not found');
+      if (method === 'PATCH') {
+        a.physical = Number(body.physical);
+        a.difference = a.physical - a.stock;
+        return json(200, a);
+      }
+      if (method === 'DELETE') {
+        api.stockAudits.splice(api.stockAudits.indexOf(a), 1);
+        return json(204, null);
+      }
+    }
+
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });
     const traded = api.trade.handle(method, path, q, body);
     if (traded) return traded;

@@ -156,6 +156,14 @@ All routes are under `/api/shop-visits`, `customer.read` / `customer.write` (a c
 |---|---|
 | `GET /?search=&from=&to=&page=&limit=`, `POST /`, `PATCH /:id`, `DELETE /:id` | newest visit date first; not linked to `clients`, since a visit may be to a prospect with no client row yet |
 
+## Stock Audit API
+
+All routes are under `/api/stock-audits`, `stock.read` / `stock.write`.
+
+| Route | What it does |
+|---|---|
+| `GET /?date=&page=&limit=`, `POST /`, `PATCH /:id`, `DELETE /:id` | the system stock is read on the server, never sent by the screen; counting the same item again on the same day replaces the first count instead of adding a second row |
+
 ## Employee API
 
 All routes are under `/api/employees` with `employee.read` / `employee.write` (the owner and the manager have them, a cashier does not).

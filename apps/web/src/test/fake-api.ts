@@ -1,4 +1,4 @@
-import type { BarcodeChangeDto, DiscountDto, ImeiDto, ItemGroupDto, LabelDesignDto, ProductDto, ShopVisitDto, StockAuditDto, TransferDto } from '@easypos/shared';
+import type { BarcodeChangeDto, BranchInfoDto, DiscountDto, ImeiDto, ItemGroupDto, LabelDesignDto, ProductDto, ShopVisitDto, StockAuditDto, TransferDto } from '@easypos/shared';
 import { vi } from 'vitest';
 import { endSession } from '@/shared/api/session';
 import { fakeTrade, type FakeTrade } from './fake-trade';
@@ -17,6 +17,7 @@ export interface FakeApi {
   labelDesign: LabelDesignDto | null;
   shopVisits: ShopVisitDto[];
   stockAudits: StockAuditDto[];
+  branchInfo: BranchInfoDto;
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -65,7 +66,9 @@ export function installFakeApi(): FakeApi {
   })).reverse();
   products.find((p) => p.code === 'I2589418')!.imei = true;
   const api: FakeApi = {
-    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [], calls: [],
+    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
+    branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
+    calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
     trade: fakeTrade(products, json, err),
@@ -280,6 +283,15 @@ export function installFakeApi(): FakeApi {
         api.stockAudits.splice(api.stockAudits.indexOf(a), 1);
         return json(204, null);
       }
+    }
+
+    // ---- branch info ----
+    if (path === '/settings/branch-info') {
+      if (method === 'PUT') {
+        api.branchInfo = { ...api.branchInfo, ...body } as typeof api.branchInfo;
+        return json(200, api.branchInfo);
+      }
+      return json(200, api.branchInfo);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

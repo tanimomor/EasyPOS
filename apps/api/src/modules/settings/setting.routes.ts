@@ -1,4 +1,4 @@
-import { createListOptionSchema, labelDesignSchema } from '@easypos/shared';
+import { branchInfoSchema, createListOptionSchema, labelDesignSchema } from '@easypos/shared';
 import { Router, type RequestHandler } from 'express';
 import { authorize } from '../../middleware/authorize';
 import { tenant } from '../../middleware/tenant';
@@ -14,5 +14,7 @@ export function settingRoutes({ controller, authenticate }: { controller: Settin
   // These names are picked on the client and sales screens, so whoever may add a client may add one.
   router.get('/list-options', authorize('customer.read'), controller.listOptions);
   router.post('/list-options', authorize('customer.write'), validateBody(createListOptionSchema), controller.addOption);
+  router.get('/branch-info', authorize('settings.read'), controller.getBranchInfo);
+  router.put('/branch-info', authorize('settings.write'), validateBody(branchInfoSchema), controller.saveBranchInfo);
   return router;
 }

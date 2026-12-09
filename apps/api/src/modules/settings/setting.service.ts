@@ -1,16 +1,19 @@
-import { labelDesignSchema, type CreateListOptionDto, type LabelDesignDto, type ListOptionDto } from '@easypos/shared';
-import { ConflictError } from '../../lib/errors';
+import { branchInfoSchema, labelDesignSchema, type BranchInfoDto, type CreateListOptionDto, type LabelDesignDto, type ListOptionDto, type UpdateBranchInfoDto } from '@easypos/shared';
+import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors';
+import { shopFolder, type PictureStorage } from '../../lib/storage';
 import type { TenantService } from '../tenants';
 import type { ListOptionRow, SettingRepository } from './setting.repository';
 
 const toListOptionDto = (r: ListOptionRow): ListOptionDto => ({ id: r.id, kind: r.kind, name: r.name, parent: r.parent });
 
 const LABEL_DESIGN = 'label-design';
+const BRANCH_INFO = 'branch-info';
 
 export class SettingService {
   constructor(
     private readonly repository: SettingRepository,
     private readonly tenants: TenantService,
+    private readonly storage: PictureStorage,
   ) {}
 
   async listOptions(tenantId: string): Promise<ListOptionDto[]> {
@@ -38,5 +41,22 @@ export class SettingService {
   async saveLabelDesign(tenantId: string, design: LabelDesignDto): Promise<LabelDesignDto> {
     await this.repository.put(tenantId, LABEL_DESIGN, design);
     return design;
+  }
+
+  /** The branch ID is made from the shop code, not stored, so it never changes even before anything is saved. */
+  async getBranchInfo(tenantId: string): Promise<BranchInfoDto> {
+    const shop = await this.tenants.getById(tenantId);
+    if (!shop) throw new NotFoundError('Shop');
+    const saved = branchInfoSchema.safeParse(await this.repository.get(tenantId, BRANCH_INFO));
+    const info = saved.success ? saved.data : { name: shop.name, mobile: '', address: '', logoUrl: '' };
+    return { branchId: `SH-${shop.code.toUpperCase()}`, ...info };
+  }
+
+  async saveBranchInfo(tenantId: string, input: UpdateBranchInfoDto): Promise<BranchInfoDto> {
+    if (input.logoUrl && !this.storage.holds(input.logoUrl, shopFolder(tenantId))) throw new BadRequestError('invalid_image', 'This logo was not uploaded by your shop');
+    const before = await this.getBranchInfo(tenantId);
+    await this.repository.put(tenantId, BRANCH_INFO, input);
+    if (before.logoUrl && before.logoUrl !== input.logoUrl) await this.storage.remove(before.logoUrl).catch(() => undefined);
+    return this.getBranchInfo(tenantId);
   }
 }

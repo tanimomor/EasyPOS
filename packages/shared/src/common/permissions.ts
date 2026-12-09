@@ -18,6 +18,7 @@ export const PERMISSIONS = [
   'employee.write',
   'report.read',
   'user.manage',
+  'settings.read',
   'settings.write',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

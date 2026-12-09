@@ -1,4 +1,4 @@
-import type { CreateListOptionDto, LabelDesignDto } from '@easypos/shared';
+import type { CreateListOptionDto, LabelDesignDto, UpdateBranchInfoDto } from '@easypos/shared';
 import type { RequestHandler } from 'express';
 import type { SettingService } from './setting.service';
 
@@ -16,5 +16,11 @@ export class SettingController {
   };
   saveLabelDesign: RequestHandler = async (req, res) => {
     res.json(await this.service.saveLabelDesign(req.tenantId!, req.body as LabelDesignDto));
+  };
+  getBranchInfo: RequestHandler = async (req, res) => {
+    res.json(await this.service.getBranchInfo(req.tenantId!));
+  };
+  saveBranchInfo: RequestHandler = async (req, res) => {
+    res.json(await this.service.saveBranchInfo(req.tenantId!, req.body as UpdateBranchInfoDto));
   };
 }

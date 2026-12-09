@@ -63,7 +63,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/transfers', transferRoutes({ controller: createTransferController({ db, products, stock, users, clock }), authenticate: requireSignIn }));
   router.use('/imeis', imeiRoutes({ controller: createImeiController(createImeiService(db, products)), authenticate: requireSignIn }));
   router.use('/discounts', discountRoutes({ controller: createDiscountController(db, products, clock), authenticate: requireSignIn }));
-  router.use('/settings', settingRoutes({ controller: createSettingController(db, tenants), authenticate: requireSignIn }));
+  router.use('/settings', settingRoutes({ controller: createSettingController(db, tenants, storage), authenticate: requireSignIn }));
   router.use('/clients', clientRoutes({ controller: createClientController(clients), authenticate: requireSignIn }));
   router.use('/purchases', purchaseRoutes({ controller: createPurchaseController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
   router.use('/sales', saleRoutes({ controller: createSaleController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));

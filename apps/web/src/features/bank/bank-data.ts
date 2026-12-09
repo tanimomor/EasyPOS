@@ -80,3 +80,45 @@ export function bankBalance(bank: BankInfo, receives: BankMove[], payments: Bank
   const sum = (xs: BankMove[]) => xs.filter((x) => x.bankId === bank.id).reduce((a, b) => a + (Number(b.amount) || 0), 0);
   return (Number(bank.opening) || 0) + sum(receives) - sum(payments) - sum(charges);
 }
+
+export type Asset = {
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  qty: number | '';
+  brand: string;
+  serial: string;
+  purchaseDate: string;
+  responsible: string;
+  location: string;
+  payMode: string;
+  cost: number | '';
+  depreciation: number | '';
+  salvage: number | '';
+  remarks: string;
+  photo: string;
+  document: string;
+  /** Active, Sold, Scrapped or Written Off. */
+  status: string;
+  invoice: string;
+  entry: string;
+};
+export const assets = createCollection<Asset>('assets');
+
+export type AssetMaintenance = { id: string; invoice: string; date: string; assetId: string; assetCode: string; assetName: string; vendor: string; work: string; payMode: string; amount: number | ''; remarks: string; entry: string };
+export const assetMaintenance = createCollection<AssetMaintenance>('asset-maintenance');
+
+export type AssetDisposal = { id: string; invoice: string; date: string; assetId: string; assetCode: string; assetName: string; type: string; buyer: string; receiveMode: string; bookValue: number; amount: number | ''; gain: number; remarks: string; entry: string };
+export const assetDisposals = createCollection<AssetDisposal>('asset-disposals');
+
+export const ASSET_CATEGORIES = ['Furniture & Fixture', 'Computer & IT', 'Electronics', 'Vehicle', 'Machinery', 'Office Equipment'];
+
+const DAY = 86400000;
+/** The cost less its depreciation up to a date: the yearly percent of the cost, counted by day, never below the salvage value. */
+export function bookValue(a: Pick<Asset, 'cost' | 'depreciation' | 'salvage' | 'purchaseDate'>, asOf: string) {
+  const cost = Number(a.cost) || 0;
+  const days = Math.max(0, Math.round((Date.parse(asOf) - Date.parse(a.purchaseDate)) / DAY));
+  const lost = (cost * (Number(a.depreciation) || 0) * days) / 100 / 365;
+  return Math.round(Math.max(Number(a.salvage) || 0, cost - lost) * 100) / 100;
+}

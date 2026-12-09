@@ -181,7 +181,7 @@ Same record screens and local data (`features/bank/bank-data.ts`).
 - **Bank Charge**: date, bank account, charge type, amount, note; **Bank Charge List**.
 - **Pending Check** ("Pending Check Entry"): four stat cards (today, this month, pending total, next voucher), a date and search filter, the table (Voucher, Date, Name, Mobile, Check No, Issue Date, Type Receive or Send, Amount, edit, delete) and **New Voucher**.
 - **Pending Check Payment / Receive** (entry and list): stat cards, voucher and date, search client (CID, name, address, mobile), check no, balance, cash or bank type (with the bank account), amount, note.
-- **Assets** (Add Asset, Maintenance, Sale / Dispose, Asset Report) have no pictures yet.
+- **Assets**: **Asset Entry** (name \*, category, qty, brand / model, serial no, purchase date, location, responsible, pay mode, cost \*, depreciation % a year, salvage value, remarks, photo, invoice document; the code AST-0001 and the invoice number are made by the screen) and **Asset List** (Asset Code, Name, Category, Location, Responsible, Purchase Date, Cost, Book Value, Status, Invoice No; Active assets, cost and book value above the table). The book value is the cost less the yearly percent counted by day, never below the salvage value. **Asset Maintenance** (asset, vendor, work \*, pay mode, amount \*, remarks) and its list; **Asset Sale / Dispose** (asset, type Sold / Scrapped / Written Off, buyer, receive mode, sale amount, gain or loss against the book value; the asset's status changes) and its list; **Asset Report** (eight reports, an "Enable Date Filter" switch and a category filter).
 
 ## 10. Others (pictures in `Others/`)
 
@@ -198,7 +198,7 @@ Same record screens and local data (`features/others/others-data.ts`).
 
 ## 11. Menu entries with no design picture
 
-Everything in the sidebar and Menu Dashboard that is not described above: Accounts, Security & Setup, Client Payment, Client Receive, Shop Visit, SR Sales Commission entry, Assets, Stock Audit, Membership Card List, Reports of the Menu Dashboard that have no data yet. They open the "not built" page.
+Everything in the sidebar and Menu Dashboard that is not described above: Accounts, Security & Setup, Client Payment, Client Receive, Shop Visit, SR Sales Commission entry, Stock Audit, Membership Card List, Reports of the Menu Dashboard that have no data yet. They open the "not built" page.
 
 ## Build order
 

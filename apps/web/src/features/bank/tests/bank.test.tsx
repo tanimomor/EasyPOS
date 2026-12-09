@@ -62,3 +62,12 @@ describe('bank screens', () => {
     expect(await screen.findByText('Asif')).toBeInTheDocument();
   });
 });
+
+describe('assets', () => {
+  it('book value is the cost less the yearly percent counted by day (the design shows 72,534.25)', async () => {
+    const { bookValue } = await import('../bank-data');
+    expect(bookValue({ cost: 75000, depreciation: 30, salvage: 0, purchaseDate: '2026-10-30' }, '2026-12-09')).toBe(72534.25);
+    expect(bookValue({ cost: 1000, depreciation: 100, salvage: 400, purchaseDate: '2020-01-01' }, '2026-12-09')).toBe(400);
+    expect(bookValue({ cost: 1000, depreciation: 0, salvage: 0, purchaseDate: '2026-01-01' }, '2026-12-09')).toBe(1000);
+  });
+});

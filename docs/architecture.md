@@ -116,6 +116,10 @@ Notes: a sub category belongs to one category (its `parentId`) and its name is u
 
 One list holds customers and suppliers (`type` customer, supplier or both). A client's `balance` is what they owe us (negative: we owe them): the opening balance plus the lines of `client_entries`, which purchases and sales add through `ClientService.record` inside their own transaction.
 
+## Client money API
+
+`/api/client-receives` and `/api/client-payments` (the same routes, `customer.read` / `customer.write`): `GET /?search=&from=&to=&page=&limit=`, `GET /next-invoice`, `POST /`. A receive is for a customer (or both), a payment for a supplier (or both). The server numbers it (`CR-202612.1.1`, `CP-202612.1.1`, each its own count) and in the same transaction adds a line to the client's account: a receive lowers the balance by the amount and the discount, a payment raises it by the same. The row is never changed or deleted.
+
 ## Purchase API
 
 All routes are under `/api/purchases` and need `purchase.write`, also for reading.

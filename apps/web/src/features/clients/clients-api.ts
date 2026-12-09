@@ -1,4 +1,4 @@
-import type { ClientDto, MembershipCardRowDto, ClientStatsDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto } from '@easypos/shared';
+import type { ClientMoneyDto, CreateClientMoneyDto, ClientDto, MembershipCardRowDto, ClientStatsDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { toPoisha, toTaka } from '@/shared/lib/money';
 import type { Client, ClientDraft, ClientType } from './types';
@@ -81,3 +81,20 @@ export const roadsApi = {
   rename: (id: string, name: string) => http.patch<RoadDto>(`/clients/roads/${id}`, { name }),
   remove: (id: string) => http.delete(`/clients/roads/${id}`),
 };
+
+export interface MoneyQuery {
+  page: number;
+  limit: number;
+  search?: string;
+  from?: string;
+  to?: string;
+}
+
+/** Client Payment and Client Receive: the same two routes under two names. */
+const moneyApi = (path: 'client-payments' | 'client-receives') => ({
+  list: (q: MoneyQuery) => http.get<Page<ClientMoneyDto>>(`/${path}`, { ...q }),
+  nextInvoice: async () => (await http.get<NextInvoiceDto>(`/${path}/next-invoice`)).invoiceNo,
+  create: (d: CreateClientMoneyDto) => http.post<ClientMoneyDto>(`/${path}`, d),
+});
+export const clientPaymentsApi = moneyApi('client-payments');
+export const clientReceivesApi = moneyApi('client-receives');

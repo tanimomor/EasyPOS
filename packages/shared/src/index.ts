@@ -13,6 +13,7 @@ export * from './discounts/discount.dto';
 export * from './settings/setting.dto';
 export * from './clients/client.dto';
 export * from './employees/employee.dto';
+export * from './client-money/client-money.dto';
 export * from './trade/trade.dto';
 export * from './trade/totals';
 export * from './purchases/purchase.dto';

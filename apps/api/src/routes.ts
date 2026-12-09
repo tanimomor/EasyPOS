@@ -9,6 +9,7 @@ import { authRateLimit } from './middleware/rate-limit';
 import { authRoutes, createAuthController } from './modules/auth';
 import { clientRoutes, createClientController, createClientService } from './modules/clients';
 import { createEmployeeController, createEmployeeService, employeeRoutes } from './modules/employees';
+import { clientMoneyRoutes, createClientMoneyControllers, createClientMoneyService } from './modules/client-money';
 import { createDiscountController, discountRoutes } from './modules/discounts';
 import { createFileController, fileRoutes } from './modules/files';
 import { createImeiController, createImeiService, imeiRoutes } from './modules/imeis';
@@ -47,6 +48,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
 
   const clients = createClientService({ db, users, clock });
 
+  const clientMoney = createClientMoneyControllers(createClientMoneyService({ db, clients, users, clock }));
   const employees = createEmployeeService({ db, users, clock });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
@@ -61,6 +63,8 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/clients', clientRoutes({ controller: createClientController(clients), authenticate: requireSignIn }));
   router.use('/purchases', purchaseRoutes({ controller: createPurchaseController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
   router.use('/sales', saleRoutes({ controller: createSaleController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
+  router.use('/client-payments', clientMoneyRoutes({ controller: clientMoney.payments, authenticate: requireSignIn }));
+  router.use('/client-receives', clientMoneyRoutes({ controller: clientMoney.receives, authenticate: requireSignIn }));
   router.use('/employees', employeeRoutes({ controller: createEmployeeController(employees), authenticate: requireSignIn }));
   router.use('/files', fileRoutes({ controller: createFileController(storage), authenticate: requireSignIn }));
   return router;

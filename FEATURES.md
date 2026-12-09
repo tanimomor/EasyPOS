@@ -198,7 +198,7 @@ Same record screens and local data (`features/others/others-data.ts`).
 
 ## 10b. Client Payment, Client Receive and Shop Visit
 
-Kept in the browser until their API exists (`features/clients/money-data.ts`). The Client Payment and Client Receive pictures also show a "Cashbook balance" box and **Quick Ledger**; those are not built.
+Client Payment and Client Receive use the API; Shop Visit is kept in the browser until its API exists (`features/clients/money-data.ts`). The Client Payment and Client Receive pictures also show a "Cashbook balance" box and **Quick Ledger**; those are not built.
 
 - **Client Payment** and **Client Receive**: search a client (+ Add New) with its balance, pay mode, payment or receive amount, discount amount, remarks, Send SMS; Submit, Save & Show, New, View. Their lists: Client Name, Invoice No, Date, Mobile, Amount, Entry.
 - **Shop Visit Information**: visit date \*, client type (Client or New), a saved client, client / shop name \*, mobile, address, visited by, next follow-up date, visit purpose, remarks; Save, New, List. **Shop Visit List**: from, to, search, the visits. **Shop Visit Report**: six reports (date wise, client wise, visited by wise, new shop visits, follow-up due, visited by summary) with an "Enable Date Filter" switch.

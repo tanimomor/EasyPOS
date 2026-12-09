@@ -8,7 +8,8 @@ import { Card } from '@/shared/ui/card';
 import { Field, TextInput } from '@/shared/ui/field';
 import { StatCard, StatRow } from '@/shared/ui/stat-card';
 import { notInDesign, toast } from '@/shared/ui/toast';
-import { attendances, employees, salaryPayments } from '../employee-data';
+import { attendances, salaryPayments } from '../employee-data';
+import { useEmployees } from '../employees-store';
 
 const ACTIONS: Array<[string, string, typeof UserPlus]> = [
   ['Add Employee', '/employee', UserPlus],
@@ -21,7 +22,7 @@ const REPORTS = ['Attendance Report', 'Employee Report', 'Salary Settings Report
 const MARK = { P: 'Present', A: 'Absent', L: 'Leave' } as const;
 
 export function HrDashboardPage() {
-  const people = employees.useRows((s) => s.rows);
+  const people = useEmployees();
   const marks = attendances.useRows((s) => s.rows);
   const paid = salaryPayments.useRows((s) => s.rows);
   const today = isoDate();

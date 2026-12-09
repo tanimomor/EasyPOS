@@ -1,9 +1,10 @@
 import { isoDate } from '@/shared/lib/format';
 import { RecordForm, type Draft } from '@/shared/ui/record-form';
-import { PAY_MODES, employees, salaryPayments, type SalaryPayment } from '../employee-data';
+import { PAY_MODES, salaryPayments, type SalaryPayment } from '../employee-data';
+import { useEmployees } from '../employees-store';
 
 export function PaymentSalaryPage() {
-  const people = employees.useRows((s) => s.rows);
+  const people = useEmployees();
   const paid = salaryPayments.useRows((s) => s.rows);
 
   const derive = (d: Draft): Draft => {

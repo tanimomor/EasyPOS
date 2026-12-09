@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ClientPicker, type Client } from '@/features/clients';
 import { ItemPicker, type Item } from '@/features/items';
-import { employees } from '@/features/employee';
+import { useEmployees } from '@/features/employee';
 import { formatFixed, isoDate } from '@/shared/lib/format';
 import type { Collection } from '@/shared/lib/local-collection';
 import { Field, NumberInput, TextInput } from '@/shared/ui/field';
@@ -210,7 +210,7 @@ export function CashTransferListPage() {
 
 export function CashAdjustmentPage() {
   const rows = cashAdjustments.useRows((s) => s.rows);
-  const people = employees.useRows((s) => s.rows);
+  const people = useEmployees();
   return (
     <RecordForm<CashAdjustment>
       title="Cash Adjustment Entry"

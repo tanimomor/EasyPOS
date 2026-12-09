@@ -2,8 +2,10 @@ import { createCollection } from '@/shared/lib/local-collection';
 
 /** Every collection of Employee lives here, so moving a screen to the API changes this file only. */
 
+/** An employee as the screens use it: money in taka (the API keeps whole poisha). Its data comes from the API. */
 export type Employee = {
   id: string;
+  /** The "Employee ID" people see, like EMP-202612.1.1. */
   ref: string;
   name: string;
   date: string;
@@ -41,7 +43,6 @@ export type Employee = {
   autoSalary: boolean;
   entry: string;
 };
-export const employees = createCollection<Employee>('employees');
 
 export type SalarySetting = {
   id: string;

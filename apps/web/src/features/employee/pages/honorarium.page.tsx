@@ -3,10 +3,11 @@ import { isoDate } from '@/shared/lib/format';
 import { AddCut, LinesForm } from '@/shared/ui/lines-form';
 import { Field, NumberInput, Select } from '@/shared/ui/field';
 import { toastError } from '@/shared/ui/toast';
-import { employees, honoraria, wagesItems, type Honorarium } from '../employee-data';
+import { honoraria, wagesItems, type Honorarium } from '../employee-data';
+import { useEmployees } from '../employees-store';
 
 export function HonorariumPage() {
-  const people = employees.useRows((s) => s.rows);
+  const people = useEmployees();
   const items = wagesItems.useRows((s) => s.rows).filter((i) => i.active);
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState<number | ''>('');

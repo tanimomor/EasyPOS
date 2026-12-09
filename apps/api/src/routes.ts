@@ -8,6 +8,7 @@ import { authenticate } from './middleware/authenticate';
 import { authRateLimit } from './middleware/rate-limit';
 import { authRoutes, createAuthController } from './modules/auth';
 import { clientRoutes, createClientController, createClientService } from './modules/clients';
+import { createEmployeeController, createEmployeeService, employeeRoutes } from './modules/employees';
 import { createDiscountController, discountRoutes } from './modules/discounts';
 import { createFileController, fileRoutes } from './modules/files';
 import { createImeiController, createImeiService, imeiRoutes } from './modules/imeis';
@@ -46,6 +47,8 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
 
   const clients = createClientService({ db, users, clock });
 
+  const employees = createEmployeeService({ db, users, clock });
+
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
   router.use('/auth', authRoutes({ controller: auth, authenticate: requireSignIn, limiter: authRateLimit(config) }));
@@ -58,6 +61,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/clients', clientRoutes({ controller: createClientController(clients), authenticate: requireSignIn }));
   router.use('/purchases', purchaseRoutes({ controller: createPurchaseController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
   router.use('/sales', saleRoutes({ controller: createSaleController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
+  router.use('/employees', employeeRoutes({ controller: createEmployeeController(employees), authenticate: requireSignIn }));
   router.use('/files', fileRoutes({ controller: createFileController(storage), authenticate: requireSignIn }));
   return router;
 }

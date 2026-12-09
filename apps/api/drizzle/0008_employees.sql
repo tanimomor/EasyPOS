@@ -1,0 +1,48 @@
+CREATE TABLE "employees" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"tenant_id" uuid NOT NULL,
+	"seq" integer NOT NULL,
+	"code" text NOT NULL,
+	"name" text NOT NULL,
+	"date" text NOT NULL,
+	"type" text DEFAULT '' NOT NULL,
+	"district" text DEFAULT '' NOT NULL,
+	"thana" text DEFAULT '' NOT NULL,
+	"father_name" text DEFAULT '' NOT NULL,
+	"mother_name" text DEFAULT '' NOT NULL,
+	"birth_date" text NOT NULL,
+	"marital" text DEFAULT '' NOT NULL,
+	"blood" text DEFAULT '' NOT NULL,
+	"gender" text DEFAULT '' NOT NULL,
+	"religion" text DEFAULT '' NOT NULL,
+	"present_address" text DEFAULT '' NOT NULL,
+	"permanent_address" text DEFAULT '' NOT NULL,
+	"mobile" text DEFAULT '' NOT NULL,
+	"nid" text DEFAULT '' NOT NULL,
+	"email" text DEFAULT '' NOT NULL,
+	"image_url" text DEFAULT '' NOT NULL,
+	"designation" text DEFAULT '' NOT NULL,
+	"working_hours" integer NOT NULL,
+	"salary" bigint NOT NULL,
+	"conveyance" bigint DEFAULT 0 NOT NULL,
+	"iftar" bigint DEFAULT 0 NOT NULL,
+	"eid_bonus" bigint DEFAULT 0 NOT NULL,
+	"increment" text DEFAULT '' NOT NULL,
+	"prev_company" text DEFAULT '' NOT NULL,
+	"prev_company_address" text DEFAULT '' NOT NULL,
+	"prev_designation" text DEFAULT '' NOT NULL,
+	"prev_salary" bigint DEFAULT 0 NOT NULL,
+	"join_date" text DEFAULT '' NOT NULL,
+	"end_date" text DEFAULT '' NOT NULL,
+	"opening_balance" bigint DEFAULT 0 NOT NULL,
+	"active" boolean DEFAULT true NOT NULL,
+	"auto_salary" boolean DEFAULT false NOT NULL,
+	"entry_by" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+ALTER TABLE "employees" ADD CONSTRAINT "employees_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "employees_tenant_seq_uq" ON "employees" USING btree ("tenant_id","seq");--> statement-breakpoint
+CREATE INDEX "employees_tenant_created_idx" ON "employees" USING btree ("tenant_id","created_at");--> statement-breakpoint
+CREATE INDEX "employees_tenant_name_idx" ON "employees" USING btree ("tenant_id","name");

@@ -5,13 +5,14 @@ import { Button } from '@/shared/ui/button';
 import { Field, TextInput } from '@/shared/ui/field';
 import { PageHeader } from '@/shared/ui/page-header';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
-import { attendances, employees } from '../employee-data';
+import { attendances } from '../employee-data';
+import { useEmployees } from '../employees-store';
 
 type Mark = 'P' | 'A' | 'L';
 const LABEL: Record<Mark, string> = { P: 'Present', A: 'Absent', L: 'Leave' };
 
 export function AttendancePage() {
-  const people = employees.useRows((s) => s.rows);
+  const people = useEmployees();
   const saved = attendances.useRows((s) => s.rows);
   const [date, setDate] = useState(isoDate());
   const [loaded, setLoaded] = useState(false);

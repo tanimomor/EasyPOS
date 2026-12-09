@@ -1,3 +1,3 @@
 /** What other features may use from Employee. */
-export { employees } from './employee-data';
+export { useEmployees } from './employees-store';
 export type { Employee } from './employee-data';

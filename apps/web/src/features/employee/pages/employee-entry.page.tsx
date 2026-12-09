@@ -1,22 +1,67 @@
+import { List, Plus, Printer, Save } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { messageOf } from '@/shared/api/http';
 import { isoDate } from '@/shared/lib/format';
 import { useListOptions } from '@/shared/lib/list-options-store';
-import { RecordForm, type Draft, type Section } from '@/shared/ui/record-form';
-import { BLOOD, DESIGNATIONS, EMPLOYEE_TYPES, GENDERS, MARITAL, RELIGIONS, employees, type Employee } from '../employee-data';
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
+import { PageHeader } from '@/shared/ui/page-header';
+import { printDraft, Sections, type Draft, type Section, type Value } from '@/shared/ui/record-form';
+import { toast, toastError } from '@/shared/ui/toast';
+import { employeesApi } from '../employee-api';
+import { BLOOD, DESIGNATIONS, EMPLOYEE_TYPES, GENDERS, MARITAL, RELIGIONS, type Employee } from '../employee-data';
+import { useEmployeesStore } from '../employees-store';
 
-const opts = (xs: string[]) => xs;
+type Fields = Omit<Employee, 'id' | 'ref' | 'entry' | 'image'>;
 
+const blank = (): Fields => {
+  const today = isoDate();
+  return {
+    name: '', date: today, type: '', district: '', thana: '', fatherName: '', motherName: '', birthDate: today, marital: '', blood: '', gender: '', religion: '',
+    presentAddress: '', permanentAddress: '', mobile: '', nid: '', email: '', designation: '', workingHours: '', salary: '', conveyance: '', iftar: '', eidBonus: '',
+    increment: '', prevCompany: '', prevCompanyAddress: '', prevDesignation: '', prevSalary: '', joinDate: today, endDate: today, opening: 0, active: true, autoSalary: false,
+  };
+};
+
+/** Employee Entry: add one, or change one (`?edit=<id>`). The server numbers it and keeps it. */
 export function EmployeeEntryPage() {
   const { names } = useListOptions();
-  const today = isoDate();
-  const sections = (d: Draft): Section[] => [
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const editId = params.get('edit') ?? '';
+  const [d, setD] = useState<Fields>(blank);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k: string, v: Value) => setD((x) => ({ ...x, [k]: v }) as Fields);
+
+  const loadCode = () => {
+    employeesApi.nextCode().then(setCode).catch((err) => toastError(messageOf(err)));
+  };
+  useEffect(() => {
+    if (!editId) {
+      loadCode();
+      return;
+    }
+    employeesApi
+      .get(editId)
+      .then(({ id: _id, ref, entry: _entry, image: _image, ...rest }) => {
+        void [_id, _entry, _image];
+        setCode(ref);
+        setD(rest);
+      })
+      .catch((err) => toastError(messageOf(err)));
+  }, [editId]);
+
+  const sections: Section[] = [
     {
       fields: [
         { key: 'ref', label: 'Employee ID', kind: 'readonly', required: true },
         { key: 'name', label: 'Employee Name', required: true },
         { key: 'date', label: 'Date', kind: 'date', required: true },
-        { key: 'type', label: 'Emplyee Type', kind: 'select', options: opts(EMPLOYEE_TYPES) },
+        { key: 'type', label: 'Emplyee Type', kind: 'select', options: [...EMPLOYEE_TYPES] },
         { key: 'district', label: 'Select District', kind: 'select', options: names('district') },
-        { key: 'thana', label: 'Thana', kind: 'select', options: names('thana', String(d.district || '') || undefined) },
+        { key: 'thana', label: 'Thana', kind: 'select', options: names('thana', d.district || undefined) },
       ],
     },
     {
@@ -33,7 +78,6 @@ export function EmployeeEntryPage() {
         { key: 'mobile', label: 'Mobile', kind: 'phone' },
         { key: 'nid', label: 'National ID' },
         { key: 'email', label: 'Email' },
-        { key: 'image', label: 'Upload Image', kind: 'file', noPrint: true },
       ],
     },
     {
@@ -57,21 +101,60 @@ export function EmployeeEntryPage() {
       ],
     },
   ];
+  const shown: Draft = { ...(d as unknown as Draft), ref: code };
+
+  const reset = () => {
+    setD(blank());
+    if (editId) setParams({}, { replace: true });
+    else loadCode();
+  };
+  const submit = async () => {
+    if (busy) return;
+    const missing = sections.flatMap((s) => s.fields).find((f) => f.required && (shown[f.key] === '' || shown[f.key] === undefined));
+    if (missing) return toastError(`${missing.label} is required.`);
+    setBusy(true);
+    try {
+      const saved = editId ? await employeesApi.update(editId, d) : await employeesApi.create(d);
+      useEmployeesStore.setState({ status: 'idle' });
+      toast(`${saved.name} ${editId ? 'updated as' : 'added as'} ${saved.ref}.`);
+      reset();
+    } catch (err) {
+      toastError(messageOf(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <RecordForm<Employee>
-      title="Employee Entry"
-      description="Add and manage employee information and records."
-      collection={employees}
-      refPrefix="EMP"
-      noun="Employee"
-      refKey="ref"
-      listPath="/employee/list"
-      sections={sections}
-      blank={(ref) => ({
-        ref, name: '', date: today, type: '', district: '', thana: '', fatherName: '', motherName: '', birthDate: today, marital: '', blood: '', gender: '', religion: '',
-        presentAddress: '', permanentAddress: '', mobile: '', nid: '', email: '', image: '', designation: '', workingHours: '', salary: '', conveyance: '', iftar: '', eidBonus: '',
-        increment: '', prevCompany: '', prevCompanyAddress: '', prevDesignation: '', prevSalary: '', joinDate: today, endDate: today, opening: 0, active: true, autoSalary: false, entry: 'Demo',
-      })}
-    />
+    <>
+      <PageHeader title="Employee Entry" description="Add and manage employee information and records." brandTitle guide />
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <Card>
+          <div className="stack">
+            <Sections sections={sections} draft={shown} set={set} />
+          </div>
+        </Card>
+        <div className="row">
+          <Button variant="primary" type="submit" disabled={busy} icon={<Save size={16} />}>
+            {editId ? 'Update' : 'Submit'}
+          </Button>
+          <Button variant="dark" icon={<Printer size={16} />} onClick={() => printDraft('Employee Entry', sections, shown)}>
+            Print
+          </Button>
+          <Button variant="success" icon={<Plus size={16} />} onClick={reset}>
+            New
+          </Button>
+          <Button variant="dark" icon={<List size={16} />} onClick={() => navigate('/employee/list')}>
+            View
+          </Button>
+        </div>
+      </form>
+    </>
   );
 }

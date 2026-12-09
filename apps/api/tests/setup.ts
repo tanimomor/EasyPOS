@@ -40,7 +40,7 @@ export function startTestApp() {
     /** Empties every table, so each test starts from nothing. */
     reset: async () => {
       await db.execute(
-        sql`TRUNCATE TABLE sale_lines, sales, purchase_lines, purchases, client_entries, membership_cards, clients, roads, stock_movements, item_transfers, discounts, imeis, barcode_changes, products, item_groups, settings, list_options, refresh_tokens, users, tenants RESTART IDENTITY CASCADE`,
+        sql`TRUNCATE TABLE employees, sale_lines, sales, purchase_lines, purchases, client_entries, membership_cards, clients, roads, stock_movements, item_transfers, discounts, imeis, barcode_changes, products, item_groups, settings, list_options, refresh_tokens, users, tenants RESTART IDENTITY CASCADE`,
       );
     },
   };

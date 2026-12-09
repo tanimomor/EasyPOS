@@ -1,12 +1,13 @@
 import { isoDate } from '@/shared/lib/format';
 import { formatFixed } from '@/shared/lib/format';
 import { RecordForm, type Draft, type Section } from '@/shared/ui/record-form';
-import { MONTHS, employees, salarySettings, type SalarySetting } from '../employee-data';
+import { MONTHS, salarySettings, type SalarySetting } from '../employee-data';
+import { useEmployees } from '../employees-store';
 
 const n = (v: unknown) => Number(v) || 0;
 
 export function SalarySettingPage() {
-  const people = employees.useRows((s) => s.rows);
+  const people = useEmployees();
   const saved = salarySettings.useRows((s) => s.rows);
   const month = MONTHS[new Date().getMonth()]!;
 

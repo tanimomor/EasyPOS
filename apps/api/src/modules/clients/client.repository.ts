@@ -1,4 +1,4 @@
-import type { ClientEntryKind, ClientListQuery } from '@easypos/shared';
+import type { CardListQuery, ClientEntryKind, ClientListQuery } from '@easypos/shared';
 import { and, asc, desc, eq, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Database } from '../../db/client';
 import type { Executor } from '../../db/transaction';
@@ -8,6 +8,7 @@ import { clientEntries, clients, membershipCards, roads } from './client.schema'
 export type ClientRow = typeof clients.$inferSelect;
 export type RoadRow = typeof roads.$inferSelect;
 export type CardRow = typeof membershipCards.$inferSelect;
+export type CardListRow = CardRow & { clientName: string; clientMobile: string; clientCode: string };
 export type NewClient = Omit<typeof clients.$inferInsert, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>;
 export type NewCard = Omit<typeof membershipCards.$inferInsert, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>;
 export interface NewEntry {
@@ -40,6 +41,7 @@ export interface ClientRepository {
   removeRoad(tenantId: string, id: string, tx?: Executor): Promise<void>;
   countOnRoad(tenantId: string, roadId: string, tx?: Executor): Promise<number>;
   cardCount(tenantId: string, tx?: Executor): Promise<number>;
+  listCards(tenantId: string, filter: Omit<CardListQuery, 'page'> & { offset: number }, tx?: Executor): Promise<{ rows: CardListRow[]; total: number }>;
   findCard(tenantId: string, cardNo: string, tx?: Executor): Promise<CardRow | undefined>;
   createCard(tenantId: string, data: NewCard, tx?: Executor): Promise<CardRow>;
 }
@@ -149,6 +151,27 @@ export class DrizzleClientRepository implements ClientRepository {
   async countOnRoad(tenantId: string, roadId: string, tx: Executor = this.db) {
     const [row] = await tx.select({ n: sql<number>`count(*)::int` }).from(clients).where(and(eq(clients.tenantId, tenantId), eq(clients.roadId, roadId)));
     return row?.n ?? 0;
+  }
+
+  async listCards(tenantId: string, f: Omit<CardListQuery, 'page'> & { offset: number }, tx: Executor = this.db) {
+    const conditions: Array<SQL | undefined> = [eq(membershipCards.tenantId, tenantId)];
+    if (f.search) {
+      const like = likeContains(f.search);
+      conditions.push(or(sql`${clients.name} ilike ${like}`, sql`${clients.mobile} ilike ${like}`, sql`${clients.code} ilike ${like}`, sql`${membershipCards.cardNo} ilike ${like}`));
+    }
+    const where = and(...conditions);
+    const [rows, [count]] = await Promise.all([
+      tx
+        .select({ card: membershipCards, clientName: clients.name, clientMobile: clients.mobile, clientCode: clients.code })
+        .from(membershipCards)
+        .innerJoin(clients, and(eq(clients.tenantId, membershipCards.tenantId), eq(clients.id, membershipCards.clientId)))
+        .where(where)
+        .orderBy(desc(membershipCards.date), desc(membershipCards.createdAt))
+        .limit(f.limit)
+        .offset(f.offset),
+      tx.select({ n: sql<number>`count(*)::int` }).from(membershipCards).innerJoin(clients, and(eq(clients.tenantId, membershipCards.tenantId), eq(clients.id, membershipCards.clientId))).where(where),
+    ]);
+    return { rows: rows.map((r) => ({ ...r.card, clientName: r.clientName, clientMobile: r.clientMobile, clientCode: r.clientCode })), total: count?.n ?? 0 };
   }
 
   async cardCount(tenantId: string, tx: Executor = this.db) {

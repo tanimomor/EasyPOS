@@ -112,7 +112,7 @@ Notes: a sub category belongs to one category (its `parentId`) and its name is u
 |---|---|
 | `GET /?search=&kind=&district=&thana=&roadId=&active=&sort=&page=&limit=`, `GET /:id`, `GET /next-code`, `GET /stats`, `POST /` | `customer.read` / `customer.write` |
 | `GET`, `POST /roads`, `PATCH`, `DELETE /roads/:id` (409 `in_use` while a client is on it) | `customer.read` / `customer.write` |
-| `GET /cards/next-no`, `POST /cards` (a membership card needs a customer) | `customer.read` / `customer.write` |
+| `GET /cards?search=&page=&limit=`, `GET /cards/next-no`, `POST /cards` (a membership card needs a customer) | `customer.read` / `customer.write` |
 
 One list holds customers and suppliers (`type` customer, supplier or both). A client's `balance` is what they owe us (negative: we owe them): the opening balance plus the lines of `client_entries`, which purchases and sales add through `ClientService.record` inside their own transaction.
 

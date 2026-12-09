@@ -1,4 +1,4 @@
-import { clientListQuerySchema, createClientSchema, createMembershipCardSchema, roadSchema } from '@easypos/shared';
+import { cardListQuerySchema, clientListQuerySchema, createClientSchema, createMembershipCardSchema, roadSchema } from '@easypos/shared';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { authorize } from '../../middleware/authorize';
@@ -22,6 +22,7 @@ export function clientRoutes({ controller, authenticate }: { controller: ClientC
   router.post('/roads', write, validateBody(roadSchema), controller.createRoad);
   router.patch('/roads/:id', write, validateParams(idParams), validateBody(roadSchema), controller.renameRoad);
   router.delete('/roads/:id', write, validateParams(idParams), controller.removeRoad);
+  router.get('/cards', read, validateQuery(cardListQuerySchema), controller.listCards);
   router.get('/cards/next-no', read, controller.nextCardNo);
   router.post('/cards', write, validateBody(createMembershipCardSchema), controller.createCard);
   router.get('/:id', read, validateParams(idParams), controller.getById);

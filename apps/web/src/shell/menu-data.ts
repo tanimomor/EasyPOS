@@ -154,7 +154,7 @@ export const MENU: MenuSection[] = [
         [leaf('Stock Audit', '/others/stock-audit', 'built'), leaf('Stock Audit Report', '/others/stock-audit-report', 'built')],
       ]),
       group('discount-card', 'Discount Card', CreditCard, [
-        [leaf('Add Membership Card', '/others/membership-card', 'built'), n('Membership Card List', '/others/membership-card-list')],
+        [leaf('Add Membership Card', '/others/membership-card', 'built'), leaf('Membership Card List', '/others/membership-card-list', 'built')],
         [leaf('Add Coupon', '/others/coupon', 'built'), leaf('Coupon List', '/others/coupon-list', 'built')],
         [leaf('Add Gift Card', '/others/gift-card', 'built'), leaf('Gift Card List', '/others/gift-card-list', 'built')],
       ]),

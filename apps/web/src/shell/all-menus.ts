@@ -174,8 +174,8 @@ export const ALL_MENUS: MenuCategory[] = [
       e('Security', 'View Ticket', List, '/security/view-ticket'),
       e('Security', 'Reminder Entry', Bell, '/security/reminder-entry'),
       e('Security', 'Reminder List', List, '/security/reminder-list'),
-      e('Security', 'Installment Entry', CalendarClock, '/security/installment-entry'),
-      e('Security', 'Installment List', List, '/security/installment-list'),
+      e('Security', 'Installment Entry', CalendarClock, '/security/installment-entry', 'built'),
+      e('Security', 'Installment List', List, '/security/installment-list', 'built'),
     ],
   },
 ];

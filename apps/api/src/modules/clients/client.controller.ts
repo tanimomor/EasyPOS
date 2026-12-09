@@ -1,4 +1,4 @@
-import type { ClientListQuery, CreateClientDto, CreateMembershipCardDto, RoadInputDto } from '@easypos/shared';
+import type { CardListQuery, ClientListQuery, CreateClientDto, CreateMembershipCardDto, RoadInputDto } from '@easypos/shared';
 import type { RequestHandler } from 'express';
 import type { ClientService } from './client.service';
 
@@ -35,6 +35,9 @@ export class ClientController {
     res.status(204).end();
   };
 
+  listCards: RequestHandler = async (req, res) => {
+    res.json(await this.service.listCards(req.tenantId!, res.locals.query as CardListQuery));
+  };
   nextCardNo: RequestHandler = async (req, res) => {
     res.json(await this.service.nextCardNo(req.tenantId!));
   };

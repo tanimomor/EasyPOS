@@ -110,3 +110,17 @@ export interface MembershipCardDto {
   remarks: string;
   expires: string;
 }
+
+/** A card as the list shows it: with the client it was issued to and who entered it. */
+export interface MembershipCardRowDto extends MembershipCardDto {
+  clientName: string;
+  clientMobile: string;
+  clientCode: string;
+  entry: string;
+}
+
+export const cardListQuerySchema = paginationQuerySchema.extend({
+  /** Looks in the client's name and mobile, the card number and the client ID. */
+  search: z.string().trim().max(100).optional(),
+});
+export type CardListQuery = z.infer<typeof cardListQuerySchema>;

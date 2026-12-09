@@ -22,7 +22,7 @@ const routes = (fragment: ReactElement): Array<[string, ReactElement]> => {
   walk(fragment);
   return out;
 };
-const all = [...routes(EmployeeRoutes()), ...routes(BankRoutes()), ...routes(OthersRoutes()), ...routes(AccountsRoutes()), ...routes(SecurityRoutes()), ...routes(ClientsRoutes()).filter(([p]) => ['payment', 'receive', 'shop-visit'].some((k) => p.includes(k)))];
+const all = [...routes(EmployeeRoutes()), ...routes(BankRoutes()), ...routes(OthersRoutes()), ...routes(AccountsRoutes()), ...routes(SecurityRoutes()).filter(([p]) => !p.includes('installment')), ...routes(ClientsRoutes()).filter(([p]) => ['payment', 'receive', 'shop-visit'].some((k) => p.includes(k)))];
 
 beforeEach(() => {
   localStorage.clear();

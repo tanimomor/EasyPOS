@@ -1,11 +1,11 @@
-import type { ClientDto, ClientListQuery, ClientStatsDto, CreateClientDto, CreateMembershipCardDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto } from '@easypos/shared';
+import type { CardListQuery, ClientDto, ClientListQuery, MembershipCardRowDto, ClientStatsDto, CreateClientDto, CreateMembershipCardDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto } from '@easypos/shared';
 import type { Database } from '../../db/client';
 import { withTransaction, type Executor } from '../../db/transaction';
 import { shopDate, type Clock } from '../../lib/clock';
 import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors';
 import { offsetOf, toPage } from '../../lib/pagination';
 import type { UserService } from '../users';
-import { toCardDto, toClientDto, toRoadDto } from './client.mapper';
+import { toCardDto, toCardRowDto, toClientDto, toRoadDto } from './client.mapper';
 import type { ClientRepository, ClientRow, NewEntry } from './client.repository';
 
 export interface ClientServiceDeps {
@@ -95,6 +95,11 @@ export class ClientService {
     const used = await this.deps.repository.countOnRoad(tenantId, id);
     if (used > 0) throw new ConflictError('in_use', `Road is used by ${used} client${used === 1 ? '' : 's'}, so it cannot be deleted`);
     await this.deps.repository.removeRoad(tenantId, id);
+  }
+
+  async listCards(tenantId: string, q: CardListQuery): Promise<Page<MembershipCardRowDto>> {
+    const { rows, total } = await this.deps.repository.listCards(tenantId, { limit: q.limit, search: q.search, offset: offsetOf(q.page, q.limit) });
+    return toPage(rows.map(toCardRowDto), total, q.page, q.limit);
   }
 
   async nextCardNo(tenantId: string): Promise<NextInvoiceDto> {

@@ -1,5 +1,5 @@
-import type { ClientDto, MembershipCardDto, RoadDto } from '@easypos/shared';
-import type { CardRow, ClientRow, RoadRow } from './client.repository';
+import type { ClientDto, MembershipCardDto, MembershipCardRowDto, RoadDto } from '@easypos/shared';
+import type { CardListRow, CardRow, ClientRow, RoadRow } from './client.repository';
 
 export const toClientDto = (row: ClientRow, entries: number): ClientDto => ({
   id: row.id,
@@ -36,3 +36,5 @@ export const toCardDto = (row: CardRow): MembershipCardDto => ({
   remarks: row.remarks,
   expires: row.expires,
 });
+
+export const toCardRowDto = (row: CardListRow): MembershipCardRowDto => ({ ...toCardDto(row), clientName: row.clientName, clientMobile: row.clientMobile, clientCode: row.clientCode, entry: row.entryBy });

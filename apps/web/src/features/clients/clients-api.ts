@@ -1,4 +1,4 @@
-import type { ClientDto, ClientStatsDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto } from '@easypos/shared';
+import type { ClientDto, MembershipCardRowDto, ClientStatsDto, MembershipCardDto, NextInvoiceDto, Page, RoadDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { toPoisha, toTaka } from '@/shared/lib/money';
 import type { Client, ClientDraft, ClientType } from './types';
@@ -70,6 +70,7 @@ export const clientsApi = {
       }),
     ),
   nextCardNo: async () => (await http.get<NextInvoiceDto>('/clients/cards/next-no')).invoiceNo,
+  listCards: (q: { page: number; limit: number; search?: string }) => http.get<Page<MembershipCardRowDto>>('/clients/cards', { ...q }),
   createCard: (card: { cardNo: string; date: string; clientId: string; discount: number; remarks: string; expires: string }) =>
     http.post<MembershipCardDto>('/clients/cards', card),
 };

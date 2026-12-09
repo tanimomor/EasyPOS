@@ -71,6 +71,23 @@ describe('clients', () => {
     expect((await get(token, '/cards/next-no').expect(200)).body.invoiceNo).not.toBe(cardNo);
   });
 
+  it('lists the cards newest first with the client, searches, and keeps each shop to its own', async () => {
+    const a = await openShop(t.app);
+    const kasem = (await post(a.token, '', body({ name: 'Kasem', mobile: '01829352555' })).expect(201)).body;
+    const asif = (await post(a.token, '', body({ name: 'Asif', mobile: '01306565985' })).expect(201)).body;
+    await post(a.token, '/cards', { cardNo: 'CD-1', date: '2026-12-01', clientId: kasem.id, discount: 5, expires: '2026-12-31' }).expect(201);
+    await post(a.token, '/cards', { cardNo: 'CD-2', date: '2026-12-05', clientId: asif.id, discount: 10 }).expect(201);
+    const all = (await get(a.token, '/cards').expect(200)).body;
+    expect(all.items.map((c: { cardNo: string }) => c.cardNo)).toEqual(['CD-2', 'CD-1']);
+    expect(all.items[0]).toMatchObject({ clientName: 'Asif', clientMobile: '01306565985', clientCode: asif.code, discount: 10, expires: '', entry: expect.any(String) });
+    expect((await get(a.token, '/cards?search=kasem').expect(200)).body.items.map((c: { cardNo: string }) => c.cardNo)).toEqual(['CD-1']);
+    expect((await get(a.token, '/cards?search=0130').expect(200)).body.total).toBe(1);
+    expect((await get(a.token, '/cards?search=cd-').expect(200)).body.total).toBe(2);
+    const b = await openShop(t.app, second);
+    expect((await get(b.token, '/cards').expect(200)).body.total).toBe(0);
+    await request(t.app).get('/api/clients/cards').expect(401);
+  });
+
   it("hides another shop's clients", async () => {
     const a = await openShop(t.app);
     const client = (await post(a.token, '', body()).expect(201)).body;

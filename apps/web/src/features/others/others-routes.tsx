@@ -1,5 +1,5 @@
 import { Route } from 'react-router-dom';
-import { MembershipCardPage } from '@/features/clients';
+import { MembershipCardListPage, MembershipCardPage } from '@/features/clients';
 import { CylinderReportsPage, CylinderSetupPage, CylinderTestListPage, CylinderTestPage } from './pages/cylinder.pages';
 import { CouponEntryPage, CouponListPage, GiftCardEntryPage, GiftCardListPage } from './pages/discount.pages';
 import { InstallmentEntryPage, InstallmentListPage } from './pages/installment.pages';
@@ -25,6 +25,7 @@ export const OthersRoutes = () => (
     <Route path="/others/stock-audit" element={<StockAuditPage />} />
     <Route path="/others/stock-audit-report" element={<StockAuditReportPage />} />
     <Route path="/others/membership-card" element={<MembershipCardPage />} />
+    <Route path="/others/membership-card-list" element={<MembershipCardListPage />} />
     <Route path="/others/coupon" element={<CouponEntryPage />} />
     <Route path="/others/coupon-list" element={<CouponListPage />} />
     <Route path="/others/gift-card" element={<GiftCardEntryPage />} />

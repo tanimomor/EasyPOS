@@ -23,6 +23,7 @@
   --color-text-muted: #b7b7be; /* decoration only: axis ticks, placeholders. Never for information. */
   --color-text-on-dark: #ffffff;
   --color-text-on-dark-secondary: #a1a1aa;
+  --color-link-on-dark: #7cc4ff; /* a link on the dark banner: 9:1 */
 
   /* ---- brand orange ---- */
   --color-brand: #ff9f43; /* button and selected fills, white text (2.1:1, the owner's choice) */
@@ -73,11 +74,37 @@
   --tint-mint-ink: #2e6b0e;
   --tint-cream-bg: #fff7dd;
   --tint-cream-ink: #8a5a00;
-  --tint-rose-bg: #fdecec;
-  --tint-rose-ink: #b42318;
-  --tint-sky-bg: #e8f3fc;
-  --tint-sky-ink: #0b6490;
 
+  /* ---- coloured icon tiles (Menu Dashboard) ---- */
+  --tile-violet: linear-gradient(135deg, #6a5acd 0%, #8e7bf0 100%);
+  --tile-pink: linear-gradient(135deg, #d63384 0%, #ea5fa3 100%);
+  --tile-cyan: linear-gradient(135deg, #0a7fae 0%, #1ea6d6 100%);
+  --tile-green: linear-gradient(135deg, #0b8a60 0%, #1fae80 100%);
+  --tile-orange: linear-gradient(135deg, #d4521a 0%, #e8892e 100%);
+  --tile-blue: linear-gradient(135deg, #3b5bdb 0%, #6f8cf5 100%);
+  /* ---- stat cards on the Dashboard ---- */
+  --stat-green: linear-gradient(135deg, #0b7a56 0%, #1fa377 100%);
+  --stat-red: linear-gradient(135deg, #c42222 0%, #e04f4f 100%);
+  --stat-blue: linear-gradient(135deg, #2347b8 0%, #4a7be0 100%);
+  --stat-amber: linear-gradient(135deg, #9a5b00 0%, #c98412 100%);
+  /* ---- colourful backgrounds: white text stays at 4.5:1 or more on every part ---- */
+  --gradient-hero:
+    radial-gradient(circle at 92% -30%, rgb(255 255 255 / 0.22) 0 130px, transparent 131px),
+    radial-gradient(circle at 76% 140%, rgb(255 255 255 / 0.14) 0 100px, transparent 101px),
+    linear-gradient(120deg, #4338ca 0%, #7c3aed 55%, #db2777 100%);
+  --gradient-shine: radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.22) 0 62px, transparent 63px);
+  --color-text-on-hero-secondary: #f5edff;
+  --color-glass: rgb(255 255 255 / 0.22);
+  /* soft washes behind dark text */
+  --gradient-page:
+    radial-gradient(60% 50% at 0% 0%, #ffe8d6 0%, transparent 70%),
+    radial-gradient(55% 50% at 100% 0%, #e6e4ff 0%, transparent 70%),
+    radial-gradient(60% 55% at 100% 100%, #d9f3ea 0%, transparent 70%),
+    #f4f3f8;
+  --wash-green: linear-gradient(135deg, #ffffff 30%, #d6f5e6 100%);
+  --wash-yellow: linear-gradient(135deg, #ffffff 30%, #ffefbd 100%);
+  --wash-blue: linear-gradient(135deg, #ffffff 30%, #dfe3ff 100%);
+  --wash-peach: linear-gradient(135deg, #ffffff 30%, #ffe0cc 100%);
   /* ---- chart series ---- */
   --chart-sales: #14946b;
   --chart-purchase: #3b82f6;
@@ -132,7 +159,7 @@
 
 body {
   margin: 0;
-  background: var(--color-page);
+  background: var(--gradient-page) fixed;
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-body);

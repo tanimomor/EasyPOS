@@ -1,8 +1,8 @@
 /* ---------- reports ---------- */
 .rp__banner {
   padding: var(--space-8);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
+  background: var(--gradient-hero);
+  color: var(--color-text-on-dark);
   border-radius: var(--radius-card);
 }
 .rp__banner h1,
@@ -22,7 +22,7 @@
 .rp__banner p {
   margin: 0;
   font-size: var(--text-small);
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-hero-secondary);
 }
 .rp__bar {
   display: flex;
@@ -81,9 +81,14 @@
   width: 48px;
   height: 48px;
   border-radius: var(--radius-tile);
-  background: var(--tint-lavender-bg);
-  color: var(--tint-lavender-ink);
+  background: var(--tile-violet);
+  color: var(--color-text-on-dark);
 }
+.rp__grid li:nth-child(6n + 2) .rp__icon { background: var(--tile-pink); }
+.rp__grid li:nth-child(6n + 3) .rp__icon { background: var(--tile-cyan); }
+.rp__grid li:nth-child(6n + 4) .rp__icon { background: var(--tile-green); }
+.rp__grid li:nth-child(6n + 5) .rp__icon { background: var(--tile-orange); }
+.rp__grid li:nth-child(6n + 6) .rp__icon { background: var(--tile-blue); }
 .rp__words {
   display: flex;
   flex-direction: column;
@@ -105,10 +110,6 @@
   color: var(--status-neutral-text);
   font-size: var(--text-micro);
   font-weight: 700;
-}
-.rp__card--later .rp__icon {
-  background: var(--color-surface-subtle);
-  color: var(--color-text-secondary);
 }
 .rp__pin {
   position: absolute;

@@ -1,8 +1,8 @@
 /* ---------- Dashboard ---------- */
 .dbanner {
   padding: var(--space-8);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
+  background: var(--gradient-hero);
+  color: var(--color-text-on-dark);
   border-radius: var(--radius-card);
 }
 .dbanner h2 {
@@ -12,10 +12,10 @@
 .dbanner p {
   margin: 0;
   font-size: var(--text-small);
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-hero-secondary);
 }
 .dbanner a {
-  color: var(--color-brand-text);
+  color: var(--color-text-on-dark);
   font-weight: 600;
 }
 .dstart {
@@ -53,6 +53,7 @@
 }
 .dstart__bar span {
   display: block;
+  min-width: 36px;
   height: 100%;
   background: var(--color-success);
   color: var(--color-text-on-dark);
@@ -98,8 +99,8 @@
   color: var(--color-text-on-dark);
 }
 .dstart__pill--todo {
-  background: var(--status-neutral-bg);
-  color: var(--status-neutral-text);
+  background: var(--tile-violet);
+  color: var(--color-text-on-dark);
 }
 .dcards {
   display: grid;
@@ -110,27 +111,25 @@
   display: flex;
   align-items: center;
   gap: var(--space-7);
-  min-height: 84px;
+  min-height: 76px;
   padding: var(--space-7) var(--space-8);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-card);
-  color: var(--color-text);
+  color: var(--color-text-on-dark);
   text-decoration: none;
 }
+.dcard--green { background: var(--gradient-shine), var(--stat-green); }
+.dcard--red { background: var(--gradient-shine), var(--stat-red); }
+.dcard--blue { background: var(--gradient-shine), var(--stat-blue); }
+.dcard--amber { background: var(--gradient-shine), var(--stat-amber); }
 .dcard__icon {
   display: grid;
   place-items: center;
   width: 48px;
   height: 48px;
+  background: var(--color-glass);
   border-radius: var(--radius-tile);
 }
-.dcard--green .dcard__icon { background: var(--tint-mint-bg); color: var(--tint-mint-ink); }
-.dcard--red .dcard__icon { background: var(--tint-rose-bg); color: var(--tint-rose-ink); }
-.dcard--blue .dcard__icon { background: var(--tint-lavender-bg); color: var(--tint-lavender-ink); }
-.dcard--amber .dcard__icon { background: var(--tint-cream-bg); color: var(--tint-cream-ink); }
 .dcard small {
-  color: var(--color-text-secondary);
   display: block;
   font-size: var(--text-small);
 }
@@ -523,8 +522,8 @@
 }
 .mdash__fav {
   padding: var(--space-9);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
+  background: var(--gradient-hero);
+  color: var(--color-text-on-dark);
   border-radius: var(--radius-card);
 }
 .mdash__fav h2 {
@@ -536,7 +535,7 @@
 }
 .mdash__none {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-hero-secondary);
 }
 .mdash__tiles {
   display: grid;
@@ -550,8 +549,8 @@
   position: relative;
   background: var(--color-surface);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-tile);
+  border-inline-start: 4px solid var(--color-brand-bright);
 }
 .mdash__tilelink {
   display: flex;
@@ -589,13 +588,14 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-tile);
+  color: var(--color-text-on-dark);
 }
-.mdash__icon--violet { background: var(--tint-lavender-bg); color: var(--tint-lavender-ink); }
-.mdash__icon--pink { background: var(--tint-rose-bg); color: var(--tint-rose-ink); }
-.mdash__icon--cyan { background: var(--tint-sky-bg); color: var(--tint-sky-ink); }
-.mdash__icon--green { background: var(--tint-mint-bg); color: var(--tint-mint-ink); }
-.mdash__icon--orange { background: var(--tint-peach-bg); color: var(--tint-peach-ink); }
-.mdash__icon--blue { background: var(--tint-sky-bg); color: var(--tint-sky-ink); }
+.mdash__icon--violet { background: var(--tile-violet); }
+.mdash__icon--pink { background: var(--tile-pink); }
+.mdash__icon--cyan { background: var(--tile-cyan); }
+.mdash__icon--green { background: var(--tile-green); }
+.mdash__icon--orange { background: var(--tile-orange); }
+.mdash__icon--blue { background: var(--tile-blue); }
 .mdash__all {
   display: flex;
   align-items: center;

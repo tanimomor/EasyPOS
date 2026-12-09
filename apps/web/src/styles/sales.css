@@ -88,9 +88,9 @@
 /* ---------- Sales Dashboard ---------- */
 .sd__banner {
   padding: var(--space-8) var(--space-9);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-card);
+  background: var(--gradient-hero);
+  color: var(--color-text-on-dark);
+  border-radius: var(--radius-control);
   font-size: var(--text-small);
 }
 .sd__banner b {
@@ -98,8 +98,8 @@
 }
 .sd__actions {
   padding: var(--space-9);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-soft);
+  background: var(--gradient-hero);
+  color: var(--color-text-on-dark);
   border-radius: var(--radius-card);
 }
 .sd__actions h2 {
@@ -124,7 +124,6 @@
   padding: var(--space-7);
   background: var(--color-surface);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   font-size: var(--text-small);
   font-weight: 600;
@@ -160,10 +159,10 @@
   border-radius: var(--radius-card);
   border-bottom: 3px solid var(--color-border);
 }
-.sd__stat--green { border-color: var(--color-success); }
-.sd__stat--yellow { border-color: var(--status-held-bg); }
-.sd__stat--blue { border-color: var(--tint-lavender-ink); }
-.sd__stat--violet { border-color: var(--color-brand-bright); }
+.sd__stat--green { background: var(--wash-green); border-color: var(--color-success); }
+.sd__stat--yellow { background: var(--wash-yellow); border-color: var(--status-held-bg); }
+.sd__stat--blue { background: var(--wash-blue); border-color: var(--tint-lavender-ink); }
+.sd__stat--violet { background: var(--wash-peach); border-color: var(--color-brand-bright); }
 .sd__label {
   margin: 0;
   font-size: var(--text-micro);

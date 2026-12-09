@@ -1,6 +1,6 @@
 # EasyPOS design system
 
-The look comes from the Dashboard mockup: a calm warm-grey page, white rounded cards, one confident orange, a dark card for the live counters, and soft pastel cards for numbers. The mockup is saved in `docs/design/reference/` (`dashboard.png`, and `dashboard.dc.html`, whose inline styles hold the exact values). The values live as CSS variables in `apps/web/src/styles/tokens.css`. **Components use the variables, never a raw colour.**
+The look comes from the Dashboard mockup: white rounded cards, one confident orange, a dark card for the live counters, and soft pastel cards for numbers. The owner wants a colourful look: the page has a soft multi-colour wash (`--gradient-page`), banners use `--gradient-hero`, and number cards and icon tiles are filled with gradients. The mockup is saved in `docs/design/reference/` (`dashboard.png`, and `dashboard.dc.html`, whose inline styles hold the exact values). The values live as CSS variables in `apps/web/src/styles/tokens.css`. **Components use the variables, never a raw colour.**
 
 Spirit: calm, fast, premium. Numbers are the hero. One clear primary action per screen (the orange **New sale** button). Built for a person standing at a counter all day.
 
@@ -51,7 +51,7 @@ Colour is never the only signal: a status pill always has a word ("Paid", "Held"
 
 | Pattern | Look |
 |---|---|
-| **Selected chip, range button, page number** | Filled with `--color-brand` with **white** text. Never dark text or icons on an orange or dark fill. Banners, number cards and menu tiles are white cards with a thin border; colour goes only into a soft icon square (a `--tint-*-bg` with its ink). No gradient or dark blocks on a screen. A figure in text colour uses `--color-success` or `--color-brand-text`, not the chart colours. |
+| **Selected chip, range button, page number** | Filled with `--color-brand` with **white** text. Never dark text or icons on an orange or dark fill. The coloured stat cards and icon tiles (`--stat-*`, `--tile-*`, `--gradient-hero`) are dark enough for white text on every part of the gradient. A figure in text colour uses `--color-success` or `--color-brand-text`, not the chart colours. |
 | **Toast** | Top right, above everything. Every save says so here: green with a check when it worked, red with an alert mark when it did not. |
 | **Stat card** | White card, small label and a percent on one line, a 30px figure, a striped progress bar below (orange, green or yellow by meaning). |
 | **Soft number card** | A tint fill, the label in its ink, a bold figure, a small arrow button at the corner. |

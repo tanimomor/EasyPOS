@@ -55,6 +55,8 @@ Two Vercel projects from the same repository, and one Neon database.
 
 Check it: open `https://<api-project>.vercel.app/health`; it says `{"status":"ok"}` when the database answers.
 
+**Item pictures (Vercel Blob).** In the API project open **Storage**, create a **public** Blob store (or connect an existing one) and redeploy. Vercel then sets `BLOB_STORE_ID` and the API can upload. On your own computer put the store's read-write token in `apps/api/.env` as `BLOB_READ_WRITE_TOKEN`. Without either, everything works except uploading a picture. The free plan includes 1 GB and 2,000 uploads a month.
+
 **3. The web project.** Import the repository again, **Root Directory** `apps/web` (`apps/web/vercel.json` has the commands and sends every address to `index.html`). Set `VITE_API_URL` to `https://<api-project>.vercel.app/api` and deploy again after changing it (it is read when the app is built).
 
 **4. First use.** Open the web address, press **Open a shop**, then add items. Sign-in uses the shop code, email and password.

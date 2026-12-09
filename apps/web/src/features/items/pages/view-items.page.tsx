@@ -48,7 +48,15 @@ export function ViewItemsPage() {
 
   const columns: Column<Item>[] = [
     { header: '#', cell: (_i, n) => <span className="muted">{n + 1}</span> },
-    { header: 'Item Name', cell: (i) => i.name },
+    {
+      header: 'Item Name',
+      cell: (i) => (
+        <span className="item-name">
+          {i.imageUrl && <img src={i.imageUrl} alt="" loading="lazy" />}
+          {i.name}
+        </span>
+      ),
+    },
     { header: 'Item Code', cell: (i) => <span className="code">{i.code}</span> },
     { header: 'Purchase Price', cell: (i) => <span className="muted">{formatNumber(i.purchasePrice)}</span> },
     { header: 'Sales Price', cell: (i) => <span className="muted">{formatNumber(i.salesPrice)}</span> },

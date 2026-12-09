@@ -207,6 +207,18 @@ describe('Add Item', () => {
     expect(await screen.findByText(/item I100001 saved/i)).toBeInTheDocument();
   });
 
+  it('uploads the chosen picture when the item is saved, and only then', async () => {
+    const user = userEvent.setup();
+    show(<AddItemPage />, '/add-item');
+    await fill(user, 'With picture');
+    await user.click(screen.getByRole('button', { name: /more options/i }));
+    await user.upload(screen.getByLabelText('Item Picture'), new File(['png'], 'polo.png', { type: 'image/png' }));
+    expect(api.calls.some((c) => c.path === '/files/images')).toBe(false);
+    await user.click(screen.getByRole('button', { name: /submit item/i }));
+    await waitFor(() => expect(api.products[0]?.name).toBe('With picture'));
+    expect(api.products[0]?.imageUrl).toMatch(/^https:\/\/test\.public\.blob\.vercel-storage\.com\//);
+  });
+
   it('shows the server\'s words for a code that is taken', async () => {
     const user = userEvent.setup();
     show(<AddItemPage />, '/add-item');

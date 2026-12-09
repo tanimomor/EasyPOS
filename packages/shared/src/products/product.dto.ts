@@ -34,6 +34,8 @@ const productFields = {
   yard: z.boolean().default(false),
   vehicle: z.boolean().default(false),
   color: z.boolean().default(false),
+  /** An address returned by the picture upload; empty for no picture. */
+  imageUrl: z.string().max(500).default(''),
 };
 
 export const createProductSchema = z.object({ code: productCodeSchema, ...productFields });
@@ -66,6 +68,7 @@ export interface ProductDto {
   yard: boolean;
   vehicle: boolean;
   color: boolean;
+  imageUrl: string;
   /** Worked out from the stock movements; never typed in. */
   stock: number;
   /** Who entered it. */

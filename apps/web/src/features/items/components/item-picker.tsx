@@ -49,6 +49,22 @@ export function ItemPicker({
   const [searching, setSearching] = useState(false);
   const [problem, setProblem] = useState('');
   const asked = useRef(0);
+  const [open, setOpen] = useState(false);
+  const [recent, setRecent] = useState<Item[]>([]);
+  const typed = query.trim();
+
+  // The box shows the items added last before anything is typed. Asked each time it opens, so a new item is there.
+  useEffect(() => {
+    if (!open || typed) return;
+    let current = true;
+    productsApi
+      .list({ page: 1, limit: 5, flags: ['active'] })
+      .then((p) => current && setRecent(p.items))
+      .catch((err) => current && setProblem(messageOf(err)));
+    return () => {
+      current = false;
+    };
+  }, [open, typed]);
 
   // Typing waits a moment, then asks for the few best matches. An older answer never replaces a newer one.
   useEffect(() => {
@@ -88,7 +104,9 @@ export function ItemPicker({
     }
   };
 
+  const shown = typed ? results : recent;
   const pick = (item: Item) => {
+    setOpen(false);
     setQuery('');
     onSelect(item, 'search');
   };
@@ -100,13 +118,20 @@ export function ItemPicker({
       </Field>
       <Field label={searchLabel} note={searchNote} aside={searchAside}>
         {(id) => (
-          <div className="picker">
+          <div
+            className="picker"
+            onFocus={() => setOpen(true)}
+            onClick={(e) => e.target instanceof HTMLInputElement && setOpen(true)}
+            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+            onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+          >
             <SearchBox
               id={id}
               label={searchLabel}
               value={chosen || query}
               onChange={(text) => {
                 if (chosen) onUnchoose?.();
+                setOpen(true);
                 setQuery(text);
               }}
               placeholder={searchPlaceholder}
@@ -114,16 +139,18 @@ export function ItemPicker({
                 if (results.length === 1) pick(results[0]!);
               }}
             />
-            {query.trim() && (
-              <ul className="picker__list" role="listbox" aria-label="Matching items">
-                {searching && results.length === 0 && <li className="picker__note">Searching...</li>}
+            {open && (typed || recent.length > 0 || problem) && (
+              // Keeping the press from moving the focus lets a click on a row arrive before the list closes.
+              <ul className="picker__list" role="listbox" aria-label={typed ? 'Matching items' : 'Recently added items'} onMouseDown={(e) => e.preventDefault()}>
+                {!typed && <li className="picker__note">Recently added</li>}
+                {typed && searching && results.length === 0 && <li className="picker__note">Searching...</li>}
                 {problem && (
                   <li className="picker__note" role="alert">
                     {problem}
                   </li>
                 )}
-                {!searching && !problem && results.length === 0 && <li className="picker__note">No item matches</li>}
-                {results.map((i) => (
+                {typed && !searching && !problem && results.length === 0 && <li className="picker__note">No item matches</li>}
+                {shown.map((i) => (
                   <li key={i.id} role="option" aria-selected={false}>
                     <button type="button" onClick={() => pick(i)}>
                       <b>{i.name}</b>

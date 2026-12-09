@@ -147,6 +147,48 @@ export class SaleService {
     return this.getById(tenantId, id);
   }
 
+  /**
+   * Changes an order that is not billed yet. An order moved no stock and no money, so nothing has to be undone.
+   * Its number, date and the person who entered it stay.
+   */
+  async updateOrder(tenantId: string, id: string, input: CreateSaleDto): Promise<SaleDto> {
+    const { db, repository, clients, products } = this.deps;
+    const order = await this.getById(tenantId, id);
+    if (order.kind !== 'sales-order' || input.kind !== 'sales-order') throw new BadRequestError('not_an_order', 'Only a sales order can be changed');
+    if (input.lines.some((l) => l.qty <= 0)) throw new BadRequestError('bad_quantity', 'Qty must be more than zero');
+    const items = await products.snapshots(tenantId, input.lines.map((l) => l.productId));
+    const lines = toNewLines(input.lines.map((l) => ({ ...l, damageQty: 0 })), items);
+    const sums = documentTotals(false, lines, input);
+    if (sums.net < 0) throw new BadRequestError('negative_total', 'The total is below zero. Lower the discount');
+
+    await withTransaction(db, async (tx) => {
+      const customer = input.clientId ? await clients.lockForAccount(tenantId, input.clientId, tx) : null;
+      if (customer?.type === 'supplier') throw new BadRequestError('not_a_customer', `${customer.name} cannot be used here: a customer is needed`);
+      const changed = await repository.replace(
+        tenantId,
+        id,
+        STATUS['sales-order'],
+        {
+          clientId: customer?.id ?? null,
+          clientCode: customer?.code ?? '',
+          clientName: customer?.name ?? 'Cash',
+          address: customer?.address ?? '',
+          mobile: customer?.mobile ?? '',
+          remarks: input.remarks,
+          transport: input.transport,
+          others: input.others,
+          discount: input.discount,
+          total: sums.total,
+          net: sums.net,
+        },
+        lines,
+        tx,
+      );
+      if (!changed) throw new ConflictError('order_closed', `${order.invoiceNo} is already billed`);
+    });
+    return this.getById(tenantId, id);
+  }
+
   /** Takes a held sale out of the hold list and hands it back, to be finished on the screen. */
   async resume(tenantId: string, id: string): Promise<SaleDto> {
     const doc = await this.getById(tenantId, id);

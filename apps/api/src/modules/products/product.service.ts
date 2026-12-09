@@ -11,8 +11,9 @@ import type {
 } from '@easypos/shared';
 import type { Database } from '../../db/client';
 import { withTransaction, type Executor } from '../../db/transaction';
-import { ConflictError, NotFoundError } from '../../lib/errors';
+import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors';
 import { offsetOf, toPage } from '../../lib/pagination';
+import { shopFolder, type PictureStorage } from '../../lib/storage';
 import type { ItemGroupService } from '../item-groups';
 import type { StockService } from '../stock';
 import type { TenantService } from '../tenants';
@@ -27,6 +28,7 @@ export interface ProductServiceDeps {
   stock: StockService;
   users: UserService;
   tenants: TenantService;
+  storage: PictureStorage;
 }
 
 /** The code the Add Item form starts with: I and the next number after the biggest one made so far. */
@@ -63,6 +65,7 @@ export class ProductService {
   async create(tenantId: string, actorId: string, input: CreateProductDto): Promise<ProductDto> {
     const { repository, users } = this.deps;
     await this.checkGroups(tenantId, input);
+    this.checkImage(tenantId, input.imageUrl);
     if (await repository.findByCode(tenantId, input.code)) throw new ConflictError('code_taken', `The code ${input.code} is already used by another item`);
     const actor = await users.getById(tenantId, actorId);
     const row = await repository.create(tenantId, { ...input, entryBy: actor?.name ?? 'Unknown' });
@@ -71,8 +74,12 @@ export class ProductService {
 
   async update(tenantId: string, id: string, input: UpdateProductDto): Promise<ProductDto> {
     await this.checkGroups(tenantId, input);
+    this.checkImage(tenantId, input.imageUrl);
+    const before = await this.deps.repository.findById(tenantId, id);
     const row = await this.deps.repository.update(tenantId, id, input);
     if (!row) throw new NotFoundError('Item');
+    // The old picture is no use any more. The item is already saved, so failing to delete it is not an error.
+    if (before?.imageUrl && before.imageUrl !== row.imageUrl) await this.deps.storage.remove(before.imageUrl).catch(() => undefined);
     return (await this.withStock(tenantId, [row]))[0]!;
   }
 
@@ -132,6 +139,11 @@ export class ProductService {
   async codesByIds(tenantId: string, ids: string[]): Promise<Map<string, string>> {
     const rows = await this.deps.repository.findCodesByIds(tenantId, [...new Set(ids)]);
     return new Map(rows.map((r) => [r.id, r.code]));
+  }
+
+  /** An item may only show a picture that this shop uploaded. */
+  private checkImage(tenantId: string, url: string) {
+    if (url && !this.deps.storage.holds(url, shopFolder(tenantId))) throw new BadRequestError('invalid_image', 'This picture was not uploaded by your shop');
   }
 
   private async checkGroups(tenantId: string, i: { categoryId: string; departmentId: string; companyId: string; unitId: string; subcategoryId: string | null; supplierId: string | null }) {

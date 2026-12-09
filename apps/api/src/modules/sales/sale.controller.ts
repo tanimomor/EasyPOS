@@ -22,6 +22,9 @@ export class SaleController {
   create: RequestHandler = async (req, res) => {
     res.status(201).json(await this.service.create(req.tenantId!, req.auth!.userId, req.body as CreateSaleDto));
   };
+  updateOrder: RequestHandler = async (req, res) => {
+    res.json(await this.service.updateOrder(req.tenantId!, idOf(res.locals), req.body as CreateSaleDto));
+  };
   resume: RequestHandler = async (req, res) => {
     res.json(await this.service.resume(req.tenantId!, idOf(res.locals)));
   };

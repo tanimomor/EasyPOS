@@ -35,11 +35,13 @@ const queryString = (q?: Query) => {
 
 async function send(method: string, path: string, opts: Options): Promise<Response> {
   const headers: Record<string, string> = {};
-  if (opts.body !== undefined) headers['content-type'] = 'application/json';
+  // A file is sent as it is, with its own type; anything else as JSON.
+  const file = opts.body instanceof Blob ? opts.body : null;
+  if (opts.body !== undefined) headers['content-type'] = file ? file.type : 'application/json';
   const token = getAccessToken();
   if (token && !opts.anonymous) headers.authorization = `Bearer ${token}`;
   try {
-    return await fetch(`${API_BASE}${path}${queryString(opts.query)}`, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
+    return await fetch(`${API_BASE}${path}${queryString(opts.query)}`, { method, headers, body: opts.body === undefined ? undefined : (file ?? JSON.stringify(opts.body)) });
   } catch {
     throw new ApiError(0, 'network', 'Cannot reach the server. Check the internet and try again.');
   }
@@ -64,6 +66,7 @@ async function request<T>(method: string, path: string, opts: Options = {}): Pro
 export const http = {
   get: <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
   post: <T>(path: string, body?: unknown, opts?: Pick<Options, 'anonymous'>) => request<T>('POST', path, { body: body ?? {}, ...opts }),
+  upload: <T>(path: string, file: Blob) => request<T>('POST', path, { body: file }),
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, { body }),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, { body }),
   delete: <T = void>(path: string) => request<T>('DELETE', path),

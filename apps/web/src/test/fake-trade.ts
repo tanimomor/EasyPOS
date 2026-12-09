@@ -54,6 +54,7 @@ export function fakeTrade(products: ProductDto[], json: Json, err: Err): FakeTra
     doc('sale', 'Kasem', 2),
     doc('sale', '', 1),
     doc('sale', '', 1, { delivered: true }),
+    doc('sales-order', 'Kasem', 2),
   );
 
   const page = <T,>(items: T[], q: URLSearchParams) => {
@@ -126,6 +127,10 @@ export function fakeTrade(products: ProductDto[], json: Json, err: Err): FakeTra
       else d.delivered = true;
       return json(200, d);
     }
+    if (method === 'GET' && part) {
+      const d = mine.find((x) => x.id === part);
+      return d ? json(200, d) : err(404, 'not_found', 'Document not found');
+    }
     if (method === 'GET') {
       const status = q.get('status');
       const rows = mine.filter(
@@ -147,12 +152,17 @@ export function fakeTrade(products: ProductDto[], json: Json, err: Err): FakeTra
     const due = order ? 0 : sums.net - cash;
     if (kind === 'sale' && !body.hold && due > 0 && !c) return err(400, 'needs_customer', 'An amount left due needs a customer. Choose one, or settle the full amount');
     const saved = doc(kind, c?.name ?? '', 1, {
-      ...sums, cash, due, date: isoDate(), status: body.hold ? 'Hold' : order ? 'Pending' : 'Complete',
+      ...sums, cash, due, remarks: String(body.remarks ?? ''), date: isoDate(), status: body.hold ? 'Hold' : order ? 'Pending' : 'Complete',
       lines: lines.map((l) => {
         const p = products.find((x) => x.id === l.productId)!;
         return { ...l, code: p.code, name: p.name, unit: 'Pcs', category: 'Shirt', retailPrice: 0, wholesalePrice: 0, note: '' };
       }),
     });
+    if (method === 'PUT') {
+      const at = docs.findIndex((x) => x.id === part);
+      docs[at] = { ...saved, id: docs[at]!.id, invoiceNo: docs[at]!.invoiceNo };
+      return json(200, docs[at]);
+    }
     docs.unshift(saved);
     return json(201, saved);
   };

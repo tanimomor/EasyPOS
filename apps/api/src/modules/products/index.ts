@@ -1,4 +1,5 @@
 import type { Database } from '../../db/client';
+import type { PictureStorage } from '../../lib/storage';
 import type { ItemGroupService } from '../item-groups';
 import type { StockService } from '../stock';
 import type { TenantService } from '../tenants';
@@ -16,6 +17,7 @@ export interface ProductModuleDeps {
   stock: StockService;
   users: UserService;
   tenants: TenantService;
+  storage: PictureStorage;
 }
 
 export const createProductService = (deps: ProductModuleDeps) => new ProductService({ ...deps, repository: new DrizzleProductRepository(deps.db) });

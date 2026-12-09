@@ -1,4 +1,4 @@
-import { CircleCheck, DollarSign } from 'lucide-react';
+import { CircleCheck, DollarSign, Pencil } from 'lucide-react';
 import { ArrowLeft } from 'lucide-react';
 import { ButtonLink, Button } from '@/shared/ui/button';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
@@ -15,6 +15,8 @@ export const SalesOrderListPage = () => (
     addTo="/sales/order"
     placeholder="Ino / Name / Mobile"
     columns={[col.index(), col.text('Name', (d) => d.clientName), col.date(), col.ref(), col.muted('Address', (d) => d.address), col.muted('Mobile', (d) => d.mobile), col.money('Total', (d) => d.total), col.status(), col.entry()]}
+    // A billed order is already a sale, so only a pending one can be changed.
+    rowActions={(d) => d.status === 'Pending' && <ButtonLink small to={`/sales/order?edit=${d.id}`} icon={<Pencil size={16} />} aria-label={`Edit ${d.invoiceNo}`} />}
   />
 );
 

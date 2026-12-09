@@ -62,8 +62,7 @@ export function PurchasePage() {
           fields={['stock', 'qty', 'price', 'amount', 'billingPrice', 'billingAmount', 'rs', 'ws', 'discountItems', 'code']}
           priceFrom="purchase"
           priceLabel="Purchase Price"
-          onAdd={e.add}
-          onCut={e.cut}
+          entry={e}
         />
         <LinesTable kind="purchase" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'price', 'amount', 'billingPrice', 'billingAmount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Purchase Price" />
         <section className="card">

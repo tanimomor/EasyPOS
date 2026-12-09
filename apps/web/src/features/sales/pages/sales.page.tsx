@@ -131,8 +131,7 @@ export function SalesPage() {
           priceLabel="Price"
           returnMode={returning}
           apiRef={api}
-          onAdd={e.add}
-          onCut={e.cut}
+          entry={e}
         />
         <LinesTable kind="sale" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'price', 'discount', 'afterDis', 'amount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Price" />
         <section className="card">

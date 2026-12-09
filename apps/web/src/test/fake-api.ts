@@ -54,7 +54,7 @@ export function installFakeApi(): FakeApi {
   const groups: ItemGroupDto[] = GROUPS.map(([kind, name]) => ({ id: id('g'), kind, name, parentId: null, createdAt: new Date().toISOString() }));
   const gid = (kind: string, name: string) => groups.find((g) => g.kind === kind && g.name === name)!.id;
   groups.push({ id: id('g'), kind: 'subcategory', name: 'Lycra', parentId: groups.find((g) => g.kind === 'category' && g.name === 'Shirt')!.id, createdAt: new Date().toISOString() });
-  const flags = { active: true, expireDate: false, boxOrPack: false, warranty: false, nonCountStock: false, imei: false, yard: false, vehicle: false, color: false };
+  const flags = { active: true, expireDate: false, boxOrPack: false, warranty: false, nonCountStock: false, imei: false, yard: false, vehicle: false, color: false, imageUrl: '' };
   const products: ProductDto[] = ITEMS.map(([code, name, purchase, sales, category, department, company, stock]) => ({
     id: id('p'), code, name, description: '',
     categoryId: gid('category', category), departmentId: gid('department', department), companyId: gid('company', company), unitId: gid('unit', 'Pcs'), subcategoryId: null, supplierId: null,
@@ -229,6 +229,7 @@ export function installFakeApi(): FakeApi {
       }
       return json(200, api.labelDesign ?? { lines: { department: false, branch: true, name: true, price: true, footer: false }, fontSize: { department: 6, branch: 12, name: 12, price: 10, code: 8, footer: 10 }, branchName: 'Rahim Electronics' });
     }
+    if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });
     const traded = api.trade.handle(method, path, q, body);
     if (traded) return traded;
     return err(404, 'route_not_found', `No such route ${method} ${path}`);
@@ -248,7 +249,7 @@ export function installFakeApi(): FakeApi {
       const url = new URL(String(input), 'http://localhost');
       const path = url.pathname.replace(/^\/api/, '');
       const method = init?.method ?? 'GET';
-      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : {};
       api.calls.push({ method, path, body });
       const failure = failures.findIndex((f) => path.includes(f.part));
       if (failure >= 0) {

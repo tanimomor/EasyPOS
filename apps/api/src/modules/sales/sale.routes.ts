@@ -18,6 +18,7 @@ export function saleRoutes({ controller, authenticate }: { controller: SaleContr
   router.get('/next-invoice', read, validateQuery(saleKindQuerySchema), controller.nextInvoice);
   router.get('/summary', read, controller.summary);
   router.get('/:id', read, validateParams(idParams), controller.getById);
+  router.put('/:id', write, validateParams(idParams), validateBody(createSaleSchema), controller.updateOrder);
   router.post('/:id/resume', write, validateParams(idParams), controller.resume);
   router.post('/:id/deliver', write, validateParams(idParams), controller.deliver);
   return router;

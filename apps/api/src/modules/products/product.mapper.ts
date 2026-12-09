@@ -24,6 +24,7 @@ export const toProductDto = (row: ProductRow, stock: number): ProductDto => ({
   yard: row.yard,
   vehicle: row.vehicle,
   color: row.color,
+  imageUrl: row.imageUrl,
   stock,
   entry: row.entryBy,
   createdAt: row.createdAt.toISOString(),

@@ -22,6 +22,25 @@ const setup = async () => {
 };
 
 describe('sales', () => {
+  it('changes an order until it is billed, keeping its number', async () => {
+    const s = await setup();
+    const put = (id: string, body: Record<string, unknown>) => request(t.app).put(`/api/sales/${id}`).set(bearer(s.token)).send(body);
+    const order = (await post(s.token, s.body({ kind: 'sales-order', clientId: s.customer.id, cash: 0 })).expect(201)).body;
+
+    const changed = (await put(order.id, s.body({ kind: 'sales-order', clientId: s.customer.id, lines: [s.line(3)], remarks: 'Friday' })).expect(200)).body;
+    expect(changed).toMatchObject({ id: order.id, invoiceNo: order.invoiceNo, total: 375000, cash: 0, due: 0, status: 'Pending', remarks: 'Friday' });
+    expect(changed.lines).toHaveLength(1);
+    expect(await stockOf(t.app, s.token, s.polo.id)).toBe(0);
+    expect(await balanceOf(t.app, s.token, s.customer.id)).toBe(0);
+
+    const sale = (await post(s.token, s.body({ clientId: s.customer.id, orderId: order.id })).expect(201)).body;
+    await put(order.id, s.body({ kind: 'sales-order', clientId: s.customer.id })).expect(409);
+    await put(sale.id, s.body({ kind: 'sales-order' })).expect(400);
+
+    const other = await openShop(t.app, { shopName: 'Other Shop', shopCode: 'other', email: 'other@example.com' });
+    await request(t.app).put(`/api/sales/${order.id}`).set(bearer(other.token)).send(s.body({ kind: 'sales-order' })).expect(404);
+  });
+
   it('takes stock out and writes the money on the account', async () => {
     const s = await setup();
     const res = await post(s.token, s.body({ clientId: s.customer.id, lines: [s.line(2, { discount: 5000 })], cash: 100000, employee: 'Amzad', payMode: 'Card' })).expect(201);

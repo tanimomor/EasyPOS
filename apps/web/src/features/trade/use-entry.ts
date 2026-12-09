@@ -46,7 +46,11 @@ export function useEntry(kind: DocKind) {
   const cash = auto ? pre.net : cashInput;
   const totals = totalsOf(kind, lines, { transport, others, discount, cash });
 
-  const add = (line: Line) => setLines((l) => [...l, line]);
+  /** Adds a row, or puts it in place of the row with the same key (a row that was brought back to be changed). */
+  const add = (line: Line) => {
+    setLines((l) => (l.some((x) => x.key === line.key) ? l.map((x) => (x.key === line.key ? line : x)) : [...l, line]));
+    setSelected('');
+  };
   const cut = () => {
     if (!selected) return toastError('Click a row in the list first, then press Cut.');
     setLines((l) => l.filter((x) => x.key !== selected));
@@ -76,8 +80,8 @@ export function useEntry(kind: DocKind) {
     ...extra,
   });
 
-  /** Save the document. On success the screen is emptied for the next one and the saved document is returned. */
-  const save = async (extra: Parameters<typeof draft>[0]): Promise<Doc | null> => {
+  /** Save the document. On success the screen is emptied for the next one and the saved document is returned. `replaceId` writes over that document. */
+  const save = async (extra: Parameters<typeof draft>[0], replaceId?: string): Promise<Doc | null> => {
     // A second press while the first is on its way must not make a second invoice.
     if (saving.current) return null;
     if (lines.length === 0) {
@@ -86,7 +90,7 @@ export function useEntry(kind: DocKind) {
     }
     saving.current = true;
     try {
-      const doc = await tradeApi.create(draft(extra));
+      const doc = await (replaceId ? tradeApi.update(replaceId, draft(extra)) : tradeApi.create(draft(extra)));
       toast(`${KIND_TITLE[kind]} ${doc.invoiceNo} ${doc.status === 'Hold' ? 'put on hold' : 'saved'}.`);
       reset();
       setVersion((v) => v + 1);

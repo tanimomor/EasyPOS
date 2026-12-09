@@ -64,6 +64,23 @@ const lineBody = (l: Line) => ({
   note: l.note,
 });
 
+const bodyOf = (d: DocDraft) => {
+  const common = {
+    kind: d.kind,
+    lines: d.lines.map(lineBody),
+    remarks: d.remarks,
+    transport: toPoisha(d.transport),
+    others: toPoisha(d.others),
+    discount: toPoisha(d.discount),
+    cash: toPoisha(d.cash),
+    orderId: d.orderId || null,
+    refId: d.refId || null,
+  };
+  return isPurchase(d.kind)
+    ? { ...common, clientId: d.clientId }
+    : { ...common, clientId: d.clientId || null, employee: d.employee, payMode: d.payMode ?? 'Cash', hold: d.hold ?? false };
+};
+
 export interface DocQuery {
   page: number;
   limit: number;
@@ -80,24 +97,11 @@ export const tradeApi = {
     return { ...p, items: p.items.map(docOf) };
   },
   nextInvoice: async (kind: DocKind) => (await http.get<NextInvoiceDto>(`${base(kind)}/next-invoice`, { kind })).invoiceNo,
+  get: async (kind: DocKind, id: string) => docOf(await http.get<DocumentDto>(`${base(kind)}/${id}`)),
   /** The server works out every sum and moves the stock and the money; only what was entered is sent. */
-  create: async (d: DocDraft) => {
-    const common = {
-      kind: d.kind,
-      lines: d.lines.map(lineBody),
-      remarks: d.remarks,
-      transport: toPoisha(d.transport),
-      others: toPoisha(d.others),
-      discount: toPoisha(d.discount),
-      cash: toPoisha(d.cash),
-      orderId: d.orderId || null,
-      refId: d.refId || null,
-    };
-    const body = isPurchase(d.kind)
-      ? { ...common, clientId: d.clientId }
-      : { ...common, clientId: d.clientId || null, employee: d.employee, payMode: d.payMode ?? 'Cash', hold: d.hold ?? false };
-    return docOf(await http.post<DocumentDto>(base(d.kind), body));
-  },
+  create: async (d: DocDraft) => docOf(await http.post<DocumentDto>(base(d.kind), bodyOf(d))),
+  /** Writes over a sales order that is not billed yet. */
+  update: async (id: string, d: DocDraft) => docOf(await http.put<DocumentDto>(`${base(d.kind)}/${id}`, bodyOf(d))),
   /** Take a held sale out of the hold list, so it can be finished. */
   resume: async (id: string) => docOf(await http.post<DocumentDto>(`/sales/${id}/resume`)),
   deliver: async (id: string) => docOf(await http.post<DocumentDto>(`/sales/${id}/deliver`)),

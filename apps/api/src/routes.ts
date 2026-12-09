@@ -3,11 +3,13 @@ import type { Config } from './config/env';
 import type { Database } from './db/client';
 import type { Clock } from './lib/clock';
 import type { Logger } from './lib/logger';
+import { createBlobStorage, type PictureStorage } from './lib/storage';
 import { authenticate } from './middleware/authenticate';
 import { authRateLimit } from './middleware/rate-limit';
 import { authRoutes, createAuthController } from './modules/auth';
 import { clientRoutes, createClientController, createClientService } from './modules/clients';
 import { createDiscountController, discountRoutes } from './modules/discounts';
+import { createFileController, fileRoutes } from './modules/files';
 import { createImeiController, createImeiService, imeiRoutes } from './modules/imeis';
 import { createItemGroupController, createItemGroupService, itemGroupRoutes } from './modules/item-groups';
 import { createProductController, createProductService, productRoutes, type ProductService } from './modules/products';
@@ -24,10 +26,13 @@ export interface AppDeps {
   db: Database;
   logger: Logger;
   clock: Clock;
+  /** Tests give their own; otherwise Vercel Blob. */
+  storage?: PictureStorage;
 }
 
 /** Where the parts are put together: each module's service gets its repository here, once. */
-export function buildRouter({ config, db, clock }: AppDeps): Router {
+export function buildRouter({ config, db, clock, storage: given }: AppDeps): Router {
+  const storage = given ?? createBlobStorage(Boolean(config.BLOB_STORE_ID || config.BLOB_READ_WRITE_TOKEN));
   const tenants = createTenantService(db);
   const users = createUserService(db);
   const stock = createStockService(db);
@@ -37,7 +42,7 @@ export function buildRouter({ config, db, clock }: AppDeps): Router {
   // The group service is given a question to ask, so neither module imports the other's internals.
   let products!: ProductService;
   const groups = createItemGroupService(db, (tenantId, groupId) => products.isGroupUsed(tenantId, groupId));
-  products = createProductService({ db, groups, stock, users, tenants });
+  products = createProductService({ db, groups, stock, users, tenants, storage });
 
   const clients = createClientService({ db, users, clock });
 
@@ -53,5 +58,6 @@ export function buildRouter({ config, db, clock }: AppDeps): Router {
   router.use('/clients', clientRoutes({ controller: createClientController(clients), authenticate: requireSignIn }));
   router.use('/purchases', purchaseRoutes({ controller: createPurchaseController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
   router.use('/sales', saleRoutes({ controller: createSaleController({ db, clients, products, stock, users, clock }), authenticate: requireSignIn }));
+  router.use('/files', fileRoutes({ controller: createFileController(storage), authenticate: requireSignIn }));
   return router;
 }

@@ -6,6 +6,8 @@ import { Field, NumberInput, TextInput } from '@/shared/ui/field';
 import { toastError } from '@/shared/ui/toast';
 import { lineAmount, lineBilling } from '../calc';
 import type { DocKind, Line } from '../types';
+import type { Entry } from '../use-entry';
+import { useRowEdit } from '../use-row-edit';
 
 export type EntryField = 'stock' | 'qty' | 'damage' | 'price' | 'amount' | 'billingPrice' | 'billingAmount' | 'rs' | 'ws' | 'discountItems' | 'code' | 'disc' | 'note';
 
@@ -14,8 +16,8 @@ interface Props {
   fields: EntryField[];
   priceFrom: 'purchase' | 'sales' | 'wholesale';
   priceLabel: string;
-  onAdd: (line: Line) => void;
-  onCut: () => void;
+  /** The invoice being entered: rows are added to it, and its chosen row is changed here. */
+  entry: Pick<Entry, 'lines' | 'selected' | 'setSelected' | 'add' | 'cut'>;
   /** Buttons after Add and Cut, like "Return". */
   extraButtons?: ReactNode;
   /** A return: the row is added with a negative qty, so it takes from the total. */
@@ -33,7 +35,7 @@ const unitPrice = (item: Item, from: Props['priceFrom']) => (from === 'purchase'
 let lineKey = 1;
 
 /** The strip above every invoice list: find an item, fill its numbers, press Add (or Cut to take the chosen row out). */
-export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCut, extraButtons, returnMode, apiRef }: Props) {
+export function LineEntryForm({ kind, fields, priceFrom, priceLabel, entry, extraButtons, returnMode, apiRef }: Props) {
   const { units, categories } = useGroups();
   const [item, setItem] = useState<Item | null>(null);
   const [qty, setQty] = useState(0);
@@ -45,7 +47,36 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
   const [disc, setDisc] = useState(0);
   const [note, setNote] = useState('');
 
+  const clear = () => {
+    setItem(null);
+    setQty(0);
+    setDamage(0);
+    setPrice(0);
+    setBilling(0);
+    setRs(0);
+    setWs(0);
+    setDisc(0);
+    setNote('');
+  };
+
+  const { editing, stop } = useRowEdit(
+    entry,
+    (line, i) => {
+      setItem(i);
+      setQty(Math.abs(line.qty));
+      setDamage(line.damageQty);
+      setPrice(line.price);
+      setBilling(line.billingPrice);
+      setRs(line.rsPrice);
+      setWs(line.wsPrice);
+      setDisc(line.discount);
+      setNote(line.note);
+    },
+    clear,
+  );
+
   const choose = (i: Item, how: 'scan' | 'search') => {
+    stop();
     setItem(i);
     const p = unitPrice(i, priceFrom);
     setPrice(p);
@@ -74,14 +105,16 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
     const hasDamage = fields.includes('damage');
     if (!(qty > 0 || (hasDamage && damage > 0))) return toastError('Qty must be more than zero.');
     if (price < 0 || disc < 0 || disc > price) return toastError('Check the price and the discount.');
-    onAdd({
-      key: `l${lineKey++}`,
+    // A row that was a return stays one.
+    const back = returnMode || (editing !== undefined && editing.qty < 0);
+    entry.add({
+      key: editing?.key ?? `l${lineKey++}`,
       itemId: item.id,
       code: item.code,
       name: item.name,
       unit: nameOf(units, item.unitId),
       category: nameOf(categories, item.categoryId),
-      qty: returnMode ? -Math.abs(qty) : qty,
+      qty: back ? -Math.abs(qty) : qty,
       damageQty: damage,
       price,
       discount: disc,
@@ -90,15 +123,7 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
       wsPrice: ws,
       note,
     });
-    setItem(null);
-    setQty(0);
-    setDamage(0);
-    setPrice(0);
-    setBilling(0);
-    setRs(0);
-    setWs(0);
-    setDisc(0);
-    setNote('');
+    clear();
   };
 
   const money = (label: string, value: number, set?: (n: number) => void, opts: { disabled?: boolean } = {}) => (
@@ -147,6 +172,11 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
       <div className="card__body stack">
         <ItemPicker
           onSelect={choose}
+          chosen={item?.name}
+          onUnchoose={() => {
+            stop();
+            setItem(null);
+          }}
           searchAside={
             <a className="btn btn--brand-outline btn--sm" href="/inventory/item/add-item" target="_blank" rel="noreferrer">
               + Add New
@@ -154,12 +184,16 @@ export function LineEntryForm({ kind, fields, priceFrom, priceLabel, onAdd, onCu
           }
           extra={<Field label="Stock">{(id) => <TextInput id={id} readOnly disabled value={item ? String(item.stock) : '0'} />}</Field>}
         />
-        <div className="grid grid--4 trade__fields">{fields.filter((f) => f !== 'stock').map((f) => render[f]())}</div>
+        <div className="grid grid--4 trade__fields">
+          {item && !fields.includes('code') && <Field label="Item Code">{(id) => <TextInput id={id} readOnly value={item.code} />}</Field>}
+          {item && <Field label="Item Name">{(id) => <TextInput id={id} readOnly value={item.name} />}</Field>}
+          {fields.filter((f) => f !== 'stock').map((f) => render[f]())}
+        </div>
         <div className="row">
           <Button variant="brand-outline" icon={<CirclePlus size={16} />} onClick={add}>
-            Add
+            {editing ? 'Update' : 'Add'}
           </Button>
-          <Button variant="dark" icon={<Scissors size={16} />} onClick={onCut}>
+          <Button variant="dark" icon={<Scissors size={16} />} onClick={entry.cut}>
             Cut
           </Button>
           {extraButtons}

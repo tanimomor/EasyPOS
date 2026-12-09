@@ -10,6 +10,7 @@ export function DocViewModal({ doc, onClose }: { doc: Doc; onClose: () => void }
   return (
     <Modal
       title={doc.invoiceNo}
+      wide
       onClose={onClose}
       footer={
         <>

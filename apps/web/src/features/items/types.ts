@@ -27,6 +27,8 @@ export interface Item {
   purchasePrice: number;
   salesPrice: number;
   wholesalePrice: number;
+  /** Empty when there is no picture. */
+  imageUrl: string;
   /** Worked out by the server from the stock movements. */
   stock: number;
   active: boolean;
@@ -67,6 +69,7 @@ export interface ItemDraft {
   yard: boolean;
   vehicle: boolean;
   color: boolean;
+  imageUrl: string;
 }
 
 export type LabelDesign = LabelDesignDto;

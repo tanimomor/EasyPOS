@@ -31,6 +31,8 @@ export const products = pgTable(
     yard: boolean('yard').notNull().default(false),
     vehicle: boolean('vehicle').notNull().default(false),
     color: boolean('color').notNull().default(false),
+    /** The public address of the picture; empty when there is none. */
+    imageUrl: text('image_url').notNull().default(''),
     entryBy: text('entry_by').notNull(),
     ...timestamps(),
   },

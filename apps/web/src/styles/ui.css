@@ -521,6 +521,15 @@
 .modal {
   width: min(440px, 100%);
 }
+.modal--wide {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  max-height: calc(100vh - 2 * var(--space-8));
+}
+.modal--wide > .card__body {
+  overflow: auto;
+}
 .modal__foot {
   display: flex;
   justify-content: flex-end;

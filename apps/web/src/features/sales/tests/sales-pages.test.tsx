@@ -10,6 +10,9 @@ import { PosPage } from '../pages/pos.page';
 import { SalesDashboardPage } from '../pages/sales-dashboard.page';
 import { DeliveredListPage, SalesDeliveryPage, SalesListPage } from '../pages/sales-lists.page';
 import { SalesPage } from '../pages/sales.page';
+import { SalesOrderPage } from '../pages/sales-order.page';
+import { allDates, show as showAt } from '@/test/render';
+import { isoDate } from '@/shared/lib/format';
 
 const show = (ui: React.ReactElement) =>
   render(
@@ -58,6 +61,20 @@ describe('POS', () => {
     expect(netTotal()).toBe('3,750.00');
     expect(screen.queryByLabelText(/^item code/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Search Item')).toHaveValue('');
+  });
+
+  it('a row chosen in the list comes back to be changed, and Update changes that row only', async () => {
+    const user = userEvent.setup();
+    show(<PosPage />);
+    await scan(user, '1,250.00');
+    await user.click(screen.getByRole('cell', { name: 'T Shirt Polo' }));
+    await waitFor(() => expect(screen.getByLabelText('Qty')).toHaveValue(1));
+    await user.clear(screen.getByLabelText('Qty'));
+    await user.type(screen.getByLabelText('Qty'), '4');
+    await user.click(screen.getByRole('button', { name: /update item/i }));
+    expect(netTotal()).toBe('5,000.00');
+    expect(screen.getAllByRole('cell', { name: 'T Shirt Polo' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /add item/i })).toBeInTheDocument();
   });
 
   it('Hold parks the sale and it shows in the hold list, where it can be brought back', async () => {
@@ -118,8 +135,12 @@ describe('Sales entry', () => {
 });
 
 describe('Sales lists', () => {
-  it('Sales List shows the completed sales', async () => {
+  it('Sales List opens on today, and shows the older sales when the dates are emptied', async () => {
+    const user = userEvent.setup();
     show(<SalesListPage />);
+    expect(screen.getByLabelText('From Date')).toHaveValue(isoDate());
+    expect(screen.getByLabelText('To Date')).toHaveValue(isoDate());
+    await allDates(user);
     expect((await screen.findAllByText('Complete')).length).toBe(3);
   });
 
@@ -135,6 +156,22 @@ describe('Sales lists', () => {
   it('Delivered List has its status column', async () => {
     show(<DeliveredListPage />);
     expect(await screen.findByText('Delivered', { selector: 'span' })).toBeInTheDocument();
+  });
+});
+
+describe('Sales order edit', () => {
+  it('brings a saved order back into the form, and Update writes over it', async () => {
+    const user = userEvent.setup();
+    const order = api.trade.docs.find((d) => d.kind === 'sales-order')!;
+    const { id, invoiceNo } = order;
+    const count = api.trade.docs.length;
+    showAt(<SalesOrderPage />, `/sales/order?edit=${id}`);
+    expect(await screen.findByRole('cell', { name: 'T Shirt Polo' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Qty of Item')).toHaveValue('2');
+    await user.type(screen.getByLabelText('Remarks'), 'Friday');
+    await user.click(screen.getByRole('button', { name: /update order/i }));
+    await waitFor(() => expect(api.trade.docs.find((d) => d.id === id)).toMatchObject({ invoiceNo, remarks: 'Friday', clientName: 'Kasem' }));
+    expect(api.trade.docs).toHaveLength(count);
   });
 });
 

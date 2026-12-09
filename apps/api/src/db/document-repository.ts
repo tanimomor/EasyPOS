@@ -39,6 +39,8 @@ export interface DocumentRepository<K extends string = string> {
   /** The next number of this kind. Inside a transaction it is held until the end, so two counters never get the same one. */
   nextSeq(tenantId: string, kind: K, tx?: Executor): Promise<number>;
   create(tenantId: string, data: NewDocument<K>, lines: NewLine[], tx: Executor): Promise<DocumentRow<K>>;
+  /** Writes new header values and rows over a document, only while its status is still `status`. False when it is not. */
+  replace(tenantId: string, id: string, status: string, data: Partial<NewDocument<K>>, lines: NewLine[], tx: Executor): Promise<boolean>;
   /** Changes the status only if it is still `from`. False when it was not. */
   moveStatus(tenantId: string, id: string, from: string, to: string, tx?: Executor): Promise<boolean>;
   totalsByDay(tenantId: string, kinds: K[], tx?: Executor): Promise<Array<{ date: string; kind: K; count: number; net: number }>>;
@@ -96,6 +98,15 @@ export class DrizzleDocumentRepository<K extends string> implements DocumentRepo
     const doc = row as DocumentRow<K>;
     await tx.insert(this.lines).values(lines.map((l) => ({ ...l, tenantId, documentId: doc.id })));
     return doc;
+  }
+
+  async replace(tenantId: string, id: string, status: string, data: Partial<NewDocument<K>>, lines: NewLine[], tx: Executor) {
+    const t = this.documents;
+    const rows = await tx.update(t).set(data).where(and(eq(t.tenantId, tenantId), eq(t.id, id), eq(t.status, status))).returning();
+    if (rows.length === 0) return false;
+    await tx.delete(this.lines).where(and(eq(this.lines.tenantId, tenantId), eq(this.lines.documentId, id)));
+    await tx.insert(this.lines).values(lines.map((l) => ({ ...l, tenantId, documentId: id })));
+    return true;
   }
 
   async moveStatus(tenantId: string, id: string, from: string, to: string, tx: Executor = this.db) {

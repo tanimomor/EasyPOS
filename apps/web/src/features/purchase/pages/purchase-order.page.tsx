@@ -29,7 +29,7 @@ export function PurchaseOrderPage() {
       <div className="stack">
         <InvoiceDetails invoiceNo={e.invoiceNo} date={e.date} defaultOpen={false} />
         <PartyBlock kind="supplier" client={client} onChange={setClient} />
-        <LineEntryForm kind="purchase-order" fields={['qty', 'price']} priceFrom="purchase" priceLabel="Purchase Price" onAdd={e.add} onCut={e.cut} />
+        <LineEntryForm kind="purchase-order" fields={['qty', 'price']} priceFrom="purchase" priceLabel="Purchase Price" entry={e} />
         <LinesTable kind="purchase-order" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'price', 'amount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Purchase Price" amountHeader="Total Amount" />
         <section className="card">
           <div className="card__body stack">

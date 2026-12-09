@@ -15,6 +15,9 @@ const schema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).default(30),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.string().default('info'),
+  // Picture storage (Vercel Blob). Vercel sets BLOB_STORE_ID when a store is connected; elsewhere give the token.
+  BLOB_STORE_ID: z.string().optional(),
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
   RATE_LIMIT_DISABLED: bool.default(false),
 });
 

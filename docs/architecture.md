@@ -142,7 +142,11 @@ All routes are under `/api/sales`, with `sale.read` / `sale.create`.
 | `POST /:id/resume` | hands a held sale back and removes it from the hold list |
 | `POST /:id/deliver` | marks a sale delivered, once |
 
-A sale takes stock out (stock may go below zero) and writes the money on the customer's account. An amount left due needs a customer, and a sale may not take the customer past the credit limit; the customer's row is locked while this is checked. A row with a negative qty is a piece taken back at the counter; the whole total may not go below zero. A sales return puts only the good pieces back in stock. An order turns `Billed` once a sale is made from it.
+A sale takes stock out (stock may go below zero) and writes the money on the customer's account. An amount left due needs a customer, and a sale may not take the customer past the credit limit; the customer's row is locked while this is checked. A row with a negative qty is a piece taken back at the counter; the whole total may not go below zero. A sales return puts only the good pieces back in stock. An order turns `Billed` once a sale is made from it; until then `PUT /:id` writes over it (it moved no stock and no money), keeping its number and date.
+
+## Pictures
+
+`POST /api/files/images` (`product.write`) takes one JPG, PNG or WEBP of up to 4 MB as the request body, checks the bytes really are a picture, saves it under `shops/<tenant>/` in Vercel Blob (`lib/storage.ts`) and returns its public address. An item keeps that address in `imageUrl`; the server accepts only an address in the shop's own folder, and deletes the old picture when an item's picture changes. The web app makes a picture smaller (800px) before sending it. A picture's address is public to whoever has it.
 
 ## Tenant data
 

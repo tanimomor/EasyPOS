@@ -30,6 +30,9 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
     } else if ((err as { type?: string } | null)?.type === 'entity.parse.failed') {
       status = 400;
       body = { code: 'invalid_json', message: 'The request body is not valid JSON' };
+    } else if ((err as { type?: string } | null)?.type === 'entity.too.large') {
+      status = 413;
+      body = { code: 'too_large', message: 'The file is too big' };
     } else if (isUniqueViolation(err)) {
       status = 409;
       body = { code: 'duplicate', message: 'A record with these details already exists' };

@@ -1,7 +1,7 @@
 import { Eye, Plus, Printer } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { usePaged } from '@/shared/lib/use-paged';
-import { formatDate, formatFixed } from '@/shared/lib/format';
+import { formatDate, formatFixed, isoDate } from '@/shared/lib/format';
 import { Button, ButtonLink } from '@/shared/ui/button';
 import { DataTable, type Column } from '@/shared/ui/data-table';
 import { ListFilters } from '@/shared/ui/list-filters';
@@ -64,7 +64,9 @@ interface Props {
 
 /** A saved-documents list: the search card, the table, and View / Print on each row. */
 export function DocListPage({ kind, title, description, brandTitle, breadcrumb, addLabel, addTo, placeholder, submitLabel, showAll, reset, dates = true, or, columns, only, rowActions, header, noFilters, noView, action, badges }: Props) {
-  const [range, setDates] = useState({ from: '', to: '' });
+  // A list opens on today's documents. A list of work still waiting (Show All) opens on everything.
+  const [today] = useState(() => (dates && !noFilters && !showAll ? isoDate() : ''));
+  const [range, setDates] = useState({ from: today, to: today });
   const [viewing, setViewing] = useState<Doc | null>(null);
   const [all, setAll] = useState(0);
   const list = usePaged(
@@ -104,7 +106,7 @@ export function DocListPage({ kind, title, description, brandTitle, breadcrumb, 
       />
       <div className="stack">
         {!noFilters && (
-          <ListFilters placeholder={placeholder} dates={dates} or={or} submitLabel={submitLabel} reset={reset} showAll={showAll} onApply={(a) => { setDates({ from: a.from, to: a.to }); list.setSearch(a.text, true); }}>
+          <ListFilters initial={{ text: '', from: today, to: today }} placeholder={placeholder} dates={dates} or={or} submitLabel={submitLabel} reset={reset} showAll={showAll} onApply={(a) => { setDates(or && a.text ? { from: '', to: '' } : { from: a.from, to: a.to }); list.setSearch(a.text, true); }}>
             {header}
             {badges?.(list.rows.length, all)}
           </ListFilters>

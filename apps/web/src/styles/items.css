@@ -110,7 +110,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-tile);
-  max-height: 280px;
+  max-height: 340px;
   overflow: auto;
 }
 .picker__list button {
@@ -353,4 +353,45 @@
   padding: var(--space-5) var(--space-6);
   color: var(--color-text-secondary);
   font-size: var(--text-small);
+}
+
+/* ---------- item pictures ---------- */
+.picture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-7);
+  margin-top: var(--space-6);
+}
+.picture__preview {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-tile);
+  object-fit: cover;
+}
+.picture__preview--empty {
+  padding: var(--space-4);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  text-align: center;
+  word-break: break-word;
+}
+.picture__input {
+  padding-block: var(--space-5);
+}
+.item-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.item-name img {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-small);
+  object-fit: cover;
 }

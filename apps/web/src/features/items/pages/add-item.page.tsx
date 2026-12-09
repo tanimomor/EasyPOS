@@ -7,9 +7,10 @@ import { Card } from '@/shared/ui/card';
 import { Check, Field, NumberInput, Select, TextInput } from '@/shared/ui/field';
 import { GuideButtons } from '@/shared/ui/page-header';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
+import { PictureField } from '../components/picture-field';
 import { QuickAddModal } from '../components/quick-add-modal';
 import { nameOf, useGroups } from '../groups-store';
-import { productsApi } from '../items-api';
+import { productsApi, uploadPicture } from '../items-api';
 import { useLabelDesignStore } from '../label-design-store';
 import { printRoll } from '../label';
 import type { Item, ItemDraft, NamedKind } from '../types';
@@ -48,12 +49,13 @@ const blank = (code: string): ItemDraft => ({
   yard: false,
   vehicle: false,
   color: false,
+  imageUrl: '',
 });
 
 const draftOf = (i: Item): ItemDraft => ({
   code: i.code, name: i.name, description: i.description, categoryId: i.categoryId, companyId: i.companyId, departmentId: i.departmentId, unitId: i.unitId, subcategoryId: i.subcategoryId, supplierId: i.supplierId,
   purchasePrice: i.purchasePrice, salesPrice: i.salesPrice, wholesalePrice: i.wholesalePrice, active: i.active, expireDate: i.expireDate, boxOrPack: i.boxOrPack,
-  warranty: i.warranty, nonCountStock: i.nonCountStock, imei: i.imei, yard: i.yard, vehicle: i.vehicle, color: i.color,
+  warranty: i.warranty, nonCountStock: i.nonCountStock, imei: i.imei, yard: i.yard, vehicle: i.vehicle, color: i.color, imageUrl: i.imageUrl,
 });
 
 const LISTS = [
@@ -83,6 +85,7 @@ function AddItemForm() {
   const [locked, setLocked] = useState<Record<NamedKind, boolean>>({ category: false, subcategory: false, company: false, department: false, unit: false, supplier: false });
   const [margin, setMargin] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
+  const [picture, setPicture] = useState<File | null>(null);
   const [adding, setAdding] = useState<NamedKind | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -97,6 +100,7 @@ function AddItemForm() {
           if (!alive) return;
           setEditing(item);
           setDraft(draftOf(item));
+          if (item.imageUrl) setMoreOpen(true);
         } else {
           const code = await productsApi.nextCode();
           if (alive) setDraft((d) => ({ ...d, code }));
@@ -129,7 +133,14 @@ function AddItemForm() {
     if (busy) return null;
     setBusy(true);
     try {
-      const item = editing ? await productsApi.update(editing.id, draft) : await productsApi.create(draft);
+      let toSave = draft;
+      if (picture) {
+        toSave = { ...draft, imageUrl: await uploadPicture(picture) };
+        // Kept in the form, so a refused save does not upload the same picture again.
+        setDraft(toSave);
+        setPicture(null);
+      }
+      const item = editing ? await productsApi.update(editing.id, toSave) : await productsApi.create(toSave);
       toast(`Item ${item.code} ${editing ? 'updated' : 'saved'}.`);
       if (editing) {
         navigate('/inventory/item/view-items');
@@ -295,9 +306,10 @@ function AddItemForm() {
             </Button>
             {moreOpen && (
               <div className="placeholder" role="note">
-                Low / Up Stock, Vat, Discount and Image: these fields are named in the design but not shown in any picture, so they are not built.
+                Low / Up Stock, Vat and Discount: these fields are named in the design but not shown in any picture, so they are not built.
               </div>
             )}
+            {moreOpen && <PictureField url={draft.imageUrl} file={picture} onFile={setPicture} onRemove={() => set('imageUrl', '')} />}
           </div>
 
           <div className="flags">

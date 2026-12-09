@@ -70,7 +70,7 @@ export function SalesReturnPage() {
             setClient(c);
             setRefId('');
           }} />
-        <LineEntryForm kind="sales-return" fields={['stock', 'qty', 'damage', 'price', 'amount']} priceFrom="sales" priceLabel="Sales Price" onAdd={e.add} onCut={e.cut} />
+        <LineEntryForm kind="sales-return" fields={['stock', 'qty', 'damage', 'price', 'amount']} priceFrom="sales" priceLabel="Sales Price" entry={e} />
         <LinesTable kind="sales-return" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'damage', 'price', 'amount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Sales Price" amountHeader="Total Amount" />
         <section className="card">
           <div className="card__body split">

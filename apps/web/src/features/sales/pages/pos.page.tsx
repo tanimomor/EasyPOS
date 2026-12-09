@@ -9,7 +9,7 @@ import { Check, Field, NumberInput, Select, Switch, TextInput } from '@/shared/u
 import { PageHeader } from '@/shared/ui/page-header';
 import { formatFixed } from '@/shared/lib/format';
 import { notInDesign, toast, toastError } from '@/shared/ui/toast';
-import { DocViewModal, EmployeePick, HoldList, LinesTable, PartyBlock, printDoc, useEntry, type Doc, type Line } from '@/features/trade';
+import { DocViewModal, EmployeePick, HoldList, LinesTable, PartyBlock, printDoc, useEntry, useRowEdit, type Doc, type Line } from '@/features/trade';
 
 const num = (v: string) => (v === '' ? 0 : Number(v));
 let key = 1;
@@ -30,19 +30,38 @@ export function PosPage() {
   const [disc, setDisc] = useState(0);
   const [shown, setShown] = useState<Doc | null>(null);
 
+  const { editing, stop } = useRowEdit(
+    e,
+    (line, i) => {
+      setCurrent(i);
+      setQty(Math.abs(line.qty));
+      setPrice(line.price);
+      setDisc(line.discount);
+    },
+    () => setCurrent(null),
+  );
+
   const choose = (i: Item, how: 'scan' | 'search') => {
+    stop();
     setCurrent(i);
     setPrice(i.salesPrice);
     setQty(1);
     setDisc(0);
-    if (how === 'scan') addRow(i, 1, i.salesPrice, 0);
+    if (how === 'scan') addRow(i, 1, i.salesPrice, 0, 'scan');
   };
 
   /** The same item at the same price and discount is one row: a second scan adds a piece. */
-  const addRow = (i: Item, q: number, p: number, d: number) => {
+  const addRow = (i: Item, q: number, p: number, d: number, how: 'scan' | 'button') => {
     if (!(q > 0)) return toastError('Qty must be more than zero.');
     if (p < 0 || d < 0 || d > p) return toastError('Check the price and the discount.');
     const signed = returning ? -q : q;
+    // A scan has already let go of the row it replaced (`stop`), so only the Update button changes one.
+    if (editing && how === 'button') {
+      const back = returning || editing.qty < 0;
+      e.add({ ...editing, qty: back ? -q : q, price: p, discount: d });
+      setCurrent(null);
+      return;
+    }
     const same = e.lines.find((l) => l.itemId === i.id && l.price === p && l.discount === d);
     if (same) e.setLines(e.lines.map((l) => (l === same ? { ...l, qty: l.qty + signed } : l)));
     else {
@@ -54,7 +73,7 @@ export function PosPage() {
 
   const addCurrent = () => {
     if (!current) return toastError('Choose an item first: scan it or search it.');
-    addRow(current, qty, price, disc);
+    addRow(current, qty, price, disc, 'button');
   };
 
   const clear = () => {
@@ -97,7 +116,7 @@ export function PosPage() {
           <PartyBlock kind="customer" client={client} onChange={setClient} quickLedgerLabel="Ledger" creditLimit compact />
           <section className="card">
             <div className="card__body stack">
-              <ItemPicker onSelect={choose} chosen={current?.name} onUnchoose={() => setCurrent(null)} />
+              <ItemPicker onSelect={choose} chosen={current?.name} onUnchoose={() => { stop(); setCurrent(null); }} />
               {current && (
                 <div className="grid grid--3">
                   <Field label="Item Code" required>{(id) => <TextInput id={id} readOnly value={current.code} />}</Field>
@@ -110,7 +129,7 @@ export function PosPage() {
               )}
               <div className="row">
                 <Button variant="brand-outline" icon={<CirclePlus size={16} />} onClick={addCurrent}>
-                  Add Item
+                  {editing ? 'Update Item' : 'Add Item'}
                 </Button>
                 <Button variant="dark" icon={<Scissors size={16} />} onClick={e.cut}>
                   Cut Item

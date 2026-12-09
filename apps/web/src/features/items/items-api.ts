@@ -1,5 +1,6 @@
 import type {
   BarcodeChangeDto,
+  UploadedImageDto,
   CreateDiscountDto,
   CreateTransferDto,
   DiscountDto,
@@ -15,6 +16,7 @@ import type {
   TransferDto,
 } from '@easypos/shared';
 import { http } from '@/shared/api/http';
+import { shrinkImage } from '@/shared/lib/image';
 import { toPoisha, toTaka } from '@/shared/lib/money';
 import type { Item, ItemDraft } from './types';
 
@@ -44,6 +46,7 @@ export const itemOf = (d: ProductDto): Item => ({
   yard: d.yard,
   vehicle: d.vehicle,
   color: d.color,
+  imageUrl: d.imageUrl,
   entry: d.entry,
 });
 
@@ -68,6 +71,7 @@ const bodyOf = (draft: Omit<ItemDraft, 'code'>) => ({
   yard: draft.yard,
   vehicle: draft.vehicle,
   color: draft.color,
+  imageUrl: draft.imageUrl,
 });
 
 const pageOf = <T, U>(p: Page<T>, map: (t: T) => U): Page<U> => ({ ...p, items: p.items.map(map) });
@@ -84,6 +88,9 @@ export const itemGroupsApi = {
   rename: (id: string, name: string) => http.patch<ItemGroupDto>(`/item-groups/${id}`, { name }),
   remove: (id: string) => http.delete(`/item-groups/${id}`),
 };
+
+/** Makes the picture smaller, sends it, and gives back its address. */
+export const uploadPicture = async (file: File) => (await http.upload<UploadedImageDto>('/files/images', await shrinkImage(file))).url;
 
 export const productsApi = {
   list: async (q: ListParams & { flags?: ProductFlag[]; sort?: 'newest' | 'stock' }) =>

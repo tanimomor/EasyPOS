@@ -67,7 +67,7 @@ export function PurchaseReturnPage() {
             setClient(c);
             setRefId('');
           }} />
-        <LineEntryForm kind="purchase-return" fields={['stock', 'qty', 'damage', 'price', 'amount']} priceFrom="purchase" priceLabel="Purchase Price" onAdd={e.add} onCut={e.cut} />
+        <LineEntryForm kind="purchase-return" fields={['stock', 'qty', 'damage', 'price', 'amount']} priceFrom="purchase" priceLabel="Purchase Price" entry={e} />
         <LinesTable kind="purchase-return" lines={e.lines} cols={['itemId', 'name', 'unit', 'qty', 'damage', 'price', 'amount']} selected={e.selected} onSelect={e.setSelected} priceHeader="Purchase Price" amountHeader="Total Amount" />
         <section className="card">
           <div className="card__body split">

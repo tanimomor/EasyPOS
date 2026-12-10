@@ -28,3 +28,4 @@ export * from './accounts/account.dto';
 export * from './utility-docs/utility-doc.dto';
 export * from './promotions/promotion.dto';
 export * from './targets/target.dto';
+export * from './installments/installment.dto';

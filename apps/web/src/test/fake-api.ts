@@ -14,6 +14,7 @@ import type {
   CheckEntryDto,
   DiscountDto,
   ImeiDto,
+  InstallmentDto,
   ItemGroupDto,
   ItemWiseDto,
   LabelDesignDto,
@@ -65,6 +66,7 @@ export interface FakeApi {
   coupons: CouponDto[];
   giftCards: GiftCardDto[];
   targets: TargetDto[];
+  installments: InstallmentDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -116,7 +118,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
-    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -622,6 +624,23 @@ export function installFakeApi(): FakeApi {
       if (!tg) return err(404, 'not_found', 'Target not found');
       Object.assign(tg, body);
       return json(200, tg);
+    }
+
+    // ---- installments ----
+    if (path === '/installments' && method === 'GET') return json(200, page(api.installments.slice().reverse(), q));
+    if (path === '/installments' && method === 'POST') {
+      const total = Number(body.total) || 0;
+      const down = Number(body.down) || 0;
+      const inst = { clientName: '', mobile: '', total, down, paid: 0, reminder: false, complete: false, endedBy: '', endedDate: '', ...body, id: id('in'), installmentId: `INST-${month}.${api.installments.length + 1}.1`, remaining: Math.max(0, total - down), createdAt: new Date().toISOString() } as unknown as InstallmentDto;
+      api.installments.push(inst);
+      return json(201, inst);
+    }
+    if ((m = path.match(/^\/installments\/([^/]+)$/)) && method === 'PATCH') {
+      const inst = api.installments.find((x) => x.id === m![1]);
+      if (!inst) return err(404, 'not_found', 'Installment not found');
+      Object.assign(inst, body);
+      inst.remaining = Math.max(0, inst.total - inst.down);
+      return json(200, inst);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

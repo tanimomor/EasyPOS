@@ -1,4 +1,4 @@
-import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateTargetDto, CreateUtilityDocDto, GiftCardDto, Page, StockAuditDto, TargetDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
+import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateInstallmentDto, CreateTargetDto, CreateUtilityDocDto, GiftCardDto, InstallmentDto, Page, StockAuditDto, TargetDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { createApiCollection } from '@/shared/lib/api-collection';
 import { createCollection } from '@/shared/lib/local-collection';
@@ -148,7 +148,25 @@ export type Installment = {
   endedBy: string;
   endedDate: string;
 };
-export const installments = createCollection<Installment>('others-installments');
+
+const installmentOf = (d: InstallmentDto): Installment => ({ ...d, total: toTaka(d.total), down: toTaka(d.down), remaining: toTaka(d.remaining), amount: toTaka(d.amount) });
+const installmentBody = (i: Partial<Installment>): Partial<CreateInstallmentDto> => ({
+  ...i,
+  type: i.type as CreateInstallmentDto['type'],
+  total: i.total === undefined ? undefined : toPoisha(Number(i.total) || 0),
+  down: i.down === undefined ? undefined : toPoisha(Number(i.down) || 0),
+  amount: i.amount === undefined ? undefined : toPoisha(Number(i.amount) || 0),
+  count: i.count === undefined ? undefined : Number(i.count) || 1,
+});
+
+export const installments = createApiCollection<Installment>('others-installments', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<InstallmentDto>>('/installments', { page, limit });
+    return { ...p, items: p.items.map(installmentOf) };
+  },
+  create: async (row) => installmentOf(await http.post<InstallmentDto>('/installments', installmentBody(row))),
+  update: async (id, patch) => installmentOf(await http.patch<InstallmentDto>(`/installments/${id}`, installmentBody(patch))),
+});
 
 export type BillItem = { id: string; code: string; name: string; price: number | ''; description: string; active: boolean; entry: string };
 export const billItems = createCollection<BillItem>('others-bill-items');

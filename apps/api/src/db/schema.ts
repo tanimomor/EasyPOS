@@ -24,3 +24,4 @@ export * from '../modules/accounts/account.schema';
 export * from '../modules/utility-docs/utility-doc.schema';
 export * from '../modules/promotions/promotion.schema';
 export * from '../modules/targets/target.schema';
+export * from '../modules/installments/installment.schema';

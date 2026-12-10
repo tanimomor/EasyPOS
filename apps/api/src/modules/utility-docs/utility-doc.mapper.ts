@@ -1,0 +1,31 @@
+import type { UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
+import type { UtilityDocRow } from './utility-doc.repository';
+
+export const toUtilityDocDto = (row: UtilityDocRow): UtilityDocDto => ({
+  id: row.id,
+  kind: row.kind,
+  invoice: row.invoice,
+  date: row.date,
+  fromBranch: row.fromBranch,
+  toBranch: row.toBranch,
+  clientCode: row.clientCode,
+  clientName: row.clientName,
+  mobile: row.mobile,
+  address: row.address,
+  damageType: row.damageType,
+  remarks: row.remarks,
+  transport: row.transport,
+  others: row.others,
+  discountPct: row.discountPct,
+  discountAmt: row.discountAmt,
+  cash: row.cash,
+  cashAuto: row.cashAuto,
+  total: row.total,
+  net: row.net,
+  due: row.due,
+  itemCount: row.itemCount,
+  totalQty: row.totalQty,
+  lines: row.lines as UtilityDocLineOutDto[],
+  entry: row.entryBy,
+  createdAt: row.createdAt.toISOString(),
+});

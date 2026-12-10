@@ -16,7 +16,7 @@ const remarks: Section[] = [{ cols: 1, fields: [{ key: 'remarks', label: 'Remark
 
 export function TransferEntryPage() {
   const columns: LineColumn[] = [
-    { key: 'itemId', label: 'Item ID' },
+    { key: 'itemCode', label: 'Item ID' },
     { key: 'name', label: 'Item Name' },
     { key: 'unit', label: 'Unit' },
     { key: 'qty', label: 'Qty', numeric: true },
@@ -60,7 +60,7 @@ export function QuotationEntryPage() {
       partySlot={(d, set) => <CustomerSlot draft={d} set={set} />}
       entry={(add) => <LineEntry add={add} price={{ label: 'Sales Price', from: 'salesPrice' }} note />}
       columns={[
-        { key: 'itemId', label: 'Item ID' },
+        { key: 'itemCode', label: 'Item ID' },
         { key: 'name', label: 'Item Name' },
         { key: 'qty', label: 'Qty', numeric: true },
         { key: 'price', label: 'Sales Price', numeric: true },
@@ -88,7 +88,7 @@ export function ChalanEntryPage() {
       partySlot={(d, set) => <CustomerSlot draft={d} set={set} />}
       entry={(add) => <LineEntry add={add} note />}
       columns={[
-        { key: 'itemId', label: 'Item ID' },
+        { key: 'itemCode', label: 'Item ID' },
         { key: 'name', label: 'Item Name' },
         { key: 'qty', label: 'Qty', numeric: true },
         { key: 'note', label: 'Note' },
@@ -116,7 +116,7 @@ export function DamageEntryPage() {
       partySlot={(d, set) => <CustomerSlot draft={d} set={set} />}
       entry={(add) => <LineEntry add={add} price={{ label: 'Purchase Price', from: 'purchasePrice' }} damageQty />}
       columns={[
-        { key: 'itemId', label: 'Item ID' },
+        { key: 'itemCode', label: 'Item ID' },
         { key: 'name', label: 'Item Name' },
         { key: 'unit', label: 'Unit' },
         { key: 'qty', label: 'Qty', numeric: true },

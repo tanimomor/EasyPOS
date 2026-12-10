@@ -38,6 +38,7 @@ import {
   otherBillRoutes,
   voucherRoutes,
 } from './modules/accounts';
+import { createUtilityDocControllers, createUtilityDocService, utilityDocRoutes } from './modules/utility-docs';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -81,6 +82,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const accountService = createAccountService({ db, users, employees, settings, clock });
   const vouchers = createVoucherControllers(accountService);
   const itemWise = createItemWiseControllers(accountService);
+  const utilityDocs = createUtilityDocControllers(createUtilityDocService({ db, products, users, clock }));
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -116,5 +118,9 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/other-bills', otherBillRoutes({ controller: createOtherBillController(accountService), authenticate: requireSignIn }));
   router.use('/cash-transfers', cashTransferRoutes({ controller: createCashTransferController(accountService), authenticate: requireSignIn }));
   router.use('/cash-adjustments', cashAdjustmentRoutes({ controller: createCashAdjustmentController(accountService), authenticate: requireSignIn }));
+  router.use('/transfer-docs', utilityDocRoutes({ controller: utilityDocs.transfers, authenticate: requireSignIn }));
+  router.use('/quotations', utilityDocRoutes({ controller: utilityDocs.quotations, authenticate: requireSignIn }));
+  router.use('/chalans', utilityDocRoutes({ controller: utilityDocs.chalans, authenticate: requireSignIn }));
+  router.use('/damages', utilityDocRoutes({ controller: utilityDocs.damages, authenticate: requireSignIn }));
   return router;
 }

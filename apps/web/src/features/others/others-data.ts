@@ -1,7 +1,8 @@
-import type { Page, StockAuditDto } from '@easypos/shared';
+import type { CreateUtilityDocDto, Page, StockAuditDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { createApiCollection } from '@/shared/lib/api-collection';
 import { createCollection } from '@/shared/lib/local-collection';
+import { toPoisha, toTaka } from '@/shared/lib/money';
 
 /** Every collection of Others lives here, so moving a screen to the API changes this file only. */
 
@@ -34,10 +35,30 @@ export type LineDoc = {
   lines: Lines;
   entry: string;
 };
-export const transfers = createCollection<LineDoc>('others-transfers');
-export const quotations = createCollection<LineDoc>('others-quotations');
-export const chalans = createCollection<LineDoc>('others-chalans');
-export const damages = createCollection<LineDoc>('others-damages');
+
+const docLineOf = (l: UtilityDocLineOutDto): Record<string, string | number | boolean> => ({ itemId: l.itemId, itemCode: l.itemCode, name: l.name, unit: l.unit, qty: l.qty, damageQty: l.damageQty, price: toTaka(l.price), amount: toTaka(l.amount), note: l.note });
+const docLineBody = (l: Record<string, unknown>) => ({ itemId: String(l.itemId ?? ''), qty: Number(l.qty) || 1, damageQty: Number(l.damageQty) || 0, price: toPoisha(Number(l.price) || 0), note: String(l.note ?? '') });
+
+const docOf = (d: UtilityDocDto): LineDoc => ({ ...d, transport: toTaka(d.transport), others: toTaka(d.others), discountPct: d.discountPct ?? '', discountAmt: toTaka(d.discountAmt), cash: toTaka(d.cash), total: toTaka(d.total), net: toTaka(d.net), due: toTaka(d.due), lines: d.lines.map(docLineOf) });
+const docBody = (v: Omit<LineDoc, 'id'>): CreateUtilityDocDto => ({
+  date: v.date, fromBranch: v.fromBranch, toBranch: v.toBranch, clientCode: v.clientCode, clientName: v.clientName || 'Cash', mobile: v.mobile, address: v.address, damageType: v.damageType, remarks: v.remarks,
+  transport: toPoisha(Number(v.transport) || 0), others: toPoisha(Number(v.others) || 0), discountPct: v.discountPct === '' ? null : Number(v.discountPct), discountAmt: toPoisha(Number(v.discountAmt) || 0),
+  cash: toPoisha(Number(v.cash) || 0), cashAuto: v.cashAuto, lines: v.lines.map(docLineBody),
+});
+
+const docCollection = (path: 'transfer-docs' | 'quotations' | 'chalans' | 'damages') =>
+  createApiCollection<LineDoc>(path, {
+    list: async (page, limit) => {
+      const p = await http.get<Page<UtilityDocDto>>(`/${path}`, { page, limit });
+      return { ...p, items: p.items.map(docOf) };
+    },
+    create: async (row) => docOf(await http.post<UtilityDocDto>(`/${path}`, docBody(row))),
+    remove: (id) => http.delete(`/${path}/${id}`),
+  });
+export const transfers = docCollection('transfer-docs');
+export const quotations = docCollection('quotations');
+export const chalans = docCollection('chalans');
+export const damages = docCollection('damages');
 
 export type Coupon = {
   id: string;

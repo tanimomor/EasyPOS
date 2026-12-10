@@ -38,7 +38,7 @@ export function LineEntry({ add, price, note, damageQty }: LineEntryProps) {
     if (!(Number(qty) > 0)) return toastError('Qty must be more than zero.');
     if (damageQty && !(Number(dmg) > 0)) return toastError('Damage Qty must be more than zero.');
     const rate = Number(unit) || 0;
-    add({ itemId: item.code, name: item.name, unit: '', qty: Number(qty), ...(damageQty ? { damageQty: Number(dmg) } : {}), ...(price ? { price: rate, amount: (damageQty ? Number(dmg) : Number(qty)) * rate } : {}), ...(note ? { note: text } : {}) });
+    add({ itemId: item.id, itemCode: item.code, name: item.name, unit: '', qty: Number(qty), ...(damageQty ? { damageQty: Number(dmg) } : {}), ...(price ? { price: rate, amount: (damageQty ? Number(dmg) : Number(qty)) * rate } : {}), ...(note ? { note: text } : {}) });
     clear();
   };
   return (

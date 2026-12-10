@@ -21,6 +21,8 @@ import type {
   ShopVisitDto,
   StockAuditDto,
   TransferDto,
+  UtilityDocDto,
+  UtilityDocLineOutDto,
   VoucherDto,
   VoucherLineOutDto,
 } from '@easypos/shared';
@@ -56,6 +58,7 @@ export interface FakeApi {
   otherBills: OtherBillDto[];
   cashTransfers: CashTransferDto[];
   cashAdjustments: CashAdjustmentDto[];
+  utilityDocs: UtilityDocDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -107,7 +110,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
-    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -536,6 +539,40 @@ export function installFakeApi(): FakeApi {
       const i = api.cashAdjustments.findIndex((v) => v.id === m![1]);
       if (i < 0) return err(404, 'not_found', 'Cash adjustment not found');
       api.cashAdjustments.splice(i, 1);
+      return json(204, null);
+    }
+
+    // ---- utility documents (transfer, quotation, chalan, damage) ----
+    if ((m = path.match(/^\/(transfer-docs|quotations|chalans|damages)$/))) {
+      const kind = ({ 'transfer-docs': 'transfer', quotations: 'quotation', chalans: 'chalan', damages: 'damage' } as Record<string, string>)[m[1]!]!;
+      if (method === 'GET') return json(200, page(api.utilityDocs.filter((d) => d.kind === kind).slice().reverse(), q));
+      if (method === 'POST') {
+        const rawLines = (body.lines as Array<{ itemId: string; qty: number; damageQty?: number; price?: number; note?: string }>) ?? [];
+        if (rawLines.length === 0) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'lines', message: 'Add at least one item' }]);
+        const lines: UtilityDocLineOutDto[] = [];
+        for (const l of rawLines) {
+          const p = products.find((x) => x.id === l.itemId);
+          if (!p) return err(404, 'not_found', 'Item not found');
+          const qty = Number(l.qty) || 1;
+          const price = Number(l.price) || 0;
+          lines.push({ itemId: p.id, itemCode: p.code, name: p.name, unit: 'Pcs', qty, damageQty: Number(l.damageQty) || 0, price, note: l.note ?? '', amount: qty * price });
+        }
+        const total = lines.reduce((a, l) => a + l.amount, 0);
+        const discountPct = (body.discountPct as number | null | undefined) ?? null;
+        const discountAmt = discountPct !== null ? Math.round((total * discountPct) / 100) : Number(body.discountAmt) || 0;
+        const transport = Number(body.transport) || 0;
+        const others = Number(body.others) || 0;
+        const net = Math.max(0, total + transport + others - discountAmt);
+        const cash = body.cashAuto ? net : Number(body.cash) || 0;
+        const d = { fromBranch: '', toBranch: '', clientCode: '', clientName: 'Cash', mobile: '', address: '', damageType: '', remarks: '', cashAuto: false, ...body, id: id('ud'), kind, invoice: `${{ transfer: 'TR', quotation: 'Q', chalan: 'CH', damage: 'DM' }[kind]}-${month}.${api.utilityDocs.filter((x) => x.kind === kind).length + 1}`, transport, others, discountPct, discountAmt, cash, total, net, due: net - cash, itemCount: lines.length, totalQty: lines.reduce((a, l) => a + l.qty, 0), lines, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as UtilityDocDto;
+        api.utilityDocs.push(d);
+        return json(201, d);
+      }
+    }
+    if ((m = path.match(/^\/(transfer-docs|quotations|chalans|damages)\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.utilityDocs.findIndex((x) => x.id === m![2]);
+      if (i < 0) return err(404, 'not_found', 'Document not found');
+      api.utilityDocs.splice(i, 1);
       return json(204, null);
     }
 

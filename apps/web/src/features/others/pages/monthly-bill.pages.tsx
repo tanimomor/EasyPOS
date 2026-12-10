@@ -109,7 +109,7 @@ export function BillingEntryPage() {
               const item = items.find((x) => x.id === itemId);
               if (!item) return toastError('Item is required.');
               if (!(n(qty) > 0)) return toastError('Qty must be more than zero.');
-              add({ code: item.code, name: item.name, qty: n(qty), price: n(price), amount: n(qty) * n(price) });
+              add({ billItemId: item.id, code: item.code, name: item.name, qty: n(qty), price: n(price), amount: n(qty) * n(price) });
               setItemId('');
               setQty(1);
               setPrice(0);

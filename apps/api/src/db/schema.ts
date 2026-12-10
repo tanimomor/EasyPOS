@@ -26,3 +26,4 @@ export * from '../modules/promotions/promotion.schema';
 export * from '../modules/targets/target.schema';
 export * from '../modules/installments/installment.schema';
 export * from '../modules/warranties/warranty.schema';
+export * from '../modules/monthly-bills/monthly-bill.schema';

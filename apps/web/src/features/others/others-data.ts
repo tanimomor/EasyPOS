@@ -1,4 +1,28 @@
-import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateInstallmentDto, CreateTargetDto, CreateUtilityDocDto, CreateWarrantyBatchDto, GiftCardDto, InstallmentDto, Page, StockAuditDto, TargetDto, UpdateWarrantyDto, UtilityDocDto, UtilityDocLineOutDto, WarrantyDto } from '@easypos/shared';
+import type {
+  BillingDto,
+  BillingLineOutDto,
+  BillItemDto,
+  BillSettingDto,
+  CouponDto,
+  CreateBillingDto,
+  CreateBillItemDto,
+  CreateBillSettingDto,
+  CreateCouponDto,
+  CreateGiftCardDto,
+  CreateInstallmentDto,
+  CreateTargetDto,
+  CreateUtilityDocDto,
+  CreateWarrantyBatchDto,
+  GiftCardDto,
+  InstallmentDto,
+  Page,
+  StockAuditDto,
+  TargetDto,
+  UpdateWarrantyDto,
+  UtilityDocDto,
+  UtilityDocLineOutDto,
+  WarrantyDto,
+} from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { createApiCollection } from '@/shared/lib/api-collection';
 import { createCollection } from '@/shared/lib/local-collection';
@@ -169,7 +193,18 @@ export const installments = createApiCollection<Installment>('others-installment
 });
 
 export type BillItem = { id: string; code: string; name: string; price: number | ''; description: string; active: boolean; entry: string };
-export const billItems = createCollection<BillItem>('others-bill-items');
+
+const billItemOf = (d: BillItemDto): BillItem => ({ ...d, price: toTaka(d.price) });
+const billItemBody = (b: Partial<BillItem>): Partial<CreateBillItemDto> => ({ ...b, price: b.price === undefined ? undefined : toPoisha(Number(b.price) || 0) });
+
+export const billItems = createApiCollection<BillItem>('others-bill-items', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<BillItemDto>>('/bill-items', { page, limit });
+    return { ...p, items: p.items.map(billItemOf) };
+  },
+  create: async (row) => billItemOf(await http.post<BillItemDto>('/bill-items', billItemBody(row))),
+  update: async (id, patch) => billItemOf(await http.patch<BillItemDto>(`/bill-items/${id}`, billItemBody(patch))),
+});
 
 export type Billing = {
   id: string;
@@ -191,10 +226,36 @@ export type Billing = {
   lines: Lines;
   entry: string;
 };
-export const billings = createCollection<Billing>('others-billings');
+
+const billingLineOf = (l: BillingLineOutDto): Record<string, string | number | boolean> => ({ billItemId: l.billItemId, code: l.code, name: l.name, qty: l.qty, price: toTaka(l.price), amount: toTaka(l.amount) });
+const billingLineBody = (l: Record<string, unknown>) => ({ billItemId: String(l.billItemId ?? ''), qty: Number(l.qty) || 1, price: toPoisha(Number(l.price) || 0) });
+const billingOf = (d: BillingDto): Billing => ({ ...d, discountPct: d.discountPct ?? '', discountAmt: toTaka(d.discountAmt), taxPct: d.taxPct ?? '', taxAmt: toTaka(d.taxAmt), total: toTaka(d.total), net: toTaka(d.net), lines: d.lines.map(billingLineOf) });
+const billingBody = (b: Omit<Billing, 'id'>): CreateBillingDto => ({
+  date: b.date, clientName: b.clientName, mobile: b.mobile, address: b.address, employee: b.employee, remarks: b.remarks, recurring: b.recurring,
+  discountPct: b.discountPct === '' ? null : Number(b.discountPct), discountAmt: toPoisha(Number(b.discountAmt) || 0), taxPct: b.taxPct === '' ? null : Number(b.taxPct), taxAmt: toPoisha(Number(b.taxAmt) || 0),
+  lines: b.lines.map(billingLineBody),
+});
+
+export const billings = createApiCollection<Billing>('others-billings', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<BillingDto>>('/billings', { page, limit });
+    return { ...p, items: p.items.map(billingOf) };
+  },
+  create: async (row) => billingOf(await http.post<BillingDto>('/billings', billingBody(row))),
+});
 
 export type BillSetting = { id: string; date: string; month: string; customer: string; total: number; discountPct: number | ''; discountAmt: number | ''; taxPct: number | ''; taxAmt: number | ''; net: number };
-export const billSettings = createCollection<BillSetting>('others-bill-settings');
+
+const billSettingOf = (d: BillSettingDto): BillSetting => ({ ...d, discountPct: d.discountPct ?? '', discountAmt: toTaka(d.discountAmt), taxPct: d.taxPct ?? '', taxAmt: toTaka(d.taxAmt), total: toTaka(d.total), net: toTaka(d.net) });
+const billSettingBody = (s: Omit<BillSetting, 'id'>): CreateBillSettingDto => ({ date: s.date, month: s.month, customer: s.customer, total: toPoisha(Number(s.total) || 0), discountPct: s.discountPct === '' ? null : Number(s.discountPct), discountAmt: toPoisha(Number(s.discountAmt) || 0), taxPct: s.taxPct === '' ? null : Number(s.taxPct), taxAmt: toPoisha(Number(s.taxAmt) || 0) });
+
+export const billSettings = createApiCollection<BillSetting>('others-bill-settings', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<BillSettingDto>>('/bill-settings', { page, limit });
+    return { ...p, items: p.items.map(billSettingOf) };
+  },
+  create: async (row) => billSettingOf(await http.post<BillSettingDto>('/bill-settings', billSettingBody(row))),
+});
 
 /** A warranty case moves received -> sent -> returned -> delivered. */
 export type Warranty = {

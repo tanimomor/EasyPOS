@@ -43,6 +43,7 @@ import { couponRoutes, createCouponController, createGiftCardController, createP
 import { createTargetController, createTargetService, targetRoutes } from './modules/targets';
 import { createInstallmentController, createInstallmentService, installmentRoutes } from './modules/installments';
 import { createWarrantyController, createWarrantyService, warrantyRoutes } from './modules/warranties';
+import { billingRoutes, billItemRoutes, billSettingRoutes, createBillingController, createBillItemController, createBillSettingController, createMonthlyBillService } from './modules/monthly-bills';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -91,6 +92,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const targetService = createTargetService(db);
   const installmentService = createInstallmentService({ db, clock });
   const warrantyService = createWarrantyService({ db, products, clock });
+  const monthlyBillService = createMonthlyBillService({ db, users, clock });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -135,5 +137,8 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/targets', targetRoutes({ controller: createTargetController(targetService), authenticate: requireSignIn }));
   router.use('/installments', installmentRoutes({ controller: createInstallmentController(installmentService), authenticate: requireSignIn }));
   router.use('/warranties', warrantyRoutes({ controller: createWarrantyController(warrantyService), authenticate: requireSignIn }));
+  router.use('/bill-items', billItemRoutes({ controller: createBillItemController(monthlyBillService), authenticate: requireSignIn }));
+  router.use('/billings', billingRoutes({ controller: createBillingController(monthlyBillService), authenticate: requireSignIn }));
+  router.use('/bill-settings', billSettingRoutes({ controller: createBillSettingController(monthlyBillService), authenticate: requireSignIn }));
   return router;
 }

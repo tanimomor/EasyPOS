@@ -4,6 +4,10 @@ import type {
   AssetDto,
   AssetMaintenanceDto,
   BankDto,
+  BillingDto,
+  BillingLineOutDto,
+  BillItemDto,
+  BillSettingDto,
   CouponDto,
   GiftCardDto,
   BankEntryDto,
@@ -69,6 +73,9 @@ export interface FakeApi {
   targets: TargetDto[];
   installments: InstallmentDto[];
   warranties: WarrantyDto[];
+  billItems: BillItemDto[];
+  billings: BillingDto[];
+  billSettings: BillSettingDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -120,7 +127,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
-    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -666,6 +673,50 @@ export function installFakeApi(): FakeApi {
       if (!w) return err(404, 'not_found', 'Warranty not found');
       Object.assign(w, body);
       return json(200, w);
+    }
+
+    // ---- bill items, billing, bill settings ----
+    if (path === '/bill-items' && method === 'GET') return json(200, page(api.billItems.slice().reverse(), q));
+    if (path === '/bill-items' && method === 'POST') {
+      const bi = { description: '', active: true, ...body, id: id('bi'), code: `GBI${String(api.billItems.length + 1).padStart(5, '0')}`, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as BillItemDto;
+      api.billItems.push(bi);
+      return json(201, bi);
+    }
+    if ((m = path.match(/^\/bill-items\/([^/]+)$/)) && method === 'PATCH') {
+      const bi = api.billItems.find((x) => x.id === m![1]);
+      if (!bi) return err(404, 'not_found', 'Bill item not found');
+      Object.assign(bi, body);
+      return json(200, bi);
+    }
+    if (path === '/billings' && method === 'GET') return json(200, page(api.billings.slice().reverse(), q));
+    if (path === '/billings' && method === 'POST') {
+      const rawLines = (body.lines as Array<{ billItemId: string; qty: number; price: number }>) ?? [];
+      if (rawLines.length === 0) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'lines', message: 'Add at least one item' }]);
+      const lines: BillingLineOutDto[] = [];
+      for (const l of rawLines) {
+        const bi = api.billItems.find((x) => x.id === l.billItemId);
+        if (!bi) return err(404, 'not_found', 'Bill item not found');
+        lines.push({ ...l, code: bi.code, name: bi.name, amount: l.qty * l.price });
+      }
+      const total = lines.reduce((a, x) => a + x.amount, 0);
+      const discountPct = (body.discountPct as number | null | undefined) ?? null;
+      const discount = discountPct !== null ? Math.round((total * discountPct) / 100) : Number(body.discountAmt) || 0;
+      const taxPct = (body.taxPct as number | null | undefined) ?? null;
+      const tax = taxPct !== null ? Math.round(((total - discount) * taxPct) / 100) : Number(body.taxAmt) || 0;
+      const b = { mobile: '', address: '', employee: '', remarks: '', recurring: false, ...body, id: id('bg'), billNo: `GB-${month}.${api.billings.length + 1}`, discountPct, discountAmt: discount, taxPct, taxAmt: tax, qty: lines.reduce((a, x) => a + x.qty, 0), total, net: Math.max(0, total - discount + tax), lines, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as BillingDto;
+      api.billings.push(b);
+      return json(201, b);
+    }
+    if (path === '/bill-settings' && method === 'GET') return json(200, page(api.billSettings.slice().reverse(), q));
+    if (path === '/bill-settings' && method === 'POST') {
+      const total = Number(body.total) || 0;
+      const discountPct = (body.discountPct as number | null | undefined) ?? null;
+      const discount = discountPct !== null ? Math.round((total * discountPct) / 100) : Number(body.discountAmt) || 0;
+      const taxPct = (body.taxPct as number | null | undefined) ?? null;
+      const tax = taxPct !== null ? Math.round(((total - discount) * taxPct) / 100) : Number(body.taxAmt) || 0;
+      const s = { ...body, id: id('bs'), discountPct, discountAmt: discount, taxPct, taxAmt: tax, net: Math.max(0, total - discount + tax), createdAt: new Date().toISOString() } as unknown as BillSettingDto;
+      api.billSettings.push(s);
+      return json(201, s);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

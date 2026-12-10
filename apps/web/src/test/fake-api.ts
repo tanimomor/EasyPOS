@@ -9,6 +9,8 @@ import type {
   BillItemDto,
   BillSettingDto,
   CollectDto,
+  CylinderSetupDto,
+  CylinderTestDto,
   DowntimeDto,
   DriverDto,
   ServiceExpenseDto,
@@ -94,6 +96,8 @@ export interface FakeApi {
   mbEntries: MbEntryDto[];
   mbPeople: MbPersonDto[];
   mbSettings: MbSettingsDto;
+  cylinderSetup: CylinderSetupDto | null;
+  cylinderTests: CylinderTestDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -147,6 +151,7 @@ export function installFakeApi(): FakeApi {
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
     mbServices: [], mbEntries: [], mbPeople: [], mbSettings: { handCashOpening: 0, handCashDate: '' },
+    cylinderSetup: null, cylinderTests: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -896,6 +901,34 @@ export function installFakeApi(): FakeApi {
         return json(200, api.mbSettings);
       }
       return json(200, api.mbSettings);
+    }
+
+    // ---- cylinder ----
+    if (path === '/cylinder-setup') {
+      if (method === 'PUT') {
+        api.cylinderSetup = body as unknown as CylinderSetupDto;
+        return json(200, api.cylinderSetup);
+      }
+      return json(200, api.cylinderSetup);
+    }
+    if (path === '/cylinder-tests' && method === 'GET') return json(200, page(api.cylinderTests.slice().reverse(), q));
+    if (path === '/cylinder-tests' && method === 'POST') {
+      const setup = api.cylinderSetup;
+      const totalExp = body.totalExp === null || body.totalExp === undefined ? null : Number(body.totalExp);
+      const permExp = body.permExp === null || body.permExp === undefined ? null : Number(body.permExp);
+      const elastic = totalExp !== null && permExp !== null ? Math.max(0, totalExp - permExp) : null;
+      const percent = elastic !== null && totalExp ? Math.round((elastic / totalExp) * 1000) / 10 : null;
+      const result = percent === null || percent <= Number(body.peLimit) ? 'PASS' : 'FAIL';
+      const next = String(body.date);
+      const t = { steam: true, remark: '', testedBy: '', approvedBy: '', scan: '', refNo: '', ...body, id: id('ct'), cert: `${setup?.prefix ?? 'SRC-'}${String(api.cylinderTests.length + 1).padStart(setup?.padding ?? 8, '0')}`, totalExp, permExp, elastic, percent, result, next, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as CylinderTestDto;
+      api.cylinderTests.push(t);
+      return json(201, t);
+    }
+    if ((m = path.match(/^\/cylinder-tests\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.cylinderTests.findIndex((x) => x.id === m![1]);
+      if (i < 0) return err(404, 'not_found', 'Cylinder test not found');
+      api.cylinderTests.splice(i, 1);
+      return json(204, null);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

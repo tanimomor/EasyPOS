@@ -10,6 +10,7 @@ import type {
   CreateBillSettingDto,
   CreateCollectDto,
   CreateCouponDto,
+  CreateCylinderTestDto,
   CreateDowntimeDto,
   CreateDriverDto,
   CreateGiftCardDto,
@@ -22,6 +23,8 @@ import type {
   CreateUtilityDocDto,
   CreateVehicleDto,
   CreateWarrantyBatchDto,
+  CylinderSetupDto,
+  CylinderTestDto,
   DowntimeDto,
   DriverDto,
   GiftCardDto,
@@ -48,6 +51,8 @@ import { toPoisha, toTaka } from '@/shared/lib/money';
 /** Every collection of Others lives here, so moving a screen to the API changes this file only. */
 
 type Lines = Array<Record<string, string | number | boolean>>;
+
+const n = (v: unknown) => Number(v) || 0;
 
 /** An invoice of lines: a transfer, a quotation, a chalan or a damage. */
 export type LineDoc = {
@@ -447,7 +452,22 @@ export const downtimes = createApiCollection<Downtime>('vehicle-downtimes', {
 });
 
 export type CylinderSetup = { id: string; station: string; regNo: string; address: string; phone1: string; phone2: string; phone3: string; email: string; prefix: string; padding: number | ''; pressure: number | ''; seconds: number | ''; peLimit: number | ''; retestMonths: number | ''; testedBy: string; approvedBy: string; testerPrint: string; approverPrint: string };
-export const cylinderSetups = createCollection<CylinderSetup>('cylinder-setup');
+
+const cylinderSetupOf = (d: CylinderSetupDto): CylinderSetup => ({ id: 'cylinder-setup', ...d });
+const cylinderSetupBody = (s: Partial<CylinderSetup>): CylinderSetupDto => ({
+  station: s.station ?? '', regNo: s.regNo ?? '', address: s.address ?? '', phone1: s.phone1 ?? '', phone2: s.phone2 ?? '', phone3: s.phone3 ?? '', email: s.email ?? '',
+  prefix: s.prefix ?? 'SRC-', padding: n(s.padding) || 8, pressure: n(s.pressure) || 4500, seconds: n(s.seconds) || 30, peLimit: n(s.peLimit) || 10, retestMonths: n(s.retestMonths) || 24,
+  testedBy: s.testedBy ?? '', approvedBy: s.approvedBy ?? '', testerPrint: s.testerPrint ?? '', approverPrint: s.approverPrint ?? '',
+});
+
+export const cylinderSetups = createApiCollection<CylinderSetup>('cylinder-setup', {
+  list: async () => {
+    const setup = await http.get<CylinderSetupDto | null>('/cylinder-setup');
+    return { items: setup ? [cylinderSetupOf(setup)] : [], pages: 1 };
+  },
+  create: async (row) => cylinderSetupOf(await http.put<CylinderSetupDto>('/cylinder-setup', cylinderSetupBody(row))),
+  update: async (_id, patch) => cylinderSetupOf(await http.put<CylinderSetupDto>('/cylinder-setup', cylinderSetupBody(patch))),
+});
 
 export type CylinderTest = {
   id: string;
@@ -476,7 +496,27 @@ export type CylinderTest = {
   approvedBy: string;
   scan: string;
 };
-export const cylinderTests = createCollection<CylinderTest>('cylinder-tests');
+
+const cylinderTestOf = (d: CylinderTestDto): CylinderTest => ({
+  id: d.id, cert: d.cert, refNo: d.refNo, date: d.date, serial: d.serial, owner: d.owner, ownerPhone: d.ownerPhone, cylinderNo: d.cylinderNo, size: d.size, vehicleNo: d.vehicleNo,
+  pressure: d.pressure, seconds: d.seconds, peLimit: d.peLimit, actual: d.actual, totalExp: d.totalExp ?? '', permExp: d.permExp ?? '', elastic: d.elastic ?? '', percent: d.percent ?? '',
+  result: d.result, next: d.next, steam: d.steam, remark: d.remark, testedBy: d.testedBy, approvedBy: d.approvedBy, scan: d.scan,
+});
+const cylinderTestBody = (t: Partial<CylinderTest>): CreateCylinderTestDto => ({
+  refNo: t.refNo ?? '', date: String(t.date ?? ''), serial: t.serial ?? '', owner: t.owner ?? '', ownerPhone: t.ownerPhone ?? '', cylinderNo: t.cylinderNo ?? '', size: t.size ?? '', vehicleNo: t.vehicleNo ?? '',
+  pressure: n(t.pressure), seconds: n(t.seconds), peLimit: n(t.peLimit), actual: n(t.actual),
+  totalExp: t.totalExp === '' || t.totalExp === undefined ? null : n(t.totalExp), permExp: t.permExp === '' || t.permExp === undefined ? null : n(t.permExp),
+  steam: t.steam ?? true, remark: t.remark ?? '', testedBy: t.testedBy ?? '', approvedBy: t.approvedBy ?? '', scan: t.scan ?? '',
+});
+
+export const cylinderTests = createApiCollection<CylinderTest>('cylinder-tests', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<CylinderTestDto>>('/cylinder-tests', { page, limit });
+    return { ...p, items: p.items.map(cylinderTestOf) };
+  },
+  create: async (row) => cylinderTestOf(await http.post<CylinderTestDto>('/cylinder-tests', cylinderTestBody(row))),
+  remove: (id) => http.delete(`/cylinder-tests/${id}`),
+});
 
 /** One item counted by hand on a day, against what the system says. Nothing here changes the stock. */
 export type StockAuditLine = StockAuditDto;

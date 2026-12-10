@@ -33,3 +33,4 @@ export * from './warranties/warranty.dto';
 export * from './monthly-bills/monthly-bill.dto';
 export * from './vehicles/vehicle.dto';
 export * from './mobile-banking/mobile-banking.dto';
+export * from './cylinders/cylinder.dto';

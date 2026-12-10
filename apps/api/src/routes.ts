@@ -68,6 +68,13 @@ import {
   mbServiceRoutes,
   mbSettingsRoutes,
 } from './modules/mobile-banking';
+import {
+  createCylinderService,
+  createCylinderSetupController,
+  createCylinderTestController,
+  cylinderSetupRoutes,
+  cylinderTestRoutes,
+} from './modules/cylinders';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -119,6 +126,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const monthlyBillService = createMonthlyBillService({ db, users, clock });
   const vehicleService = createVehicleService({ db, users, clock });
   const mobileBankingService = createMobileBankingService({ db, settings, users, clock });
+  const cylinderService = createCylinderService({ db, settings, users });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -175,5 +183,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/mb-entries', mbEntryRoutes({ controller: createMbEntryController(mobileBankingService), authenticate: requireSignIn }));
   router.use('/mb-people', mbPersonRoutes({ controller: createMbPersonController(mobileBankingService), authenticate: requireSignIn }));
   router.use('/mb-settings', mbSettingsRoutes({ controller: createMbSettingsController(mobileBankingService), authenticate: requireSignIn }));
+  router.use('/cylinder-setup', cylinderSetupRoutes({ controller: createCylinderSetupController(cylinderService), authenticate: requireSignIn }));
+  router.use('/cylinder-tests', cylinderTestRoutes({ controller: createCylinderTestController(cylinderService), authenticate: requireSignIn }));
   return router;
 }

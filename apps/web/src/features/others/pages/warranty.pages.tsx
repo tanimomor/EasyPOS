@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ItemPicker, type Item } from '@/features/items';
 import { ClientPicker, type Client } from '@/features/clients';
+import { messageOf } from '@/shared/api/http';
 import { formatDate, isoDate } from '@/shared/lib/format';
 import { nextRef } from '@/shared/lib/local-collection';
 import { Button } from '@/shared/ui/button';
@@ -14,7 +15,7 @@ import { ReportPicker, type ReportDef } from '@/shared/ui/report-picker';
 import { StatCard, StatRow } from '@/shared/ui/stat-card';
 import { toast, toastError } from '@/shared/ui/toast';
 import { addDays } from '../dates';
-import { warranties, type Warranty } from '../others-data';
+import { receiveWarrantyBatch, warranties, type Warranty } from '../others-data';
 
 const n = (v: unknown) => Number(v) || 0;
 const STATUS_TONE = { Pending: 'blue', Sent: 'yellow', Returned: 'neutral', Delivered: 'green' } as const;
@@ -133,6 +134,7 @@ export function WarrantyDashboardPage() {
 }
 
 interface Pending {
+  productId: string;
   itemCode: string;
   item: string;
   serial: string;
@@ -157,7 +159,7 @@ export function WarrantyReceivedPage() {
   const addLine = () => {
     if (!item) return toastError('Search Product is required.');
     if (!serial.trim()) return toastError('Serial No is required.');
-    setLines((l) => [...l, { itemCode: item.code, item: item.name, serial: serial.trim(), problem }]);
+    setLines((l) => [...l, { productId: item.id, itemCode: item.code, item: item.name, serial: serial.trim(), problem }]);
     setItem(null);
     setSerial('');
     setProblem('');
@@ -172,18 +174,20 @@ export function WarrantyReceivedPage() {
     setPaid(0);
     setSms(false);
   };
-  const submit = () => {
+  const submit = async () => {
     if (lines.length === 0) return toastError('Add at least one product.');
     if (!client && !mobile) return toastError('Customer Name and Mobile are required.');
-    lines.forEach((l) =>
-      warranties.useRows.getState().add({
-        wid, date: nowStamp(), clientCode: client?.code ?? '', customer: client?.name ?? 'Cash', mobile: client?.mobile ?? mobile, address: client?.address ?? address,
-        itemCode: l.itemCode, item: l.item, serial: l.serial, newSerial: '', problem: l.problem, status: 'Pending', supplier: '', supplierMobile: '', supplierAddress: '', transport: '',
-        sentDate: '', returnDate: '', returnStatus: '', supplierCost: '', deliveredDate: '', total: total, paid: paid,
-      }),
-    );
-    toast(`Warranty ${wid} received${sms ? ' (SMS will go with the API)' : ''}.`);
-    reset();
+    try {
+      const rows = await receiveWarrantyBatch({
+        clientCode: client?.code ?? '', customer: client?.name ?? 'Cash', mobile: client?.mobile ?? mobile, address: client?.address ?? address,
+        total: n(total), paid: n(paid), sms,
+        items: lines.map((l) => ({ productId: l.productId, serial: l.serial, problem: l.problem })),
+      });
+      toast(`Warranty ${rows[0]?.wid ?? wid} received${sms ? ' (SMS will go with the API)' : ''}.`);
+      reset();
+    } catch (err) {
+      toastError(messageOf(err));
+    }
   };
 
   return (
@@ -243,7 +247,7 @@ export function WarrantyReceivedPage() {
           </div>
           <label className="check"><input type="checkbox" checked={sms} onChange={(e) => setSms(e.target.checked)} /> Send SMS to Customer</label>
         </Card>
-        <StepButtons onNew={reset} extra={<Button variant="primary" icon={<Save size={16} />} onClick={submit}>Submit</Button>} />
+        <StepButtons onNew={reset} extra={<Button variant="primary" icon={<Save size={16} />} onClick={() => void submit()}>Submit</Button>} />
       </div>
     </>
   );

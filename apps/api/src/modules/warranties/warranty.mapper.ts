@@ -1,0 +1,30 @@
+import type { WarrantyDto } from '@easypos/shared';
+import type { WarrantyRow } from './warranty.repository';
+
+export const toWarrantyDto = (row: WarrantyRow, itemCode: string, item: string): WarrantyDto => ({
+  id: row.id,
+  wid: row.wid,
+  date: row.date,
+  clientCode: row.clientCode,
+  customer: row.customer,
+  mobile: row.mobile,
+  address: row.address,
+  itemCode,
+  item,
+  serial: row.serial,
+  newSerial: row.newSerial,
+  problem: row.problem,
+  status: row.status,
+  supplier: row.supplier,
+  supplierMobile: row.supplierMobile,
+  supplierAddress: row.supplierAddress,
+  transport: row.transport,
+  sentDate: row.sentDate,
+  returnDate: row.returnDate,
+  returnStatus: row.returnStatus,
+  supplierCost: row.supplierCost,
+  deliveredDate: row.deliveredDate,
+  total: row.total,
+  paid: row.paid,
+  createdAt: row.createdAt.toISOString(),
+});

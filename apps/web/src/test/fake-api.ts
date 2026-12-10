@@ -25,6 +25,7 @@ import type {
   StockAuditDto,
   TargetDto,
   TransferDto,
+  WarrantyDto,
   UtilityDocDto,
   UtilityDocLineOutDto,
   VoucherDto,
@@ -67,6 +68,7 @@ export interface FakeApi {
   giftCards: GiftCardDto[];
   targets: TargetDto[];
   installments: InstallmentDto[];
+  warranties: WarrantyDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -118,7 +120,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
-    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -641,6 +643,29 @@ export function installFakeApi(): FakeApi {
       Object.assign(inst, body);
       inst.remaining = Math.max(0, inst.total - inst.down);
       return json(200, inst);
+    }
+
+    // ---- warranties ----
+    if (path === '/warranties' && method === 'GET') return json(200, page(api.warranties.filter((w) => !q.get('status') || w.status === q.get('status')).slice().reverse(), q));
+    if (path === '/warranties' && method === 'POST') {
+      const items = (body.items as Array<{ productId: string; serial: string; problem?: string }>) ?? [];
+      if (items.length === 0) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'items', message: 'Add at least one product' }]);
+      const wid = `W-${month}.${new Set(api.warranties.map((w) => w.wid)).size + 1}`;
+      const rows: WarrantyDto[] = [];
+      for (const i of items) {
+        const p = products.find((x) => x.id === i.productId);
+        if (!p) return err(404, 'not_found', 'Item not found');
+        const row = { clientCode: '', customer: 'Cash', mobile: '', address: '', total: 0, paid: 0, ...body, id: id('wr'), wid, date: new Date().toISOString().slice(0, 10), itemCode: p.code, item: p.name, serial: i.serial, problem: i.problem ?? '', newSerial: '', status: 'Pending', supplier: '', supplierMobile: '', supplierAddress: '', transport: '', sentDate: '', returnDate: '', returnStatus: '', supplierCost: 0, deliveredDate: '', createdAt: new Date().toISOString() } as unknown as WarrantyDto;
+        api.warranties.push(row);
+        rows.push(row);
+      }
+      return json(201, rows);
+    }
+    if ((m = path.match(/^\/warranties\/([^/]+)$/)) && method === 'PATCH') {
+      const w = api.warranties.find((x) => x.id === m![1]);
+      if (!w) return err(404, 'not_found', 'Warranty not found');
+      Object.assign(w, body);
+      return json(200, w);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

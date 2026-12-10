@@ -42,6 +42,7 @@ import { createUtilityDocControllers, createUtilityDocService, utilityDocRoutes 
 import { couponRoutes, createCouponController, createGiftCardController, createPromotionService, giftCardRoutes } from './modules/promotions';
 import { createTargetController, createTargetService, targetRoutes } from './modules/targets';
 import { createInstallmentController, createInstallmentService, installmentRoutes } from './modules/installments';
+import { createWarrantyController, createWarrantyService, warrantyRoutes } from './modules/warranties';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -89,6 +90,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const promotionService = createPromotionService(db);
   const targetService = createTargetService(db);
   const installmentService = createInstallmentService({ db, clock });
+  const warrantyService = createWarrantyService({ db, products, clock });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -132,5 +134,6 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/gift-cards', giftCardRoutes({ controller: createGiftCardController(promotionService), authenticate: requireSignIn }));
   router.use('/targets', targetRoutes({ controller: createTargetController(targetService), authenticate: requireSignIn }));
   router.use('/installments', installmentRoutes({ controller: createInstallmentController(installmentService), authenticate: requireSignIn }));
+  router.use('/warranties', warrantyRoutes({ controller: createWarrantyController(warrantyService), authenticate: requireSignIn }));
   return router;
 }

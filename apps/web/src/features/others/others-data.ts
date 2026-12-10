@@ -1,4 +1,4 @@
-import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateInstallmentDto, CreateTargetDto, CreateUtilityDocDto, GiftCardDto, InstallmentDto, Page, StockAuditDto, TargetDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
+import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateInstallmentDto, CreateTargetDto, CreateUtilityDocDto, CreateWarrantyBatchDto, GiftCardDto, InstallmentDto, Page, StockAuditDto, TargetDto, UpdateWarrantyDto, UtilityDocDto, UtilityDocLineOutDto, WarrantyDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { createApiCollection } from '@/shared/lib/api-collection';
 import { createCollection } from '@/shared/lib/local-collection';
@@ -223,7 +223,24 @@ export type Warranty = {
   total: number | '';
   paid: number | '';
 };
-export const warranties = createCollection<Warranty>('others-warranties');
+const warrantyOf = (d: WarrantyDto): Warranty => ({ ...d, supplierCost: toTaka(d.supplierCost), total: toTaka(d.total), paid: toTaka(d.paid) });
+const warrantyUpdateBody = (w: Partial<Warranty>): Partial<UpdateWarrantyDto> => ({ ...w, status: w.status as UpdateWarrantyDto['status'], supplierCost: w.supplierCost === undefined ? undefined : toPoisha(Number(w.supplierCost) || 0), total: w.total === undefined ? undefined : toPoisha(Number(w.total) || 0), paid: w.paid === undefined ? undefined : toPoisha(Number(w.paid) || 0) });
+
+export const warranties = createApiCollection<Warranty>('others-warranties', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<WarrantyDto>>('/warranties', { page, limit });
+    return { ...p, items: p.items.map(warrantyOf) };
+  },
+  update: async (id, patch) => warrantyOf(await http.patch<WarrantyDto>(`/warranties/${id}`, warrantyUpdateBody(patch))),
+});
+
+/** Receives a batch of products together, as one warranty ID; then re-fetches the list. */
+export async function receiveWarrantyBatch(input: { clientCode: string; customer: string; mobile: string; address: string; total: number; paid: number; sms: boolean; items: Array<{ productId: string; serial: string; problem: string }> }) {
+  const body: CreateWarrantyBatchDto = { ...input, total: toPoisha(input.total), paid: toPoisha(input.paid) };
+  const rows = await http.post<WarrantyDto[]>('/warranties', body);
+  warranties.reload();
+  return rows.map(warrantyOf);
+}
 
 export type MbService = { id: string; name: string; type: string; number: string; opening: number | ''; openingDate: string; order: number | ''; active: boolean };
 export const mbServices = createCollection<MbService>('mb-services');

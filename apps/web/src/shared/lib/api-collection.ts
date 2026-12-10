@@ -16,7 +16,8 @@ const ROW_LIMIT = 5000;
 
 export interface ApiCollectionOptions<T extends HasId> {
   list: (page: number, limit: number) => Promise<Page<T>>;
-  create: (row: Omit<T, 'id'>) => Promise<T>;
+  /** Left out when the resource is only ever created through its own batch route (a `reload` follows instead). */
+  create?: (row: Omit<T, 'id'>) => Promise<T>;
   /** Left out when the resource has no change route. */
   update?: (id: string, patch: Partial<T>) => Promise<T>;
   /** Left out when the resource has no delete route. */
@@ -38,8 +39,9 @@ interface State<T> {
 export function createApiCollection<T extends HasId>(name: string, api: ApiCollectionOptions<T>): Collection<T> {
   const base = create<State<T>>(() => ({ rows: [], status: 'idle' }));
 
-  const load = async () => {
+  const load = async (force = false) => {
     if (base.getState().status === 'loading') return;
+    if (!force && base.getState().status === 'ready') return;
     base.setState({ status: 'loading' });
     try {
       const rows: T[] = [];
@@ -58,6 +60,7 @@ export function createApiCollection<T extends HasId>(name: string, api: ApiColle
     add: (row: Omit<T, 'id'>): T => {
       const temp = { ...row, id: `temp-${crypto.randomUUID()}` } as T;
       base.setState((s) => ({ rows: [temp, ...s.rows] }));
+      if (!api.create) return temp;
       api.create(row).then(
         (saved) => base.setState((s) => ({ rows: s.rows.map((r) => (r.id === temp.id ? saved : r)) })),
         (err: unknown) => {
@@ -108,5 +111,7 @@ export function createApiCollection<T extends HasId>(name: string, api: ApiColle
     reset,
     all: () => base.getState().rows,
     find: (id: string) => base.getState().rows.find((r) => r.id === id),
+    /** Re-fetches the whole list, for a change made outside the usual add/update/remove (a batch create). */
+    reload: () => void load(true),
   };
 }

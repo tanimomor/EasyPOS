@@ -70,6 +70,8 @@ export function createCollection<T extends HasId>(name: string) {
     /** The records now, for code outside a component. */
     all: () => useRows.getState().rows,
     find: (id: string) => useRows.getState().rows.find((r) => r.id === id),
+    /** Already current for a local collection; an API-backed one re-fetches. */
+    reload: () => undefined,
   };
 }
 

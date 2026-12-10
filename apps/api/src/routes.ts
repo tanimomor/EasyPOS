@@ -44,6 +44,19 @@ import { createTargetController, createTargetService, targetRoutes } from './mod
 import { createInstallmentController, createInstallmentService, installmentRoutes } from './modules/installments';
 import { createWarrantyController, createWarrantyService, warrantyRoutes } from './modules/warranties';
 import { billingRoutes, billItemRoutes, billSettingRoutes, createBillingController, createBillItemController, createBillSettingController, createMonthlyBillService } from './modules/monthly-bills';
+import {
+  collectRoutes,
+  createCollectController,
+  createDowntimeController,
+  createDriverController,
+  createServiceExpenseController,
+  createVehicleController,
+  createVehicleService,
+  downtimeRoutes,
+  driverRoutes,
+  serviceExpenseRoutes,
+  vehicleRoutes,
+} from './modules/vehicles';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -93,6 +106,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const installmentService = createInstallmentService({ db, clock });
   const warrantyService = createWarrantyService({ db, products, clock });
   const monthlyBillService = createMonthlyBillService({ db, users, clock });
+  const vehicleService = createVehicleService({ db, users, clock });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -140,5 +154,10 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/bill-items', billItemRoutes({ controller: createBillItemController(monthlyBillService), authenticate: requireSignIn }));
   router.use('/billings', billingRoutes({ controller: createBillingController(monthlyBillService), authenticate: requireSignIn }));
   router.use('/bill-settings', billSettingRoutes({ controller: createBillSettingController(monthlyBillService), authenticate: requireSignIn }));
+  router.use('/vehicles', vehicleRoutes({ controller: createVehicleController(vehicleService), authenticate: requireSignIn }));
+  router.use('/drivers', driverRoutes({ controller: createDriverController(vehicleService), authenticate: requireSignIn }));
+  router.use('/vehicle-collections', collectRoutes({ controller: createCollectController(vehicleService), authenticate: requireSignIn }));
+  router.use('/vehicle-expenses', serviceExpenseRoutes({ controller: createServiceExpenseController(vehicleService), authenticate: requireSignIn }));
+  router.use('/vehicle-downtimes', downtimeRoutes({ controller: createDowntimeController(vehicleService), authenticate: requireSignIn }));
   return router;
 }

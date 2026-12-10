@@ -20,6 +20,8 @@ export const PERMISSIONS = [
   'bank.write',
   'target.read',
   'target.write',
+  'vehicle.read',
+  'vehicle.write',
   'report.read',
   'user.manage',
   'settings.read',

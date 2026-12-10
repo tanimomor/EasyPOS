@@ -31,3 +31,4 @@ export * from './targets/target.dto';
 export * from './installments/installment.dto';
 export * from './warranties/warranty.dto';
 export * from './monthly-bills/monthly-bill.dto';
+export * from './vehicles/vehicle.dto';

@@ -3,24 +3,34 @@ import type {
   BillingLineOutDto,
   BillItemDto,
   BillSettingDto,
+  CollectDto,
   CouponDto,
   CreateBillingDto,
   CreateBillItemDto,
   CreateBillSettingDto,
+  CreateCollectDto,
   CreateCouponDto,
+  CreateDowntimeDto,
+  CreateDriverDto,
   CreateGiftCardDto,
   CreateInstallmentDto,
+  CreateServiceExpenseDto,
   CreateTargetDto,
   CreateUtilityDocDto,
+  CreateVehicleDto,
   CreateWarrantyBatchDto,
+  DowntimeDto,
+  DriverDto,
   GiftCardDto,
   InstallmentDto,
   Page,
+  ServiceExpenseDto,
   StockAuditDto,
   TargetDto,
   UpdateWarrantyDto,
   UtilityDocDto,
   UtilityDocLineOutDto,
+  VehicleDto,
   WarrantyDto,
 } from '@easypos/shared';
 import { http } from '@/shared/api/http';
@@ -316,19 +326,77 @@ export type MbSettings = { id: string; handCashOpening: number; handCashDate: st
 export const mbSettings = createCollection<MbSettings>('mb-settings');
 
 export type Vehicle = { id: string; number: string; model: string; dailyTarget: number | ''; status: string; purchaseDate: string; purchasePrice: number | ''; note: string; photo: string; document: string; driverId: string };
-export const vehicles = createCollection<Vehicle>('vehicles');
+
+const vehicleOf = (d: VehicleDto): Vehicle => ({ ...d, driverId: d.driverId ?? '', dailyTarget: toTaka(d.dailyTarget), purchasePrice: toTaka(d.purchasePrice) });
+const vehicleBody = (v: Partial<Vehicle>): Partial<CreateVehicleDto> => ({ ...v, status: v.status as CreateVehicleDto['status'], driverId: v.driverId === undefined ? undefined : v.driverId || null, dailyTarget: v.dailyTarget === undefined ? undefined : toPoisha(Number(v.dailyTarget) || 0), purchasePrice: v.purchasePrice === undefined ? undefined : toPoisha(Number(v.purchasePrice) || 0) });
+
+export const vehicles = createApiCollection<Vehicle>('vehicles', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<VehicleDto>>('/vehicles', { page, limit });
+    return { ...p, items: p.items.map(vehicleOf) };
+  },
+  create: async (row) => vehicleOf(await http.post<VehicleDto>('/vehicles', vehicleBody(row))),
+  update: async (id, patch) => vehicleOf(await http.patch<VehicleDto>(`/vehicles/${id}`, vehicleBody(patch))),
+  remove: (id) => http.delete(`/vehicles/${id}`),
+});
 
 export type Driver = { id: string; name: string; mobile: string; nid: string; status: string; licenseNo: string; licenseExpiry: string; joinDate: string; deposit: number | ''; address: string; guarantor: string; guarantorMobile: string; note: string };
-export const drivers = createCollection<Driver>('drivers');
+
+const driverOf = (d: DriverDto): Driver => ({ ...d, deposit: toTaka(d.deposit) });
+const driverBody = (d: Partial<Driver>): Partial<CreateDriverDto> => ({ ...d, status: d.status as CreateDriverDto['status'], deposit: d.deposit === undefined ? undefined : toPoisha(Number(d.deposit) || 0) });
+
+export const drivers = createApiCollection<Driver>('drivers', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<DriverDto>>('/drivers', { page, limit });
+    return { ...p, items: p.items.map(driverOf) };
+  },
+  create: async (row) => driverOf(await http.post<DriverDto>('/drivers', driverBody(row))),
+  update: async (id, patch) => driverOf(await http.patch<DriverDto>(`/drivers/${id}`, driverBody(patch))),
+  remove: (id) => http.delete(`/drivers/${id}`),
+});
 
 export type Collect = { id: string; date: string; vehicleId: string; vehicle: string; driverId: string; driver: string; status: string; deposit: number | ''; expense: number | ''; deposited: boolean; remark: string; photo: string };
-export const collections = createCollection<Collect>('vehicle-collections');
+
+const collectOf = (d: CollectDto): Collect => ({ ...d, driverId: d.driverId ?? '', deposit: toTaka(d.deposit), expense: toTaka(d.expense) });
+const collectBody = (c: Partial<Collect>): Partial<CreateCollectDto> => ({ ...c, status: c.status as CreateCollectDto['status'], driverId: c.driverId === undefined ? undefined : c.driverId || null, deposit: c.deposit === undefined ? undefined : toPoisha(Number(c.deposit) || 0), expense: c.expense === undefined ? undefined : toPoisha(Number(c.expense) || 0) });
+
+export const collections = createApiCollection<Collect>('vehicle-collections', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<CollectDto>>('/vehicle-collections', { page, limit });
+    return { ...p, items: p.items.map(collectOf) };
+  },
+  create: async (row) => collectOf(await http.post<CollectDto>('/vehicle-collections', collectBody(row))),
+  update: async (id, patch) => collectOf(await http.patch<CollectDto>(`/vehicle-collections/${id}`, collectBody(patch))),
+});
 
 export type ServiceExpense = { id: string; voucher: string; date: string; vehicleId: string; vehicle: string; type: string; amount: number | ''; paidBy: string; payStatus: string; downtime: string; mechanic: string; billNo: string; description: string; photo: string };
-export const serviceExpenses = createCollection<ServiceExpense>('vehicle-expenses');
+
+const serviceExpenseOf = (d: ServiceExpenseDto): ServiceExpense => ({ ...d, downtime: d.downtimeId ?? '', amount: toTaka(d.amount) });
+const serviceExpenseBody = (e: Omit<ServiceExpense, 'id'>): CreateServiceExpenseDto => ({ date: e.date, vehicleId: e.vehicleId, type: e.type, amount: toPoisha(Number(e.amount) || 0), paidBy: e.paidBy as CreateServiceExpenseDto['paidBy'], payStatus: e.payStatus as CreateServiceExpenseDto['payStatus'], downtimeId: e.downtime || null, mechanic: e.mechanic, billNo: e.billNo, description: e.description, photo: e.photo });
+
+export const serviceExpenses = createApiCollection<ServiceExpense>('vehicle-expenses', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<ServiceExpenseDto>>('/vehicle-expenses', { page, limit });
+    return { ...p, items: p.items.map(serviceExpenseOf) };
+  },
+  create: async (row) => serviceExpenseOf(await http.post<ServiceExpenseDto>('/vehicle-expenses', serviceExpenseBody(row))),
+  remove: (id) => http.delete(`/vehicle-expenses/${id}`),
+});
 
 export type Downtime = { id: string; vehicleId: string; vehicle: string; driver: string; from: string; restarted: string; type: string; reason: string; loss: number | ''; note: string; photo: string };
-export const downtimes = createCollection<Downtime>('vehicle-downtimes');
+
+const downtimeOf = (d: DowntimeDto): Downtime => ({ ...d, loss: toTaka(d.loss) });
+const downtimeBody = (d: Partial<Downtime>): Partial<CreateDowntimeDto> => ({ ...d, type: d.type as CreateDowntimeDto['type'], loss: d.loss === undefined ? undefined : toPoisha(Number(d.loss) || 0) });
+
+export const downtimes = createApiCollection<Downtime>('vehicle-downtimes', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<DowntimeDto>>('/vehicle-downtimes', { page, limit });
+    return { ...p, items: p.items.map(downtimeOf) };
+  },
+  create: async (row) => downtimeOf(await http.post<DowntimeDto>('/vehicle-downtimes', downtimeBody(row))),
+  update: async (id, patch) => downtimeOf(await http.patch<DowntimeDto>(`/vehicle-downtimes/${id}`, downtimeBody(patch))),
+  remove: (id) => http.delete(`/vehicle-downtimes/${id}`),
+});
 
 export type CylinderSetup = { id: string; station: string; regNo: string; address: string; phone1: string; phone2: string; phone3: string; email: string; prefix: string; padding: number | ''; pressure: number | ''; seconds: number | ''; peLimit: number | ''; retestMonths: number | ''; testedBy: string; approvedBy: string; testerPrint: string; approverPrint: string };
 export const cylinderSetups = createCollection<CylinderSetup>('cylinder-setup');

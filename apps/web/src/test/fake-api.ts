@@ -8,6 +8,11 @@ import type {
   BillingLineOutDto,
   BillItemDto,
   BillSettingDto,
+  CollectDto,
+  DowntimeDto,
+  DriverDto,
+  ServiceExpenseDto,
+  VehicleDto,
   CouponDto,
   GiftCardDto,
   BankEntryDto,
@@ -76,6 +81,11 @@ export interface FakeApi {
   billItems: BillItemDto[];
   billings: BillingDto[];
   billSettings: BillSettingDto[];
+  vehicles: VehicleDto[];
+  drivers: DriverDto[];
+  vehicleCollections: CollectDto[];
+  vehicleExpenses: ServiceExpenseDto[];
+  vehicleDowntimes: DowntimeDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -127,7 +137,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
-    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -717,6 +727,99 @@ export function installFakeApi(): FakeApi {
       const s = { ...body, id: id('bs'), discountPct, discountAmt: discount, taxPct, taxAmt: tax, net: Math.max(0, total - discount + tax), createdAt: new Date().toISOString() } as unknown as BillSettingDto;
       api.billSettings.push(s);
       return json(201, s);
+    }
+
+    // ---- vehicles, drivers, collections, expenses, downtimes ----
+    if (path === '/vehicles' && method === 'GET') return json(200, page(api.vehicles.slice().reverse(), q));
+    if (path === '/vehicles' && method === 'POST') {
+      if (api.vehicles.some((v) => v.number === body.number)) return err(409, 'number_taken', `The number ${String(body.number)} is already used by another vehicle`);
+      const v = { model: '', dailyTarget: 0, status: 'Active', purchaseDate: '', purchasePrice: 0, note: '', photo: '', document: '', driverId: null, ...body, id: id('vh'), createdAt: new Date().toISOString() } as unknown as VehicleDto;
+      api.vehicles.push(v);
+      return json(201, v);
+    }
+    if ((m = path.match(/^\/vehicles\/([^/]+)$/))) {
+      const v = api.vehicles.find((x) => x.id === m![1]);
+      if (!v) return err(404, 'not_found', 'Vehicle not found');
+      if (method === 'PATCH') {
+        Object.assign(v, body);
+        return json(200, v);
+      }
+      if (method === 'DELETE') {
+        api.vehicles.splice(api.vehicles.indexOf(v), 1);
+        return json(204, null);
+      }
+    }
+    if (path === '/drivers' && method === 'GET') return json(200, page(api.drivers.slice().reverse(), q));
+    if (path === '/drivers' && method === 'POST') {
+      const d = { mobile: '', nid: '', status: 'Active', licenseNo: '', licenseExpiry: '', joinDate: '', deposit: 0, address: '', guarantor: '', guarantorMobile: '', note: '', ...body, id: id('dr'), createdAt: new Date().toISOString() } as unknown as DriverDto;
+      api.drivers.push(d);
+      return json(201, d);
+    }
+    if ((m = path.match(/^\/drivers\/([^/]+)$/))) {
+      const d = api.drivers.find((x) => x.id === m![1]);
+      if (!d) return err(404, 'not_found', 'Driver not found');
+      if (method === 'PATCH') {
+        Object.assign(d, body);
+        return json(200, d);
+      }
+      if (method === 'DELETE') {
+        api.drivers.splice(api.drivers.indexOf(d), 1);
+        return json(204, null);
+      }
+    }
+    if (path === '/vehicle-collections' && method === 'GET') return json(200, page(api.vehicleCollections.slice().reverse(), q));
+    if (path === '/vehicle-collections' && method === 'POST') {
+      const vehicle = api.vehicles.find((x) => x.id === body.vehicleId);
+      if (!vehicle) return err(404, 'not_found', 'Vehicle not found');
+      const driverId = (body.driverId as string | null | undefined) ?? vehicle.driverId;
+      const driver = driverId ? api.drivers.find((x) => x.id === driverId) : undefined;
+      const c = { status: 'Worked', expense: 0, deposited: false, remark: '', photo: '', ...body, id: id('vc'), driverId: driverId ?? null, deposit: Number(body.deposit) || vehicle.dailyTarget, vehicle: vehicle.number, driver: driver?.name ?? '', createdAt: new Date().toISOString() } as unknown as CollectDto;
+      api.vehicleCollections.push(c);
+      return json(201, c);
+    }
+    if ((m = path.match(/^\/vehicle-collections\/([^/]+)$/)) && method === 'PATCH') {
+      const c = api.vehicleCollections.find((x) => x.id === m![1]);
+      if (!c) return err(404, 'not_found', 'Collection not found');
+      Object.assign(c, body);
+      return json(200, c);
+    }
+    if (path === '/vehicle-expenses' && method === 'GET') return json(200, page(api.vehicleExpenses.slice().reverse(), q));
+    if (path === '/vehicle-expenses' && method === 'POST') {
+      const vehicle = api.vehicles.find((x) => x.id === body.vehicleId);
+      if (!vehicle) return err(404, 'not_found', 'Vehicle not found');
+      const e = { paidBy: 'Owner', payStatus: 'Paid', downtimeId: null, mechanic: '', billNo: '', description: '', photo: '', ...body, id: id('ve'), voucher: `CNGSVC-${month}.${api.vehicleExpenses.length + 1}`, vehicle: vehicle.number, createdAt: new Date().toISOString() } as unknown as ServiceExpenseDto;
+      api.vehicleExpenses.push(e);
+      return json(201, e);
+    }
+    if ((m = path.match(/^\/vehicle-expenses\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.vehicleExpenses.findIndex((x) => x.id === m![1]);
+      if (i < 0) return err(404, 'not_found', 'Expense not found');
+      api.vehicleExpenses.splice(i, 1);
+      return json(204, null);
+    }
+    if (path === '/vehicle-downtimes' && method === 'GET') return json(200, page(api.vehicleDowntimes.slice().reverse(), q));
+    if (path === '/vehicle-downtimes' && method === 'POST') {
+      const vehicle = api.vehicles.find((x) => x.id === body.vehicleId);
+      if (!vehicle) return err(404, 'not_found', 'Vehicle not found');
+      const driver = vehicle.driverId ? api.drivers.find((x) => x.id === vehicle.driverId) : undefined;
+      const from = String(body.from);
+      const restarted = String(body.restarted ?? '');
+      const days = restarted ? Math.max(1, Math.round((Date.parse(restarted) - Date.parse(from)) / 86400000) + 1) : 1;
+      const dt = { restarted: '', type: 'Full Day', note: '', photo: '', ...body, id: id('dt'), loss: Number(body.loss) || vehicle.dailyTarget * days, vehicle: vehicle.number, driver: driver?.name ?? '', createdAt: new Date().toISOString() } as unknown as DowntimeDto;
+      api.vehicleDowntimes.push(dt);
+      return json(201, dt);
+    }
+    if ((m = path.match(/^\/vehicle-downtimes\/([^/]+)$/))) {
+      const dt = api.vehicleDowntimes.find((x) => x.id === m![1]);
+      if (!dt) return err(404, 'not_found', 'Downtime not found');
+      if (method === 'PATCH') {
+        Object.assign(dt, body);
+        return json(200, dt);
+      }
+      if (method === 'DELETE') {
+        api.vehicleDowntimes.splice(api.vehicleDowntimes.indexOf(dt), 1);
+        return json(204, null);
+      }
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

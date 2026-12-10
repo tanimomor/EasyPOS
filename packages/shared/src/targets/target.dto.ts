@@ -8,16 +8,18 @@ export const TARGET_TYPES = ['Employee', 'Item', 'Company', 'Category', 'Branch'
 export const TARGET_PERIODS = ['Daily', 'Weekly', 'Monthly', 'Yearly'] as const;
 
 const targetPlain = {
-  type: z.enum(TARGET_TYPES).default('Employee'),
+  type: z.enum(TARGET_TYPES),
   reference: z.string().trim().min(1, 'Reference is required').max(160),
-  refCode: z.string().trim().max(40).default(''),
-  period: z.enum(TARGET_PERIODS).default('Monthly'),
+  refCode: z.string().trim().max(40),
+  period: z.enum(TARGET_PERIODS),
   start: dateSchema,
   end: dateSchema,
   target: priceSchema.refine((n) => n > 0, 'Target must be more than zero'),
-  achieved: priceSchema.default(0),
+  achieved: priceSchema,
 };
-export const createTargetSchema = z.object(targetPlain).refine((d) => d.end >= d.start, { path: ['end'], message: 'End date must be after the start date' });
+export const createTargetSchema = z
+  .object({ ...targetPlain, type: targetPlain.type.default('Employee'), refCode: targetPlain.refCode.default(''), period: targetPlain.period.default('Monthly'), achieved: targetPlain.achieved.default(0) })
+  .refine((d) => d.end >= d.start, { path: ['end'], message: 'End date must be after the start date' });
 export type CreateTargetDto = z.infer<typeof createTargetSchema>;
 export const updateTargetSchema = z.object(targetPlain).partial();
 export type UpdateTargetDto = z.infer<typeof updateTargetSchema>;

@@ -10,13 +10,13 @@ export type PendingCheckType = (typeof PENDING_CHECK_TYPES)[number];
 const pendingPlain = {
   date: dateSchema,
   name: z.string().trim().min(1, 'Name is required').max(160),
-  mobile: z.string().trim().max(15).regex(/^(\+?[0-9]{6,15})?$/, 'Mobile must be 6 to 15 digits').default(''),
+  mobile: z.string().trim().max(15).regex(/^(\+?[0-9]{6,15})?$/, 'Mobile must be 6 to 15 digits'),
   checkNo: z.string().trim().min(1, 'Check No is required').max(60),
   issueDate: dateSchema,
-  type: z.enum(PENDING_CHECK_TYPES).default('Receive'),
+  type: z.enum(PENDING_CHECK_TYPES),
   amount: priceSchema.refine((n) => n > 0, 'Amount must be more than zero'),
 };
-export const createPendingCheckSchema = z.object(pendingPlain);
+export const createPendingCheckSchema = z.object({ ...pendingPlain, mobile: pendingPlain.mobile.default(''), type: pendingPlain.type.default('Receive') });
 export type CreatePendingCheckDto = z.infer<typeof createPendingCheckSchema>;
 export const updatePendingCheckSchema = z.object(pendingPlain).partial();
 export type UpdatePendingCheckDto = z.infer<typeof updatePendingCheckSchema>;
@@ -42,17 +42,19 @@ export const CHECK_ENTRY_MODES = ['Cash', 'Bank'] as const;
 
 const entryPlain = {
   date: dateSchema,
-  clientCode: z.string().trim().max(40).default(''),
+  clientCode: z.string().trim().max(40),
   name: z.string().trim().min(1, 'Search Client is required').max(160),
-  address: z.string().trim().max(300).default(''),
-  mobile: z.string().trim().max(15).default(''),
-  checkNo: z.string().trim().max(60).default(''),
-  mode: z.enum(CHECK_ENTRY_MODES).default('Cash'),
-  bankId: idSchema.nullable().default(null),
+  address: z.string().trim().max(300),
+  mobile: z.string().trim().max(15),
+  checkNo: z.string().trim().max(60),
+  mode: z.enum(CHECK_ENTRY_MODES),
+  bankId: idSchema.nullable(),
   amount: priceSchema.refine((n) => n > 0, 'Amount must be more than zero'),
-  note: z.string().trim().max(300).default(''),
+  note: z.string().trim().max(300),
 };
-export const createCheckEntrySchema = z.object(entryPlain).refine((e) => e.mode !== 'Bank' || e.bankId, { path: ['bankId'], message: 'A bank account is required' });
+export const createCheckEntrySchema = z
+  .object({ ...entryPlain, clientCode: entryPlain.clientCode.default(''), address: entryPlain.address.default(''), mobile: entryPlain.mobile.default(''), checkNo: entryPlain.checkNo.default(''), mode: entryPlain.mode.default('Cash'), bankId: entryPlain.bankId.default(null), note: entryPlain.note.default('') })
+  .refine((e) => e.mode !== 'Bank' || e.bankId, { path: ['bankId'], message: 'A bank account is required' });
 export type CreateCheckEntryDto = z.infer<typeof createCheckEntrySchema>;
 export const updateCheckEntrySchema = z.object(entryPlain).partial();
 export type UpdateCheckEntryDto = z.infer<typeof updateCheckEntrySchema>;

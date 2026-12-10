@@ -11,24 +11,38 @@ export const ASSET_DISPOSAL_TYPES = ['Sold', 'Scrapped', 'Written Off'] as const
 
 const assetPlain = {
   name: z.string().trim().min(1, 'Asset Name is required').max(160),
-  category: z.string().trim().max(60).default(''),
-  qty: z.number().int().min(1).default(1),
-  brand: z.string().trim().max(120).default(''),
-  serial: z.string().trim().max(120).default(''),
+  category: z.string().trim().max(60),
+  qty: z.number().int().min(1),
+  brand: z.string().trim().max(120),
+  serial: z.string().trim().max(120),
   purchaseDate: dateSchema,
-  responsible: z.string().trim().max(160).default(''),
-  location: z.string().trim().max(160).default(''),
-  payMode: z.enum(BANK_PAY_MODES).default('Cash'),
+  responsible: z.string().trim().max(160),
+  location: z.string().trim().max(160),
+  payMode: z.enum(BANK_PAY_MODES),
   cost: priceSchema.refine((n) => n > 0, 'Cost must be more than zero'),
   /** A yearly percent; 0 means no depreciation. */
-  depreciation: z.number().min(0).max(100).default(0),
-  salvage: priceSchema.default(0),
-  remarks: z.string().trim().max(300).default(''),
+  depreciation: z.number().min(0).max(100),
+  salvage: priceSchema,
+  remarks: z.string().trim().max(300),
   /** A file name only: the design has no real upload for these yet. */
-  photo: z.string().trim().max(200).default(''),
-  document: z.string().trim().max(200).default(''),
+  photo: z.string().trim().max(200),
+  document: z.string().trim().max(200),
 };
-export const createAssetSchema = z.object(assetPlain);
+export const createAssetSchema = z.object({
+  ...assetPlain,
+  category: assetPlain.category.default(''),
+  qty: assetPlain.qty.default(1),
+  brand: assetPlain.brand.default(''),
+  serial: assetPlain.serial.default(''),
+  responsible: assetPlain.responsible.default(''),
+  location: assetPlain.location.default(''),
+  payMode: assetPlain.payMode.default('Cash'),
+  depreciation: assetPlain.depreciation.default(0),
+  salvage: assetPlain.salvage.default(0),
+  remarks: assetPlain.remarks.default(''),
+  photo: assetPlain.photo.default(''),
+  document: assetPlain.document.default(''),
+});
 export type CreateAssetDto = z.infer<typeof createAssetSchema>;
 export const updateAssetSchema = z.object(assetPlain).partial();
 export type UpdateAssetDto = z.infer<typeof updateAssetSchema>;

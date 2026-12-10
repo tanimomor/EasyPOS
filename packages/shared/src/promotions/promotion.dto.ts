@@ -9,17 +9,17 @@ export const COUPON_TYPES = ['Percent', 'Fixed'] as const;
 const couponPlain = {
   name: z.string().trim().min(1, 'Coupon Name is required').max(160),
   code: z.string().trim().min(1, 'Coupon Code is required').max(40),
-  type: z.enum(COUPON_TYPES).default('Percent'),
+  type: z.enum(COUPON_TYPES),
   /** A percent (0-100) when the type is Percent, otherwise whole poisha. */
   discount: z.number().int().min(1, 'Discount must be more than zero'),
-  usageLimit: z.number().int().min(1).nullable().default(null),
+  usageLimit: z.number().int().min(1).nullable(),
   start: dateSchema,
   end: dateSchema,
-  description: z.string().trim().max(300).default(''),
-  active: z.boolean().default(true),
+  description: z.string().trim().max(300),
+  active: z.boolean(),
 };
 export const createCouponSchema = z
-  .object(couponPlain)
+  .object({ ...couponPlain, type: couponPlain.type.default('Percent'), usageLimit: couponPlain.usageLimit.default(null), description: couponPlain.description.default(''), active: couponPlain.active.default(true) })
   .refine((d) => d.type !== 'Percent' || d.discount <= 100, { path: ['discount'], message: 'A percent discount cannot be more than 100' })
   .refine((d) => d.end >= d.start, { path: ['end'], message: 'End Date must be after the Start Date' });
 export type CreateCouponDto = z.infer<typeof createCouponSchema>;
@@ -41,9 +41,9 @@ const giftCardPlain = {
   issued: dateSchema,
   expiry: dateSchema,
   amount: priceSchema.refine((n) => n > 0, 'Amount must be more than zero'),
-  active: z.boolean().default(true),
+  active: z.boolean(),
 };
-export const createGiftCardSchema = z.object(giftCardPlain);
+export const createGiftCardSchema = z.object({ ...giftCardPlain, active: giftCardPlain.active.default(true) });
 export type CreateGiftCardDto = z.infer<typeof createGiftCardSchema>;
 export const updateGiftCardSchema = z.object(giftCardPlain).partial();
 export type UpdateGiftCardDto = z.infer<typeof updateGiftCardSchema>;

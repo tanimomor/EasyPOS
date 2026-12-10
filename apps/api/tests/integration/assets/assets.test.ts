@@ -26,7 +26,8 @@ describe('assets', () => {
     const { token, tenantId } = await openShop(t.app);
     const a = await asset(token);
     const changed = (await request(t.app).patch(`/api/assets/${a.id}`).set(bearer(token)).send({ location: 'HQ' }).expect(200)).body;
-    expect(changed.location).toBe('HQ');
+    // A change that leaves a field out must keep it, not reset it to its default.
+    expect(changed).toMatchObject({ location: 'HQ', name: 'Dell Laptop', cost: 10000000, depreciation: 20 });
     const cashier = await addPerson(t.app, t.db, tenantId, 'cashier');
     await request(t.app).get('/api/assets').set(bearer(cashier)).expect(403);
   });

@@ -10,14 +10,14 @@ export const ACCOUNT_PAY_TYPES = ['Cash', 'Bank', 'bKash', 'Nagad', 'Rocket'] as
 const itemPlain = {
   name: z.string().trim().min(1, 'Item Name is required').max(160),
   type: z.enum(ACCOUNT_ITEM_TYPES),
-  group: z.string().trim().max(60).default(''),
-  opening: priceSchema.default(0),
-  amount: priceSchema.default(0),
-  remindDays: z.string().trim().max(10).default(''),
-  active: z.boolean().default(true),
-  auto: z.boolean().default(false),
+  group: z.string().trim().max(60),
+  opening: priceSchema,
+  amount: priceSchema,
+  remindDays: z.string().trim().max(10),
+  active: z.boolean(),
+  auto: z.boolean(),
 };
-export const createAccountItemSchema = z.object(itemPlain);
+export const createAccountItemSchema = z.object({ ...itemPlain, group: itemPlain.group.default(''), opening: itemPlain.opening.default(0), amount: itemPlain.amount.default(0), remindDays: itemPlain.remindDays.default(''), active: itemPlain.active.default(true), auto: itemPlain.auto.default(false) });
 export type CreateAccountItemDto = z.infer<typeof createAccountItemSchema>;
 export const updateAccountItemSchema = z.object(itemPlain).partial();
 export type UpdateAccountItemDto = z.infer<typeof updateAccountItemSchema>;

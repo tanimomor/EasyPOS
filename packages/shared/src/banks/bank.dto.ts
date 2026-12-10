@@ -11,19 +11,30 @@ export const CHARGE_TYPES = ['Annual Fee', 'SMS Charge', 'Excise Duty', 'Service
 const mobile = z.string().trim().max(15).regex(/^(\+?[0-9]{6,15})?$/, 'Mobile must be 6 to 15 digits');
 
 const bankPlain = {
-  type: z.enum(BANK_TYPES).default('Bank/Card'),
-  group: z.string().trim().max(60).default(''),
+  type: z.enum(BANK_TYPES),
+  group: z.string().trim().max(60),
   accountName: z.string().trim().min(1, 'Account Name is required').max(160),
   accountNo: z.string().trim().min(1, 'Account No is required').max(60),
-  address: z.string().trim().max(300).default(''),
-  knownPerson: z.string().trim().max(160).default(''),
-  designation: z.string().trim().max(80).default(''),
-  mobile: mobile.default(''),
-  opening: priceSchema.default(0),
-  isDefault: z.boolean().default(false),
-  active: z.boolean().default(true),
+  address: z.string().trim().max(300),
+  knownPerson: z.string().trim().max(160),
+  designation: z.string().trim().max(80),
+  mobile,
+  opening: priceSchema,
+  isDefault: z.boolean(),
+  active: z.boolean(),
 };
-export const createBankSchema = z.object(bankPlain);
+export const createBankSchema = z.object({
+  ...bankPlain,
+  type: bankPlain.type.default('Bank/Card'),
+  group: bankPlain.group.default(''),
+  address: bankPlain.address.default(''),
+  knownPerson: bankPlain.knownPerson.default(''),
+  designation: bankPlain.designation.default(''),
+  mobile: bankPlain.mobile.default(''),
+  opening: bankPlain.opening.default(0),
+  isDefault: bankPlain.isDefault.default(false),
+  active: bankPlain.active.default(true),
+});
 export type CreateBankDto = z.infer<typeof createBankSchema>;
 export const updateBankSchema = z.object(bankPlain).partial();
 export type UpdateBankDto = z.infer<typeof updateBankSchema>;

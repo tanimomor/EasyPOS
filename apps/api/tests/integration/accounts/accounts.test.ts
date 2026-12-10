@@ -14,7 +14,9 @@ describe('account items', () => {
     expect(a.itemId).toBe(1);
     const b = (await request(t.app).post('/api/account-items').set(bearer(token)).send({ name: 'Keyboard Sell', type: 'Income' }).expect(201)).body;
     expect(b.itemId).toBe(2);
-    await request(t.app).patch(`/api/account-items/${a.id}`).set(bearer(token)).send({ active: false }).expect(200);
+    const changed = (await request(t.app).patch(`/api/account-items/${a.id}`).set(bearer(token)).send({ active: false }).expect(200)).body;
+    // A change that leaves a field out must keep it, not reset it to its default.
+    expect(changed).toMatchObject({ active: false, name: 'Office Rent', type: 'Expense' });
     await request(t.app).delete(`/api/account-items/${b.id}`).set(bearer(token)).expect(204);
     expect((await request(t.app).get('/api/account-items').set(bearer(token)).expect(200)).body.total).toBe(1);
   });

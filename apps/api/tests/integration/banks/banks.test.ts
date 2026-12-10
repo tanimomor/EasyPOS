@@ -38,7 +38,8 @@ describe('bank accounts', () => {
     const { token, tenantId } = await openShop(t.app);
     const b = await bank(token);
     const changed = (await request(t.app).patch(`/api/banks/${b.id}`).set(bearer(token)).send({ active: false }).expect(200)).body;
-    expect(changed.active).toBe(false);
+    // A change that leaves a field out must keep it, not reset it to its default.
+    expect(changed).toMatchObject({ active: false, accountName: 'Islami Bank', accountNo: '12345', opening: 100000 });
     const cashier = await addPerson(t.app, t.db, tenantId, 'cashier');
     await get(cashier, 'banks').expect(403);
   });

@@ -16,7 +16,9 @@ describe('coupons', () => {
     const a = (await request(t.app).post('/api/coupons').set(bearer(token)).send(coupon()).expect(201)).body;
     expect(a).toMatchObject({ name: 'Summer Sale', code: 'SUMMER10', used: 0, active: true });
     expect((await request(t.app).post('/api/coupons').set(bearer(token)).send(coupon({ name: 'Other' })).expect(409)).body.error.code).toBe('code_taken');
-    await request(t.app).patch(`/api/coupons/${a.id}`).set(bearer(token)).send({ active: false }).expect(200);
+    const changed = (await request(t.app).patch(`/api/coupons/${a.id}`).set(bearer(token)).send({ active: false }).expect(200)).body;
+    // A change that leaves a field out must keep it, not reset it to its default.
+    expect(changed).toMatchObject({ active: false, code: 'SUMMER10', discount: 10, usageLimit: null });
   });
 
   it('a percent discount cannot be more than 100, and the end date must not be before the start', async () => {

@@ -59,4 +59,13 @@ export class SettingService {
     if (before.logoUrl && before.logoUrl !== input.logoUrl) await this.storage.remove(before.logoUrl).catch(() => undefined);
     return this.getBranchInfo(tenantId);
   }
+
+  /** For another module that keeps one small saved setting of its own, under its own key. */
+  getRaw(tenantId: string, key: string): Promise<unknown> {
+    return this.repository.get(tenantId, key);
+  }
+
+  async putRaw(tenantId: string, key: string, value: unknown): Promise<void> {
+    await this.repository.put(tenantId, key, value);
+  }
 }

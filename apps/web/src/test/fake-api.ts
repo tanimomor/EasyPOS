@@ -25,6 +25,10 @@ import type {
   ImeiDto,
   InstallmentDto,
   ItemGroupDto,
+  MbEntryDto,
+  MbPersonDto,
+  MbServiceDto,
+  MbSettingsDto,
   ItemWiseDto,
   LabelDesignDto,
   OtherBillDto,
@@ -86,6 +90,10 @@ export interface FakeApi {
   vehicleCollections: CollectDto[];
   vehicleExpenses: ServiceExpenseDto[];
   vehicleDowntimes: DowntimeDto[];
+  mbServices: MbServiceDto[];
+  mbEntries: MbEntryDto[];
+  mbPeople: MbPersonDto[];
+  mbSettings: MbSettingsDto;
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -138,6 +146,7 @@ export function installFakeApi(): FakeApi {
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
+    mbServices: [], mbEntries: [], mbPeople: [], mbSettings: { handCashOpening: 0, handCashDate: '' },
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -820,6 +829,73 @@ export function installFakeApi(): FakeApi {
         api.vehicleDowntimes.splice(api.vehicleDowntimes.indexOf(dt), 1);
         return json(204, null);
       }
+    }
+
+    // ---- mobile banking ----
+    const mbEffectOf = (kind: string, amount: number) => {
+      if (['Cash In', 'Send Money', 'B2B Sell', 'Load/Card Sell'].includes(kind)) return { service: -amount, cash: amount };
+      if (['Cash Out', 'B2B Buy', 'Load/Card Buy'].includes(kind)) return { service: amount, cash: 0 - amount };
+      if (kind === 'Due Collect') return { service: 0, cash: amount };
+      if (kind === 'Due Pay') return { service: 0, cash: -amount };
+      return { service: amount, cash: 0 };
+    };
+    if (path === '/mb-services' && method === 'GET') return json(200, api.mbServices.slice().sort((a, b) => a.order - b.order));
+    if (path === '/mb-services' && method === 'POST') {
+      const s = { number: '', opening: 0, openingDate: '', order: 0, active: true, ...body, id: id('ms'), createdAt: new Date().toISOString() } as unknown as MbServiceDto;
+      api.mbServices.push(s);
+      return json(201, s);
+    }
+    if ((m = path.match(/^\/mb-services\/([^/]+)$/)) && method === 'PATCH') {
+      const s = api.mbServices.find((x) => x.id === m![1]);
+      if (!s) return err(404, 'not_found', 'Service not found');
+      Object.assign(s, body);
+      return json(200, s);
+    }
+    if (path === '/mb-entries' && method === 'GET') return json(200, page(api.mbEntries.slice().reverse(), q));
+    if (path === '/mb-entries' && method === 'POST') {
+      const svc = body.serviceId ? api.mbServices.find((x) => x.id === body.serviceId) : undefined;
+      if (body.serviceId && !svc) return err(404, 'not_found', 'Service not found');
+      const fx = body.type === 'Balance Adjust' ? { cash: Number(body.cash) || 0, service: Number(body.serviceDelta) || 0 } : mbEffectOf(String(body.type), Number(body.amount) || 0);
+      const due = body.due ? Number(body.amount) || 0 : 0;
+      const e = { refNo: '', note: '', profit: 0, ...body, id: id('me'), invoice: `MB-${String(body.at).slice(0, 10).replace(/-/g, '')}.${api.mbEntries.length + 1}`, service: svc?.name ?? body.service ?? '', cash: due ? 0 : fx.cash, serviceDelta: fx.service, due, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as MbEntryDto;
+      api.mbEntries.push(e);
+      if (due > 0 && body.party) {
+        const receivable = ['Cash In', 'Send Money', 'B2B Sell', 'Load/Card Sell', 'Due Collect'].includes(String(body.type));
+        const kind = receivable ? 'Receivable' : 'Payable';
+        const there = api.mbPeople.find((p) => p.name.toLowerCase() === String(body.party).toLowerCase() && p.kind === kind);
+        if (there) {
+          there.amount += due;
+          there.lastEntry = String(body.at);
+        } else {
+          api.mbPeople.push({ id: id('mp'), name: String(body.party), mobile: String(body.partyMobile ?? ''), kind, amount: due, lastEntry: String(body.at), active: true, createdAt: new Date().toISOString() });
+        }
+      }
+      return json(201, e);
+    }
+    if ((m = path.match(/^\/mb-entries\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.mbEntries.findIndex((x) => x.id === m![1]);
+      if (i < 0) return err(404, 'not_found', 'Entry not found');
+      api.mbEntries.splice(i, 1);
+      return json(204, null);
+    }
+    if (path === '/mb-people' && method === 'GET') return json(200, page(api.mbPeople.slice().reverse(), q));
+    if (path === '/mb-people' && method === 'POST') {
+      const p = { mobile: '', active: true, ...body, id: id('mp'), lastEntry: '', createdAt: new Date().toISOString() } as unknown as MbPersonDto;
+      api.mbPeople.push(p);
+      return json(201, p);
+    }
+    if ((m = path.match(/^\/mb-people\/([^/]+)$/)) && method === 'DELETE') {
+      const i = api.mbPeople.findIndex((x) => x.id === m![1]);
+      if (i < 0) return err(404, 'not_found', 'Person not found');
+      api.mbPeople.splice(i, 1);
+      return json(204, null);
+    }
+    if (path === '/mb-settings') {
+      if (method === 'PUT') {
+        api.mbSettings = body as unknown as MbSettingsDto;
+        return json(200, api.mbSettings);
+      }
+      return json(200, api.mbSettings);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

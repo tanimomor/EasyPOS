@@ -57,13 +57,8 @@ export function useHandCash(): number {
   return (settings?.handCashOpening ?? 0) + entries.reduce((a, e) => a + e.cash, 0);
 }
 
-/** Write one entry and keep the due book in step. */
+/** Write one entry; the server keeps the due book in step in the same transaction. Its page is refetched a moment later, once the server has answered. */
 export function recordEntry(e: Omit<MbEntry, 'id'>, party?: { name: string; mobile: string }) {
-  mbEntries.useRows.getState().add(e);
-  if (e.due > 0 && party?.name) {
-    const kind = e.type === 'Cash In' || e.type === 'Send Money' || e.type === 'B2B Sell' || e.type === 'Load/Card Sell' || e.type === 'Due Collect' ? 'Receivable' : 'Payable';
-    const there = mbPeople.all().find((p) => p.name.toLowerCase() === party.name.toLowerCase() && p.kind === kind);
-    if (there) mbPeople.useRows.getState().update(there.id, { amount: there.amount + e.due, lastEntry: e.at });
-    else mbPeople.useRows.getState().add({ name: party.name, mobile: party.mobile, kind, amount: e.due, lastEntry: e.at, active: true });
-  }
+  mbEntries.useRows.getState().add({ ...e, partyMobile: party?.mobile ?? e.partyMobile ?? '' });
+  if (e.due > 0 && party?.name) setTimeout(() => mbPeople.reload(), 500);
 }

@@ -57,6 +57,17 @@ import {
   serviceExpenseRoutes,
   vehicleRoutes,
 } from './modules/vehicles';
+import {
+  createMbEntryController,
+  createMbPersonController,
+  createMbServiceController,
+  createMbSettingsController,
+  createMobileBankingService,
+  mbEntryRoutes,
+  mbPersonRoutes,
+  mbServiceRoutes,
+  mbSettingsRoutes,
+} from './modules/mobile-banking';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -107,6 +118,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const warrantyService = createWarrantyService({ db, products, clock });
   const monthlyBillService = createMonthlyBillService({ db, users, clock });
   const vehicleService = createVehicleService({ db, users, clock });
+  const mobileBankingService = createMobileBankingService({ db, settings, users, clock });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -159,5 +171,9 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/vehicle-collections', collectRoutes({ controller: createCollectController(vehicleService), authenticate: requireSignIn }));
   router.use('/vehicle-expenses', serviceExpenseRoutes({ controller: createServiceExpenseController(vehicleService), authenticate: requireSignIn }));
   router.use('/vehicle-downtimes', downtimeRoutes({ controller: createDowntimeController(vehicleService), authenticate: requireSignIn }));
+  router.use('/mb-services', mbServiceRoutes({ controller: createMbServiceController(mobileBankingService), authenticate: requireSignIn }));
+  router.use('/mb-entries', mbEntryRoutes({ controller: createMbEntryController(mobileBankingService), authenticate: requireSignIn }));
+  router.use('/mb-people', mbPersonRoutes({ controller: createMbPersonController(mobileBankingService), authenticate: requireSignIn }));
+  router.use('/mb-settings', mbSettingsRoutes({ controller: createMbSettingsController(mobileBankingService), authenticate: requireSignIn }));
   return router;
 }

@@ -50,7 +50,8 @@ export function createApiCollection<T extends HasId>(name: string, api: ApiColle
         rows.push(...result.items);
         if (page >= result.pages || rows.length >= ROW_LIMIT) break;
       }
-      base.setState({ rows, status: 'ready' });
+      // Keep a row added while this fetch was in flight (it is not in `rows` yet, the server has not been asked to save it).
+      base.setState((s) => ({ rows: [...s.rows.filter((r) => String(r.id).startsWith('temp-')), ...rows], status: 'ready' }));
     } catch {
       base.setState({ status: 'error' });
     }

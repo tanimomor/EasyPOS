@@ -28,3 +28,4 @@ export * from '../modules/installments/installment.schema';
 export * from '../modules/warranties/warranty.schema';
 export * from '../modules/monthly-bills/monthly-bill.schema';
 export * from '../modules/vehicles/vehicle.schema';
+export * from '../modules/mobile-banking/mobile-banking.schema';

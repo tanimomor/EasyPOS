@@ -14,6 +14,9 @@ import type {
   CreateDriverDto,
   CreateGiftCardDto,
   CreateInstallmentDto,
+  CreateMbEntryDto,
+  CreateMbPersonDto,
+  CreateMbServiceDto,
   CreateServiceExpenseDto,
   CreateTargetDto,
   CreateUtilityDocDto,
@@ -23,6 +26,10 @@ import type {
   DriverDto,
   GiftCardDto,
   InstallmentDto,
+  MbEntryDto,
+  MbPersonDto,
+  MbServiceDto,
+  MbSettingsDto,
   Page,
   ServiceExpenseDto,
   StockAuditDto,
@@ -314,16 +321,57 @@ export async function receiveWarrantyBatch(input: { clientCode: string; customer
 }
 
 export type MbService = { id: string; name: string; type: string; number: string; opening: number | ''; openingDate: string; order: number | ''; active: boolean };
-export const mbServices = createCollection<MbService>('mb-services');
 
-export type MbEntry = { id: string; at: string; type: string; serviceId: string; service: string; party: string; amount: number; profit: number; cash: number; serviceDelta: number; due: number; refNo: string; invoice: string; note: string; entry: string };
-export const mbEntries = createCollection<MbEntry>('mb-entries');
+const mbServiceOf = (d: MbServiceDto): MbService => ({ ...d, opening: toTaka(d.opening) });
+const mbServiceBody = (s: Partial<MbService>): Partial<CreateMbServiceDto> => ({ ...s, type: s.type as CreateMbServiceDto['type'], order: s.order === '' ? undefined : (s.order as number | undefined), opening: s.opening === undefined ? undefined : toPoisha(Number(s.opening) || 0) });
+
+export const mbServices = createApiCollection<MbService>('mb-services', {
+  list: async () => {
+    const rows = await http.get<MbServiceDto[]>('/mb-services');
+    return { items: rows.map(mbServiceOf), pages: 1 };
+  },
+  create: async (row) => mbServiceOf(await http.post<MbServiceDto>('/mb-services', mbServiceBody(row))),
+  update: async (id, patch) => mbServiceOf(await http.patch<MbServiceDto>(`/mb-services/${id}`, mbServiceBody(patch))),
+});
+
+export type MbEntry = { id: string; at: string; type: string; serviceId: string; service: string; party: string; partyMobile?: string; amount: number; profit: number; cash: number; serviceDelta: number; due: number; refNo: string; invoice: string; note: string; entry: string };
+
+const mbEntryOf = (d: MbEntryDto): MbEntry => ({ ...d, serviceId: d.serviceId ?? '', partyMobile: '' });
+const mbEntryBody = (e: Omit<MbEntry, 'id'>): CreateMbEntryDto => ({ at: e.at, type: e.type as CreateMbEntryDto['type'], serviceId: e.serviceId || null, service: e.service, party: e.party, partyMobile: e.partyMobile ?? '', amount: e.amount, profit: e.profit, due: e.due > 0, refNo: e.refNo, note: e.note, cash: e.cash, serviceDelta: e.serviceDelta });
+
+export const mbEntries = createApiCollection<MbEntry>('mb-entries', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<MbEntryDto>>('/mb-entries', { page, limit });
+    return { ...p, items: p.items.map(mbEntryOf) };
+  },
+  create: async (row) => mbEntryOf(await http.post<MbEntryDto>('/mb-entries', mbEntryBody(row))),
+  remove: (id) => http.delete(`/mb-entries/${id}`),
+});
 
 export type MbPerson = { id: string; name: string; mobile: string; kind: 'Receivable' | 'Payable'; amount: number; lastEntry: string; active: boolean };
-export const mbPeople = createCollection<MbPerson>('mb-people');
+
+const mbPersonOf = (d: MbPersonDto): MbPerson => ({ ...d, amount: toTaka(d.amount) });
+const mbPersonBody = (p: Omit<MbPerson, 'id'>): CreateMbPersonDto => ({ name: p.name, mobile: p.mobile, kind: p.kind, amount: toPoisha(Number(p.amount) || 0), active: p.active });
+
+export const mbPeople = createApiCollection<MbPerson>('mb-people', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<MbPersonDto>>('/mb-people', { page, limit });
+    return { ...p, items: p.items.map(mbPersonOf) };
+  },
+  create: async (row) => mbPersonOf(await http.post<MbPersonDto>('/mb-people', mbPersonBody(row))),
+  remove: (id) => http.delete(`/mb-people/${id}`),
+});
 
 export type MbSettings = { id: string; handCashOpening: number; handCashDate: string };
-export const mbSettings = createCollection<MbSettings>('mb-settings');
+
+const mbSettingsOf = (d: MbSettingsDto): MbSettings => ({ id: 'mb-settings', ...d, handCashOpening: toTaka(d.handCashOpening) });
+const mbSettingsBody = (s: Partial<MbSettings>) => ({ handCashOpening: toPoisha(Number(s.handCashOpening) || 0), handCashDate: s.handCashDate ?? '' });
+
+export const mbSettings = createApiCollection<MbSettings>('mb-settings', {
+  list: async () => ({ items: [mbSettingsOf(await http.get<MbSettingsDto>('/mb-settings'))], pages: 1 }),
+  create: async (row) => mbSettingsOf(await http.put<MbSettingsDto>('/mb-settings', mbSettingsBody(row))),
+  update: async (_id, patch) => mbSettingsOf(await http.put<MbSettingsDto>('/mb-settings', mbSettingsBody(patch))),
+});
 
 export type Vehicle = { id: string; number: string; model: string; dailyTarget: number | ''; status: string; purchaseDate: string; purchasePrice: number | ''; note: string; photo: string; document: string; driverId: string };
 

@@ -1,6 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installFakeApi } from '@/test/fake-api';
 import { totalsOf } from '@/shared/ui/lines-form';
 import { show } from '@/test/render';
 import { effectOf } from '../mb-logic';
@@ -11,8 +12,10 @@ import { WarrantyDashboardPage, WarrantyListPage } from '../pages/warranty.pages
 
 beforeEach(() => {
   localStorage.clear();
+  installFakeApi();
   [coupons, mbEntries, mbPeople, mbServices, warranties].forEach((c) => act(() => c.reset()));
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe('invoice sums', () => {
   it('works out net, due and discount from the lines', () => {
@@ -38,7 +41,10 @@ describe('mobile banking effects', () => {
   });
   it('the dashboard gives a new shop the seven usual services', async () => {
     show(<MobileBankingDashboardPage />);
-    expect(await screen.findByText('bKash')).toBeInTheDocument();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByText('bKash')).toBeInTheDocument();
     expect(screen.getByText('Flexiload')).toBeInTheDocument();
     expect(mbServices.all()).toHaveLength(7);
   });
@@ -56,17 +62,18 @@ describe('coupon and warranty', () => {
     expect(coupons.all()).toHaveLength(0);
   });
   it('counts warranty cases by status on the dashboard and filters the list', async () => {
-    act(() => {
-      const add = warranties.useRows.getState().add;
-      add({ wid: 'W-1', date: '2026-12-01 10:00', customer: 'Asif', item: 'iPhone', serial: '1', status: 'Pending' } as never);
-      add({ wid: 'W-2', date: '2026-12-02 10:00', customer: 'Ayan', item: 'Router', serial: '2', status: 'Delivered' } as never);
-    });
+    const api = installFakeApi();
+    api.warranties.push(
+      { id: 'w1', wid: 'W-1', date: '2026-12-01 10:00', clientCode: '', customer: 'Asif', mobile: '', address: '', itemCode: '', item: 'iPhone', serial: '1', newSerial: '', problem: '', status: 'Pending', supplier: '', supplierMobile: '', supplierAddress: '', transport: '', sentDate: '', returnDate: '', returnStatus: '', supplierCost: 0, deliveredDate: '', total: 0, paid: 0, createdAt: '' } as never,
+      { id: 'w2', wid: 'W-2', date: '2026-12-02 10:00', clientCode: '', customer: 'Ayan', mobile: '', address: '', itemCode: '', item: 'Router', serial: '2', newSerial: '', problem: '', status: 'Delivered', supplier: '', supplierMobile: '', supplierAddress: '', transport: '', sentDate: '', returnDate: '', returnStatus: '', supplierCost: 0, deliveredDate: '', total: 0, paid: 0, createdAt: '' } as never,
+    );
+    act(() => warranties.reset());
     const user = userEvent.setup();
     const first = show(<WarrantyDashboardPage />);
     expect(screen.getByText('Warranty Dashboard')).toBeInTheDocument();
     first.unmount();
     show(<WarrantyListPage />);
-    expect(screen.getByText('Asif')).toBeInTheDocument();
+    expect(await screen.findByText('Asif')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /delivered/i }));
     expect(screen.queryByText('Asif')).not.toBeInTheDocument();
     expect(screen.getByText('Ayan')).toBeInTheDocument();

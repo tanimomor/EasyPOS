@@ -162,6 +162,13 @@
       "when": 1796919814579,
       "tag": "0022_busy_beast",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796920475623,
+      "tag": "0023_colossal_xavin",
+      "breakpoints": true
     }
   ]
 }

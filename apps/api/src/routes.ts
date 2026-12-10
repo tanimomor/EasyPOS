@@ -40,6 +40,7 @@ import {
 } from './modules/accounts';
 import { createUtilityDocControllers, createUtilityDocService, utilityDocRoutes } from './modules/utility-docs';
 import { couponRoutes, createCouponController, createGiftCardController, createPromotionService, giftCardRoutes } from './modules/promotions';
+import { createTargetController, createTargetService, targetRoutes } from './modules/targets';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -85,6 +86,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const itemWise = createItemWiseControllers(accountService);
   const utilityDocs = createUtilityDocControllers(createUtilityDocService({ db, products, users, clock }));
   const promotionService = createPromotionService(db);
+  const targetService = createTargetService(db);
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -126,5 +128,6 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/damages', utilityDocRoutes({ controller: utilityDocs.damages, authenticate: requireSignIn }));
   router.use('/coupons', couponRoutes({ controller: createCouponController(promotionService), authenticate: requireSignIn }));
   router.use('/gift-cards', giftCardRoutes({ controller: createGiftCardController(promotionService), authenticate: requireSignIn }));
+  router.use('/targets', targetRoutes({ controller: createTargetController(targetService), authenticate: requireSignIn }));
   return router;
 }

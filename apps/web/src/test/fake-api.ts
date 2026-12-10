@@ -22,6 +22,7 @@ import type {
   ProductDto,
   ShopVisitDto,
   StockAuditDto,
+  TargetDto,
   TransferDto,
   UtilityDocDto,
   UtilityDocLineOutDto,
@@ -63,6 +64,7 @@ export interface FakeApi {
   utilityDocs: UtilityDocDto[];
   coupons: CouponDto[];
   giftCards: GiftCardDto[];
+  targets: TargetDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -114,7 +116,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
-    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -606,6 +608,20 @@ export function installFakeApi(): FakeApi {
       if (!g) return err(404, 'not_found', 'Gift card not found');
       Object.assign(g, body);
       return json(200, g);
+    }
+
+    // ---- targets ----
+    if (path === '/targets' && method === 'GET') return json(200, page(api.targets.slice().reverse(), q));
+    if (path === '/targets' && method === 'POST') {
+      const tg = { refCode: '', achieved: 0, ...body, id: id('tg'), createdAt: new Date().toISOString() } as unknown as TargetDto;
+      api.targets.push(tg);
+      return json(201, tg);
+    }
+    if ((m = path.match(/^\/targets\/([^/]+)$/)) && method === 'PATCH') {
+      const tg = api.targets.find((x) => x.id === m![1]);
+      if (!tg) return err(404, 'not_found', 'Target not found');
+      Object.assign(tg, body);
+      return json(200, tg);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

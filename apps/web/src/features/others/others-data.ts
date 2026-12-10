@@ -1,4 +1,4 @@
-import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateUtilityDocDto, GiftCardDto, Page, StockAuditDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
+import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateTargetDto, CreateUtilityDocDto, GiftCardDto, Page, StockAuditDto, TargetDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { createApiCollection } from '@/shared/lib/api-collection';
 import { createCollection } from '@/shared/lib/local-collection';
@@ -116,7 +116,18 @@ export type Target = {
   target: number | '';
   achieved: number | '';
 };
-export const targets = createCollection<Target>('others-targets');
+
+const targetOf = (d: TargetDto): Target => ({ ...d, target: toTaka(d.target), achieved: toTaka(d.achieved) });
+const targetBody = (t: Partial<Target>): Partial<CreateTargetDto> => ({ ...t, type: t.type as CreateTargetDto['type'], period: t.period as CreateTargetDto['period'], target: t.target === undefined ? undefined : toPoisha(Number(t.target) || 0), achieved: t.achieved === undefined ? undefined : toPoisha(Number(t.achieved) || 0) });
+
+export const targets = createApiCollection<Target>('others-targets', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<TargetDto>>('/targets', { page, limit });
+    return { ...p, items: p.items.map(targetOf) };
+  },
+  create: async (row) => targetOf(await http.post<TargetDto>('/targets', targetBody(row))),
+  update: async (id, patch) => targetOf(await http.patch<TargetDto>(`/targets/${id}`, targetBody(patch))),
+});
 
 export type Installment = {
   id: string;

@@ -27,3 +27,4 @@ export * from './assets/asset.dto';
 export * from './accounts/account.dto';
 export * from './utility-docs/utility-doc.dto';
 export * from './promotions/promotion.dto';
+export * from './targets/target.dto';

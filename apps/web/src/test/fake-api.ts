@@ -4,6 +4,8 @@ import type {
   AssetDto,
   AssetMaintenanceDto,
   BankDto,
+  CouponDto,
+  GiftCardDto,
   BankEntryDto,
   BarcodeChangeDto,
   BranchInfoDto,
@@ -59,6 +61,8 @@ export interface FakeApi {
   cashTransfers: CashTransferDto[];
   cashAdjustments: CashAdjustmentDto[];
   utilityDocs: UtilityDocDto[];
+  coupons: CouponDto[];
+  giftCards: GiftCardDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -110,7 +114,7 @@ export function installFakeApi(): FakeApi {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
-    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [],
+    accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -574,6 +578,34 @@ export function installFakeApi(): FakeApi {
       if (i < 0) return err(404, 'not_found', 'Document not found');
       api.utilityDocs.splice(i, 1);
       return json(204, null);
+    }
+
+    // ---- coupons and gift cards ----
+    if (path === '/coupons' && method === 'GET') return json(200, page(api.coupons.slice().reverse(), q));
+    if (path === '/coupons' && method === 'POST') {
+      if (api.coupons.some((c) => c.code === body.code)) return err(409, 'code_taken', `The code ${String(body.code)} is already used by another coupon`);
+      const c = { usageLimit: null, description: '', active: true, ...body, id: id('cp'), used: 0, createdAt: new Date().toISOString() } as unknown as CouponDto;
+      api.coupons.push(c);
+      return json(201, c);
+    }
+    if ((m = path.match(/^\/coupons\/([^/]+)$/)) && method === 'PATCH') {
+      const c = api.coupons.find((x) => x.id === m![1]);
+      if (!c) return err(404, 'not_found', 'Coupon not found');
+      Object.assign(c, body);
+      return json(200, c);
+    }
+    if (path === '/gift-cards' && method === 'GET') return json(200, page(api.giftCards.slice().reverse(), q));
+    if (path === '/gift-cards' && method === 'POST') {
+      if (api.giftCards.some((g) => g.cardNo === body.cardNo)) return err(409, 'card_no_taken', `The gift card ${String(body.cardNo)} already exists`);
+      const g = { active: true, ...body, id: id('gc'), createdAt: new Date().toISOString() } as unknown as GiftCardDto;
+      api.giftCards.push(g);
+      return json(201, g);
+    }
+    if ((m = path.match(/^\/gift-cards\/([^/]+)$/)) && method === 'PATCH') {
+      const g = api.giftCards.find((x) => x.id === m![1]);
+      if (!g) return err(404, 'not_found', 'Gift card not found');
+      Object.assign(g, body);
+      return json(200, g);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

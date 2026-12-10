@@ -1,4 +1,4 @@
-import type { CreateUtilityDocDto, Page, StockAuditDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
+import type { CouponDto, CreateCouponDto, CreateGiftCardDto, CreateUtilityDocDto, GiftCardDto, Page, StockAuditDto, UtilityDocDto, UtilityDocLineOutDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { createApiCollection } from '@/shared/lib/api-collection';
 import { createCollection } from '@/shared/lib/local-collection';
@@ -73,10 +73,37 @@ export type Coupon = {
   description: string;
   active: boolean;
 };
-export const coupons = createCollection<Coupon>('others-coupons');
+
+const couponOf = (d: CouponDto): Coupon => ({ ...d, usageLimit: d.usageLimit ?? '', discount: d.type === 'Fixed' ? toTaka(d.discount) : d.discount });
+const couponBody = (c: Partial<Coupon>): Partial<CreateCouponDto> => ({
+  ...c,
+  type: c.type as CreateCouponDto['type'],
+  usageLimit: c.usageLimit === undefined ? undefined : c.usageLimit === '' ? null : Number(c.usageLimit),
+  discount: c.discount === undefined ? undefined : c.type === 'Fixed' ? toPoisha(Number(c.discount) || 0) : Number(c.discount) || 0,
+});
+
+export const coupons = createApiCollection<Coupon>('others-coupons', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<CouponDto>>('/coupons', { page, limit });
+    return { ...p, items: p.items.map(couponOf) };
+  },
+  create: async (row) => couponOf(await http.post<CouponDto>('/coupons', couponBody(row))),
+  update: async (id, patch) => couponOf(await http.patch<CouponDto>(`/coupons/${id}`, couponBody(patch))),
+});
 
 export type GiftCard = { id: string; cardNo: string; customer: string; issued: string; expiry: string; amount: number | ''; active: boolean };
-export const giftCards = createCollection<GiftCard>('others-gift-cards');
+
+const giftCardOf = (d: GiftCardDto): GiftCard => ({ ...d, amount: toTaka(d.amount) });
+const giftCardBody = (g: Partial<GiftCard>): Partial<CreateGiftCardDto> => ({ ...g, amount: g.amount === undefined ? undefined : toPoisha(Number(g.amount) || 0) });
+
+export const giftCards = createApiCollection<GiftCard>('others-gift-cards', {
+  list: async (page, limit) => {
+    const p = await http.get<Page<GiftCardDto>>('/gift-cards', { page, limit });
+    return { ...p, items: p.items.map(giftCardOf) };
+  },
+  create: async (row) => giftCardOf(await http.post<GiftCardDto>('/gift-cards', giftCardBody(row))),
+  update: async (id, patch) => giftCardOf(await http.patch<GiftCardDto>(`/gift-cards/${id}`, giftCardBody(patch))),
+});
 
 export type Target = {
   id: string;

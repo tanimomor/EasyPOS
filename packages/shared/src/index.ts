@@ -26,3 +26,4 @@ export * from './checks/check.dto';
 export * from './assets/asset.dto';
 export * from './accounts/account.dto';
 export * from './utility-docs/utility-doc.dto';
+export * from './promotions/promotion.dto';

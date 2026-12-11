@@ -36,6 +36,26 @@
   box-shadow: var(--shadow-logo);
   color: var(--color-text-on-dark);
 }
+.brand__mark--posmo {
+  width: 36px;
+  height: 36px;
+  background: none;
+  box-shadow: none;
+  perspective: 600px;
+}
+.brand__mark--posmo svg {
+  animation: posmo-flip 4.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+@keyframes posmo-flip {
+  0%,
+  72% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
 .brand__name {
   font-size: var(--text-title);
   font-weight: 800;

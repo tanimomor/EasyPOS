@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cx } from '@/shared/lib/cx';
+import { BrandMark } from '@/shared/ui/brand-mark';
 import { useCalculator } from '@/shared/ui/calculator-store';
 import { MENU, type MenuGroup } from './menu-data';
 
@@ -69,14 +70,8 @@ export function Sidebar({ open }: { open: boolean }) {
   return (
     <nav className={cx('sidebar', open && 'sidebar--open')} aria-label="Main">
       <div className="brand">
-        <span className="brand__mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <path d="M5 7h14M5 12h10M5 17h14" />
-          </svg>
-        </span>
-        <span className="brand__name">
-          Easy<b>POS</b>
-        </span>
+        <BrandMark />
+        <span className="brand__name">Posmo</span>
       </div>
       {MENU.map((section) => (
         <div key={section.heading} className="nav__section">

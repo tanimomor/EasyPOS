@@ -315,6 +315,10 @@ The `payroll` module, under `employee.read` / `employee.write` (a cashier has ne
 | `GET`, `POST /attendance`, `PATCH /:id` | one row per date; a second save for the same date replaces the marks instead of adding another row |
 | `GET /sr-commissions` | read only so far: no entry screen exists for it yet |
 
+## Notes API
+
+`notes`, under `note.read` / `note.write` (a cashier has neither). A quick personal note: `title`, `body`, and three independent flags (`pinned`, `archived`, `trashed`) — not one status, so a note can be both pinned and archived. `GET /notes`, `POST /notes`, `PATCH /notes/:id`, `DELETE /notes/:id`. The screen (`/security/sorol-note`, "Sorol Note") keeps every note loaded and filters by tab (All, Pinned, Archived, Trash) and search on the client; deleting only removes a note that is already in Trash, otherwise the delete button moves it there.
+
 ## Pictures
 
 `POST /api/files/images` (`product.write`) takes one JPG, PNG or WEBP of up to 4 MB as the request body, checks the bytes really are a picture, saves it under `shops/<tenant>/` in Vercel Blob (`lib/storage.ts`) and returns its public address. An item keeps that address in `imageUrl`; the server accepts only an address in the shop's own folder, and deletes the old picture when an item's picture changes. The web app makes a picture smaller (800px) before sending it. A picture's address is public to whoever has it.

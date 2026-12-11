@@ -18,6 +18,7 @@ import { createProductController, createProductService, productRoutes, type Prod
 import { createPurchaseController, purchaseRoutes } from './modules/purchases';
 import { createSaleController, saleRoutes } from './modules/sales';
 import { createSettingController, createSettingService, settingRoutes } from './modules/settings';
+import { createNoteController, createNoteService, noteRoutes } from './modules/notes';
 import { createShopVisitController, createShopVisitService, shopVisitRoutes } from './modules/shop-visits';
 import { createStockAuditController, createStockAuditService, stockAuditRoutes } from './modules/stock-audits';
 import { bankAccountRoutes, bankEntryRoutes, createBankAccountController, createBankEntryControllers, createBankService } from './modules/banks';
@@ -143,6 +144,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const mobileBankingService = createMobileBankingService({ db, settings, users, clock });
   const cylinderService = createCylinderService({ db, settings, users });
   const payrollService = createPayrollService({ db, employees, users, clock });
+  const noteService = createNoteService({ db });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -161,6 +163,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/employees', employeeRoutes({ controller: createEmployeeController(employees), authenticate: requireSignIn }));
   router.use('/files', fileRoutes({ controller: createFileController(storage), authenticate: requireSignIn }));
   router.use('/shop-visits', shopVisitRoutes({ controller: createShopVisitController(shopVisits), authenticate: requireSignIn }));
+  router.use('/notes', noteRoutes({ controller: createNoteController(noteService), authenticate: requireSignIn }));
   router.use('/stock-audits', stockAuditRoutes({ controller: createStockAuditController(stockAudits), authenticate: requireSignIn }));
   router.use('/banks', bankAccountRoutes({ controller: createBankAccountController(bankService), authenticate: requireSignIn }));
   router.use('/bank-receives', bankEntryRoutes({ controller: bankEntries.receives, authenticate: requireSignIn }));

@@ -39,6 +39,7 @@ import type {
   MbSettingsDto,
   ItemWiseDto,
   LabelDesignDto,
+  NoteDto,
   OtherBillDto,
   PendingCheckDto,
   ProductDto,
@@ -69,6 +70,7 @@ export interface FakeApi {
   discounts: DiscountDto[];
   labelDesign: LabelDesignDto | null;
   shopVisits: ShopVisitDto[];
+  notes: NoteDto[];
   stockAudits: StockAuditDto[];
   branchInfo: BranchInfoDto;
   banks: BankDto[];
@@ -160,7 +162,7 @@ export function installFakeApi(): FakeApi {
   })).reverse();
   products.find((p) => p.code === 'I2589418')!.imei = true;
   const api: FakeApi = {
-    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], stockAudits: [],
+    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
@@ -350,6 +352,27 @@ export function installFakeApi(): FakeApi {
       }
       if (method === 'DELETE') {
         api.shopVisits.splice(api.shopVisits.indexOf(v), 1);
+        return json(204, null);
+      }
+    }
+
+    // ---- notes ----
+    if (path === '/notes' && method === 'GET') return json(200, page(api.notes.slice().reverse(), q));
+    if (path === '/notes' && method === 'POST') {
+      if (!String(body.title ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'title', message: 'Title is required' }]);
+      const note = { body: '', pinned: false, archived: false, trashed: false, ...body, id: id('nt'), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } as unknown as NoteDto;
+      api.notes.push(note);
+      return json(201, note);
+    }
+    if ((m = path.match(/^\/notes\/([^/]+)$/))) {
+      const note = api.notes.find((x) => x.id === m![1]);
+      if (!note) return err(404, 'not_found', 'Note not found');
+      if (method === 'PATCH') {
+        Object.assign(note, body, { updatedAt: new Date().toISOString() });
+        return json(200, note);
+      }
+      if (method === 'DELETE') {
+        api.notes.splice(api.notes.indexOf(note), 1);
         return json(204, null);
       }
     }

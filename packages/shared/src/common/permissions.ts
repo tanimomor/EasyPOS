@@ -23,6 +23,8 @@ export const PERMISSIONS = [
   'vehicle.read',
   'vehicle.write',
   'report.read',
+  'note.read',
+  'note.write',
   'user.manage',
   'settings.read',
   'settings.write',

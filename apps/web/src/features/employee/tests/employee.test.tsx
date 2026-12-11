@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installFakeApi, type FakeApi } from '@/test/fake-api';
 import { show } from '@/test/render';
 import { isoDate } from '@/shared/lib/format';
 import type { Employee } from '../employee-data';
@@ -17,6 +18,8 @@ import { WagesItemPage } from '../pages/wages-item.page';
 const server: Employee[] = [];
 const person = (over: Partial<Employee>): Employee => ({ id: `id-${server.length + 1}`, ref: `EMP-1.${server.length + 1}.1`, name: 'Robin', mobile: '017', active: true, entry: 'Demo', designation: 'Sales Man', presentAddress: 'Feni', opening: 0, date: '2026-12-08', joinDate: '2026-12-01', ...over }) as Employee;
 
+let api: FakeApi;
+
 vi.mock('../employee-api', async (original) => {
   const real = await original<typeof import('../employee-api')>();
   return {
@@ -31,6 +34,7 @@ vi.mock('../employee-api', async (original) => {
       create: vi.fn(async (e: Employee) => {
         const made = { ...e, id: `id-${server.length + 1}`, ref: `EMP-1.${server.length + 1}.1`, entry: 'Demo' } as Employee;
         server.push(made);
+        api.employees.push({ id: made.id, name: made.name, mobile: made.mobile, address: made.presentAddress });
         return made;
       }),
       update: vi.fn(async (id: string, e: Employee) => Object.assign(server.find((x) => x.id === id)!, e)),
@@ -44,13 +48,18 @@ beforeEach(() => {
   localStorage.clear();
   server.length = 0;
   vi.clearAllMocks();
+  api = installFakeApi();
   act(() => {
     resetEmployeesStore();
     [salaryPayments, attendances, wagesItems].forEach((c) => c.reset());
   });
 });
+afterEach(() => vi.unstubAllGlobals());
 
-const loaded = (...people: Employee[]) => act(() => useEmployeesStore.setState({ employees: people, status: 'ready' }));
+const loaded = (...people: Employee[]) => {
+  api.employees.push(...people.map((p) => ({ id: p.id, name: p.name, mobile: p.mobile, address: p.presentAddress })));
+  act(() => useEmployeesStore.setState({ employees: people, status: 'ready' }));
+};
 
 describe('employee screens', () => {
   it('sends a new employee to the server with money in poisha, and shows the ID it was given', async () => {

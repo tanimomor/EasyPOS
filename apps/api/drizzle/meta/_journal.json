@@ -176,6 +176,13 @@
       "when": 1796935805792,
       "tag": "0024_uneven_morg",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796947215356,
+      "tag": "0025_futuristic_lockjaw",
+      "breakpoints": true
     }
   ]
 }

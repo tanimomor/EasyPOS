@@ -30,3 +30,4 @@ export * from '../modules/monthly-bills/monthly-bill.schema';
 export * from '../modules/vehicles/vehicle.schema';
 export * from '../modules/mobile-banking/mobile-banking.schema';
 export * from '../modules/cylinders/cylinder.schema';
+export * from '../modules/payroll/payroll.schema';

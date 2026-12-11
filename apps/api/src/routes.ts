@@ -75,6 +75,21 @@ import {
   cylinderSetupRoutes,
   cylinderTestRoutes,
 } from './modules/cylinders';
+import {
+  attendanceRoutes,
+  createAttendanceController,
+  createHonorariumController,
+  createPayrollService,
+  createSalaryPaymentController,
+  createSalarySettingController,
+  createSrCommissionController,
+  createWagesItemController,
+  honorariumRoutes,
+  salaryPaymentRoutes,
+  salarySettingRoutes,
+  srCommissionRoutes,
+  wagesItemRoutes,
+} from './modules/payroll';
 import { createStockService } from './modules/stock';
 import { createTenantService } from './modules/tenants';
 import { createTransferController, transferRoutes } from './modules/transfers';
@@ -127,6 +142,7 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   const vehicleService = createVehicleService({ db, users, clock });
   const mobileBankingService = createMobileBankingService({ db, settings, users, clock });
   const cylinderService = createCylinderService({ db, settings, users });
+  const payrollService = createPayrollService({ db, employees, users, clock });
 
   const requireSignIn = authenticate(config.JWT_SECRET);
   const router = Router();
@@ -185,5 +201,11 @@ export function buildRouter({ config, db, clock, storage: given }: AppDeps): Rou
   router.use('/mb-settings', mbSettingsRoutes({ controller: createMbSettingsController(mobileBankingService), authenticate: requireSignIn }));
   router.use('/cylinder-setup', cylinderSetupRoutes({ controller: createCylinderSetupController(cylinderService), authenticate: requireSignIn }));
   router.use('/cylinder-tests', cylinderTestRoutes({ controller: createCylinderTestController(cylinderService), authenticate: requireSignIn }));
+  router.use('/wages-items', wagesItemRoutes({ controller: createWagesItemController(payrollService), authenticate: requireSignIn }));
+  router.use('/honoraria', honorariumRoutes({ controller: createHonorariumController(payrollService), authenticate: requireSignIn }));
+  router.use('/salary-settings', salarySettingRoutes({ controller: createSalarySettingController(payrollService), authenticate: requireSignIn }));
+  router.use('/salary-payments', salaryPaymentRoutes({ controller: createSalaryPaymentController(payrollService), authenticate: requireSignIn }));
+  router.use('/attendance', attendanceRoutes({ controller: createAttendanceController(payrollService), authenticate: requireSignIn }));
+  router.use('/sr-commissions', srCommissionRoutes({ controller: createSrCommissionController(payrollService), authenticate: requireSignIn }));
   return router;
 }

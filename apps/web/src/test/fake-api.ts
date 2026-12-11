@@ -9,12 +9,18 @@ import type {
   BillItemDto,
   BillSettingDto,
   CollectDto,
+  AttendanceDto,
   CylinderSetupDto,
   CylinderTestDto,
   DowntimeDto,
   DriverDto,
+  HonorariumDto,
+  SalaryPaymentDto,
+  SalarySettingDto,
   ServiceExpenseDto,
+  SrCommissionDto,
   VehicleDto,
+  WagesItemDto,
   CouponDto,
   GiftCardDto,
   BankEntryDto,
@@ -98,6 +104,14 @@ export interface FakeApi {
   mbSettings: MbSettingsDto;
   cylinderSetup: CylinderSetupDto | null;
   cylinderTests: CylinderTestDto[];
+  /** Only ever looked up by id, for the salary and honorarium screens below; nothing lists it over the API yet. */
+  employees: Array<{ id: string; name: string; mobile: string; address: string }>;
+  salarySettings: SalarySettingDto[];
+  salaryPayments: SalaryPaymentDto[];
+  attendance: AttendanceDto[];
+  wagesItems: WagesItemDto[];
+  honoraria: HonorariumDto[];
+  srCommissions: SrCommissionDto[];
   calls: Array<{ method: string; path: string; body?: unknown }>;
   /** Make the next request to this path fail. */
   failNext: (pathPart: string, status?: number, code?: string, message?: string) => void;
@@ -152,6 +166,7 @@ export function installFakeApi(): FakeApi {
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
     mbServices: [], mbEntries: [], mbPeople: [], mbSettings: { handCashOpening: 0, handCashDate: '' },
     cylinderSetup: null, cylinderTests: [],
+    employees: [], salarySettings: [], salaryPayments: [], attendance: [], wagesItems: [], honoraria: [], srCommissions: [],
     calls: [],
     failNext: () => undefined,
     tokens: { access: 'access-1', refresh: 'refresh-token-number-one-for-tests' },
@@ -930,6 +945,81 @@ export function installFakeApi(): FakeApi {
       api.cylinderTests.splice(i, 1);
       return json(204, null);
     }
+
+    // ---- payroll ----
+    const employeeOf = (eid: unknown) => api.employees.find((e) => e.id === eid);
+    if (path === '/wages-items' && method === 'GET') return json(200, page(api.wagesItems.slice().reverse(), q));
+    if (path === '/wages-items' && method === 'POST') {
+      const w = { price: 0, active: true, ...body, id: id('wi'), code: `WI${String(api.wagesItems.length + 1).padStart(5, '0')}`, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as WagesItemDto;
+      api.wagesItems.push(w);
+      return json(201, w);
+    }
+    if ((m = path.match(/^\/wages-items\/([^/]+)$/)) && method === 'PATCH') {
+      const w = api.wagesItems.find((x) => x.id === m![1]);
+      if (!w) return err(404, 'not_found', 'Wages item not found');
+      Object.assign(w, body);
+      return json(200, w);
+    }
+
+    if (path === '/honoraria' && method === 'GET') return json(200, page(api.honoraria.slice().reverse(), q));
+    if (path === '/honoraria' && method === 'POST') {
+      const lines = (body.lines as Array<Record<string, unknown>>).map((l) => ({ ...l, amount: Number(l.qty) * Number(l.price) }));
+      const h = { ...body, lines, total: lines.reduce((a, l) => a + l.amount, 0), id: id('hon'), invoice: `WG-${month}.${api.honoraria.length + 1}`, employeeName: employeeOf(body.employeeId)?.name ?? '', entry: 'Demo', createdAt: new Date().toISOString() } as unknown as HonorariumDto;
+      api.honoraria.push(h);
+      return json(201, h);
+    }
+    if ((m = path.match(/^\/honoraria\/([^/]+)$/)) && method === 'PATCH') {
+      const h = api.honoraria.find((x) => x.id === m![1]);
+      if (!h) return err(404, 'not_found', 'Honorarium not found');
+      const lines = body.lines ? (body.lines as Array<Record<string, unknown>>).map((l) => ({ ...l, amount: Number(l.qty) * Number(l.price) })) : h.lines;
+      Object.assign(h, { ...body, lines, total: lines.reduce((a: number, l: { amount: number }) => a + l.amount, 0) });
+      return json(200, h);
+    }
+
+    if (path === '/salary-settings' && method === 'GET') return json(200, page(api.salarySettings.slice().reverse(), q));
+    if (path === '/salary-settings' && method === 'POST') {
+      const basic = Number(body.basic) || 0;
+      const overTimeAmount = Number(body.overTimeAmount) || 0;
+      const absentAmount = Number(body.absentAmount) || 0;
+      const totalSalary = basic + overTimeAmount;
+      const s = { ...body, id: id('ss'), employeeName: employeeOf(body.employeeId)?.name ?? '', designation: '', totalSalary, grandTotal: Math.max(0, totalSalary - absentAmount), createdAt: new Date().toISOString() } as unknown as SalarySettingDto;
+      api.salarySettings.push(s);
+      return json(201, s);
+    }
+
+    if (path === '/salary-payments' && method === 'GET') return json(200, page(api.salaryPayments.slice().reverse(), q));
+    if (path === '/salary-payments' && method === 'POST') {
+      const person = employeeOf(body.employeeId);
+      const p = { ...body, id: id('sp'), invoice: `EP-${month}.${api.salaryPayments.length + 1}`, employeeName: person?.name ?? '', mobile: person?.mobile ?? '', address: person?.address ?? '', entry: 'Demo', createdAt: new Date().toISOString() } as unknown as SalaryPaymentDto;
+      api.salaryPayments.push(p);
+      return json(201, p);
+    }
+    if ((m = path.match(/^\/salary-payments\/([^/]+)$/)) && method === 'PATCH') {
+      const p = api.salaryPayments.find((x) => x.id === m![1]);
+      if (!p) return err(404, 'not_found', 'Salary payment not found');
+      Object.assign(p, body);
+      return json(200, p);
+    }
+
+    if (path === '/attendance' && method === 'GET') return json(200, page(api.attendance.slice().reverse(), q));
+    if (path === '/attendance' && method === 'POST') {
+      const earlier = api.attendance.find((x) => x.date === body.date);
+      if (earlier) {
+        Object.assign(earlier, { marks: body.marks });
+        return json(200, earlier);
+      }
+      const a = { ...body, id: id('att'), createdAt: new Date().toISOString() } as unknown as AttendanceDto;
+      api.attendance.push(a);
+      return json(201, a);
+    }
+    if ((m = path.match(/^\/attendance\/([^/]+)$/)) && method === 'PATCH') {
+      const a = api.attendance.find((x) => x.id === m![1]);
+      if (!a) return err(404, 'not_found', 'Attendance not found');
+      a.marks = body.marks as AttendanceDto['marks'];
+      return json(200, a);
+    }
+
+    if (path === '/sr-commissions' && method === 'GET') return json(200, page(api.srCommissions.slice().reverse(), q));
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });
     const traded = api.trade.handle(method, path, q, body);

@@ -273,7 +273,7 @@ export const MENU: MenuSection[] = [
     heading: 'Security & Setup',
     groups: [
       group('branch', 'Branch', Building2, [[n('Create Branch', '/security/create-branch'), n('User Branch Settings', '/security/branch-access'), leaf('Branch Information', '/security/branch-information', 'built')]]),
-      group('user-management', 'User Management', UserPlus, [[n('Create User', '/security/create-user'), n('Change Password', '/security/change-password'), n('Setup Custom Login ID', '/security/custom-login-id')]]),
+      group('user-management', 'User Management', UserPlus, [[n('Create User', '/security/create-user'), leaf('Change Password', '/security/change-password', 'built'), leaf('Setup Custom Login ID', '/security/change-password', 'built')]]),
       group('tools', 'Tools', Settings, [
         [leaf('Help Center', '/security/help-center', 'built')],
         [n('Project Settings', '/security/project-settings')],

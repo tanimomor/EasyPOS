@@ -38,7 +38,7 @@ export class AuthService {
     const tenant = await this.deps.tenants.findByCode(input.shopCode);
     // The same answer for every kind of mistake, so the reply does not say which shops or emails exist.
     if (!tenant || tenant.status !== 'active') throw new UnauthorizedError(WRONG_CREDENTIALS, 'invalid_credentials');
-    const user = await this.deps.users.verifyCredentials(tenant.id, input.email, input.password);
+    const user = await this.deps.users.verifyByIdentifier(tenant.id, input.email, input.password);
     if (!user) throw new UnauthorizedError(WRONG_CREDENTIALS, 'invalid_credentials');
     if (user.status !== 'active') throw new UnauthorizedError('This account is blocked', 'account_blocked');
     return this.issueTokens(tenant, user);
@@ -81,6 +81,18 @@ export class AuthService {
     const [user, tenant] = await Promise.all([this.deps.users.getById(auth.tenantId, auth.userId), this.deps.tenants.getById(auth.tenantId)]);
     if (!user || !tenant) throw new UnauthorizedError();
     return toMeResponse(user, tenant);
+  }
+
+  async changePassword(auth: { userId: string; tenantId: string }, currentPassword: string, newPassword: string): Promise<void> {
+    await this.deps.users.changePassword(auth.tenantId, auth.userId, currentPassword, newPassword);
+  }
+
+  async setLoginId(auth: { userId: string; tenantId: string }, customLoginId: string, password: string): Promise<UserDto> {
+    return this.deps.users.setLoginId(auth.tenantId, auth.userId, customLoginId, password);
+  }
+
+  async removeLoginId(auth: { userId: string; tenantId: string }): Promise<UserDto> {
+    return this.deps.users.removeLoginId(auth.tenantId, auth.userId);
   }
 
   private async issueTokens(tenant: TenantDto, user: UserDto, tx?: Executor): Promise<AuthResponseDto> {

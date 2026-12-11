@@ -1,4 +1,4 @@
-import type { LoginDto, RefreshDto, RegisterShopDto } from '@easypos/shared';
+import type { ChangePasswordDto, LoginDto, RefreshDto, RegisterShopDto, SetLoginIdDto } from '@easypos/shared';
 import type { RequestHandler } from 'express';
 import type { AuthService } from './auth.service';
 
@@ -25,5 +25,20 @@ export class AuthController {
 
   me: RequestHandler = async (req, res) => {
     res.json(await this.service.me(req.auth!));
+  };
+
+  changePassword: RequestHandler = async (req, res) => {
+    const { currentPassword, newPassword } = req.body as ChangePasswordDto;
+    await this.service.changePassword(req.auth!, currentPassword, newPassword);
+    res.status(204).end();
+  };
+
+  setLoginId: RequestHandler = async (req, res) => {
+    const { customLoginId, password } = req.body as SetLoginIdDto;
+    res.json(await this.service.setLoginId(req.auth!, customLoginId, password));
+  };
+
+  removeLoginId: RequestHandler = async (req, res) => {
+    res.json(await this.service.removeLoginId(req.auth!));
   };
 }

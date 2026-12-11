@@ -142,6 +142,36 @@ describe('refresh tokens', () => {
   });
 });
 
+describe('account security', () => {
+  it('changes the password, and refuses the wrong current password', async () => {
+    const { accessToken } = (await registerShop(t.app)).body;
+    await request(t.app).patch('/api/auth/me/password').set(bearer(accessToken)).send({ currentPassword: 'wrong-password', newPassword: 'a-new-test-password' }).expect(400);
+    await request(t.app).patch('/api/auth/me/password').set(bearer(accessToken)).send({ currentPassword: credentials.password, newPassword: 'a-new-test-password' }).expect(204);
+    await login(credentials).expect(401);
+    await login({ ...credentials, password: 'a-new-test-password' }).expect(200);
+  });
+
+  it('signs in with a custom login ID once set; the same ID is free again in a different shop', async () => {
+    const { accessToken } = (await registerShop(t.app)).body;
+    const res = await request(t.app).put('/api/auth/me/login-id').set(bearer(accessToken)).send({ customLoginId: 'owner-id', password: credentials.password }).expect(200);
+    expect(res.body.customLoginId).toBe('owner-id');
+    await login({ ...credentials, email: 'owner-id' }).expect(200);
+    await login({ ...credentials, email: 'OWNER-ID' }).expect(200);
+
+    await registerShop(t.app, { shopCode: 'other-shop', email: 'other@example.com' }).expect(201);
+    const otherToken = (await login({ shopCode: 'other-shop', email: 'other@example.com', password: credentials.password })).body.accessToken as string;
+    await request(t.app).put('/api/auth/me/login-id').set(bearer(otherToken)).send({ customLoginId: 'owner-id', password: credentials.password }).expect(200);
+  });
+
+  it('removes a custom login ID, after which it no longer signs in', async () => {
+    const { accessToken } = (await registerShop(t.app)).body;
+    await request(t.app).put('/api/auth/me/login-id').set(bearer(accessToken)).send({ customLoginId: 'owner-id', password: credentials.password }).expect(200);
+    await request(t.app).delete('/api/auth/me/login-id').set(bearer(accessToken)).expect(200);
+    await login({ ...credentials, email: 'owner-id' }).expect(401);
+    await login(credentials).expect(200);
+  });
+});
+
 describe('the server', () => {
   it('answers /health, and a real error shape for unknown routes and broken JSON', async () => {
     const health = await request(t.app).get('/health').expect(200);

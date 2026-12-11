@@ -385,7 +385,13 @@ The integration tests use the `easypos_test` database from `docker-compose.yml` 
 
 ## Sign-in
 
-- Sign-in takes the shop code, email and password. Passwords are hashed with scrypt (built into Node, nothing to compile on the hosting).
+- Sign-in takes the shop code, an identifier (email, or a custom login ID, see below) and password. Passwords are hashed with scrypt (built into Node, nothing to compile on the hosting).
 - The access token (15 minutes) holds the user, the shop and the role. It is checked without a query. A blocked user is stopped when the token is next renewed.
 - A refresh token (30 days) works once and is stored only as a hash. Showing a used one again ends every session of that person.
 - Every error leaves as `{ error: { code, message, details } }`. A wrong shop, email or password all give the same answer.
+
+## Account security
+
+- `PATCH /auth/me/password` changes the signed-in person's own password; it needs the current password and fails with 400 if it is wrong.
+- A person can also set a custom login ID to sign in with instead of their email: `PUT /auth/me/login-id` (needs the current password to confirm), `DELETE /auth/me/login-id`. It is unique per shop, not across shops — the same ID is free again for someone in a different shop, the same rule email already follows.
+- `Account Security` (`/security/change-password`) is the one screen for both: a password form, and a "Setup Custom Login ID" modal.

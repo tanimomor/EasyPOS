@@ -1,4 +1,4 @@
-import type { BranchInfoDto, UpdateBranchInfoDto, UploadedImageDto } from '@easypos/shared';
+import type { BranchInfoDto, ChangePasswordDto, SetLoginIdDto, UpdateBranchInfoDto, UploadedImageDto, UserDto } from '@easypos/shared';
 import { http } from '@/shared/api/http';
 import { shrinkImage } from '@/shared/lib/image';
 
@@ -8,3 +8,9 @@ export const branchInfoApi = {
 };
 
 export const uploadLogo = async (file: File) => (await http.upload<UploadedImageDto>('/files/images', await shrinkImage(file))).url;
+
+export const accountSecurityApi = {
+  changePassword: (input: ChangePasswordDto) => http.patch<void>('/auth/me/password', input),
+  setLoginId: (input: SetLoginIdDto) => http.put<UserDto>('/auth/me/login-id', input),
+  removeLoginId: () => http.delete<UserDto>('/auth/me/login-id'),
+};

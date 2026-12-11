@@ -1,4 +1,4 @@
-import { loginSchema, refreshSchema, registerShopSchema } from '@easypos/shared';
+import { changePasswordSchema, loginSchema, refreshSchema, registerShopSchema, setLoginIdSchema } from '@easypos/shared';
 import { Router, type RequestHandler } from 'express';
 import { tenant } from '../../middleware/tenant';
 import { validateBody } from '../../middleware/validate';
@@ -17,5 +17,8 @@ export function authRoutes({ controller, authenticate, limiter }: AuthRoutesDeps
   router.post('/refresh', validateBody(refreshSchema), controller.refresh);
   router.post('/logout', validateBody(refreshSchema), controller.logout);
   router.get('/me', authenticate, tenant, controller.me);
+  router.patch('/me/password', authenticate, tenant, validateBody(changePasswordSchema), controller.changePassword);
+  router.put('/me/login-id', authenticate, tenant, validateBody(setLoginIdSchema), controller.setLoginId);
+  router.delete('/me/login-id', authenticate, tenant, controller.removeLoginId);
   return router;
 }

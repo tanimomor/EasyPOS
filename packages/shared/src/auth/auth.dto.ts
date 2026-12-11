@@ -14,7 +14,8 @@ export type RegisterShopDto = z.infer<typeof registerShopSchema>;
 
 export const loginSchema = z.object({
   shopCode: shopCodeSchema,
-  email: emailSchema,
+  // An email, or a custom login ID set up from Change Password; the server tries both.
+  email: z.string().trim().min(1).max(160),
   // Not the password rules: a sign-in only checks what was set.
   password: z.string().min(1).max(128),
 });

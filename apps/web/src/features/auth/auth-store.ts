@@ -14,6 +14,7 @@ interface AuthState {
   registerShop: (input: RegisterShopDto) => Promise<Result>;
   signOut: () => Promise<void>;
   can: (permission: Permission) => boolean;
+  setUser: (user: UserDto) => void;
 }
 
 export const useAuth = create<AuthState>((set, get) => {
@@ -68,5 +69,7 @@ export const useAuth = create<AuthState>((set, get) => {
       const user = get().user;
       return !!user && can(user.role, permission);
     },
+
+    setUser: (user) => set({ user }),
   };
 });

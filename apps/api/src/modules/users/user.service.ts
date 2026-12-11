@@ -1,6 +1,6 @@
 import type { Role, UserDto } from '@easypos/shared';
 import type { Executor } from '../../db/transaction';
-import { ConflictError } from '../../lib/errors';
+import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors';
 import { hashPassword, verifyPassword } from '../../lib/password';
 import { toUserDto } from './user.mapper';
 import type { UserRepository } from './user.repository';
@@ -40,5 +40,40 @@ export class UserService {
   async getById(tenantId: string, id: string): Promise<UserDto | null> {
     const row = await this.repository.findById(tenantId, id);
     return row ? toUserDto(row) : null;
+  }
+
+  /** The user an identifier (email, or a custom login ID) and password belong to; null if either is wrong. */
+  async verifyByIdentifier(tenantId: string, identifier: string, password: string): Promise<UserDto | null> {
+    const asEmail = identifier.trim().toLowerCase();
+    const row = (await this.repository.findByEmail(tenantId, asEmail)) ?? (await this.repository.findByLoginId(tenantId, asEmail));
+    this.dummyHash ??= hashPassword('not-a-real-password');
+    const matches = await verifyPassword(password, row?.passwordHash ?? (await this.dummyHash));
+    return row && matches ? toUserDto(row) : null;
+  }
+
+  async changePassword(tenantId: string, userId: string, currentPassword: string, newPassword: string): Promise<void> {
+    const row = await this.repository.findById(tenantId, userId);
+    if (!row || !(await verifyPassword(currentPassword, row.passwordHash))) {
+      throw new BadRequestError('wrong_password', 'The current password is not right');
+    }
+    await this.repository.updatePasswordHash(tenantId, userId, await hashPassword(newPassword));
+  }
+
+  /** Sets (or changes) the custom login ID, once the current password is given back to confirm it. */
+  async setLoginId(tenantId: string, userId: string, customLoginId: string, password: string): Promise<UserDto> {
+    const row = await this.repository.findById(tenantId, userId);
+    if (!row || !(await verifyPassword(password, row.passwordHash))) {
+      throw new BadRequestError('wrong_password', 'The current password is not right');
+    }
+    const taken = await this.repository.findByLoginId(tenantId, customLoginId);
+    if (taken && taken.id !== userId) throw new ConflictError('login_id_taken', 'This ID is already in use in this shop');
+    const saved = await this.repository.updateLoginId(tenantId, userId, customLoginId);
+    return toUserDto(saved!);
+  }
+
+  async removeLoginId(tenantId: string, userId: string): Promise<UserDto> {
+    const saved = await this.repository.updateLoginId(tenantId, userId, null);
+    if (!saved) throw new NotFoundError('User');
+    return toUserDto(saved);
   }
 }

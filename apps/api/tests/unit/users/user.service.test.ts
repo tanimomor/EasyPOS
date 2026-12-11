@@ -9,12 +9,24 @@ class FakeUserRepository implements UserRepository {
   async findByEmail(tenantId: string, email: string) {
     return this.rows.find((r) => r.tenantId === tenantId && r.email === email);
   }
+  async findByLoginId(tenantId: string, customLoginId: string) {
+    return this.rows.find((r) => r.tenantId === tenantId && r.customLoginId === customLoginId);
+  }
   async findById(tenantId: string, id: string) {
     return this.rows.find((r) => r.tenantId === tenantId && r.id === id);
   }
   async create(tenantId: string, data: NewUser) {
-    const row: UserRow = { id: `user-${this.rows.length + 1}`, tenantId, status: 'active', createdAt: new Date(), updatedAt: new Date(), ...data };
+    const row: UserRow = { id: `user-${this.rows.length + 1}`, tenantId, customLoginId: null, status: 'active', createdAt: new Date(), updatedAt: new Date(), ...data };
     this.rows.push(row);
+    return row;
+  }
+  async updatePasswordHash(tenantId: string, id: string, passwordHash: string) {
+    const row = this.rows.find((r) => r.tenantId === tenantId && r.id === id);
+    if (row) row.passwordHash = passwordHash;
+  }
+  async updateLoginId(tenantId: string, id: string, customLoginId: string | null) {
+    const row = this.rows.find((r) => r.tenantId === tenantId && r.id === id);
+    if (row) row.customLoginId = customLoginId;
     return row;
   }
 }

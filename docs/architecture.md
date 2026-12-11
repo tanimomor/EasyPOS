@@ -411,3 +411,9 @@ The integration tests use the `easypos_test` database from `docker-compose.yml` 
 - `PATCH /auth/me/password` changes the signed-in person's own password; it needs the current password and fails with 400 if it is wrong.
 - A person can also set a custom login ID to sign in with instead of their email: `PUT /auth/me/login-id` (needs the current password to confirm), `DELETE /auth/me/login-id`. It is unique per shop, not across shops — the same ID is free again for someone in a different shop, the same rule email already follows.
 - `Account Security` (`/security/change-password`) is the one screen for both: a password form, and a "Setup Custom Login ID" modal.
+
+## Project Settings
+
+- `GET/PUT /settings/project-settings` reads and saves one JSON document, kept like Branch Information and the label design: a row in the generic `settings` table under its own key, so no migration was needed. `GET` needs `settings.read`, `PUT` needs `settings.write` (owner only — a manager may view but not change it).
+- The DTO (`ProjectSettingsDto`, in `packages/shared`) covers only what the reference design's General tab shows: the System Behaviour toggles and the Working Hours pair. Nothing reads these flags yet to change its own behaviour; the screen just saves and shows them, the same scope decision already made for Mobile Banking's settings.
+- The other six tabs shown in the design (Tracking, Pricing & Paper, Invoice Display, Banner & Note, Auto Coupon, Language) have no reference image yet; their buttons are visible but only show a "not in the design" toast, like the topbar's own unspecified drop-downs.

@@ -24,6 +24,30 @@ export interface BranchInfoDto extends UpdateBranchInfoDto {
   branchId: string;
 }
 
+/** The branch's behaviour toggles and working hours, from the Project Settings screen's General tab. The other tabs are not built yet. */
+export const projectSettingsSchema = z.object({
+  dealerMode: z.boolean().default(false),
+  lossSales: z.boolean().default(false),
+  changeActiveStatus: z.boolean().default(true),
+  requireMobileNumber: z.boolean().default(false),
+  smsAfterSave: z.boolean().default(false),
+  autoFocusItemField: z.boolean().default(false),
+  billingPrice: z.boolean().default(true),
+  mobileScanner: z.boolean().default(true),
+  shareInvoicesAcrossUsers: z.boolean().default(true),
+  manualStockManage: z.boolean().default(false),
+  priceCalculation: z.boolean().default(true),
+  govTax: z.boolean().default(false),
+  salesReturnInSales: z.boolean().default(true),
+  itemImageOnSalesEntry: z.boolean().default(true),
+  itemQuantityAutoSumOff: z.boolean().default(false),
+  expenseGroupShowInExpense: z.boolean().default(false),
+  trackWorkOutsideWorkingHours: z.boolean().default(true),
+  openingTime: z.string().trim().max(10).default('10:00 AM'),
+  closingTime: z.string().trim().max(10).default('08:00 PM'),
+});
+export type ProjectSettingsDto = z.infer<typeof projectSettingsSchema>;
+
 /** Drop-down lists a shop can add its own names to. */
 export const LIST_KINDS = ['customer-category', 'district', 'thana', 'marketer', 'employee', 'color', 'size'] as const;
 export type ListKind = (typeof LIST_KINDS)[number];

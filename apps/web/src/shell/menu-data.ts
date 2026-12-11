@@ -276,7 +276,7 @@ export const MENU: MenuSection[] = [
       group('user-management', 'User Management', UserPlus, [[n('Create User', '/security/create-user'), leaf('Change Password', '/security/change-password', 'built'), leaf('Setup Custom Login ID', '/security/change-password', 'built')]]),
       group('tools', 'Tools', Settings, [
         [leaf('Help Center', '/security/help-center', 'built')],
-        [n('Project Settings', '/security/project-settings')],
+        [leaf('Project Settings', '/security/project-settings', 'built')],
         [leaf('New Ticket', '/security/new-ticket', 'built'), leaf('View Ticket', '/security/view-ticket', 'built')],
         [leaf('Add Reminder', '/security/reminder-entry', 'built'), leaf('Reminder List', '/security/reminder-list', 'built')],
         [n('Calculator', '/security/calculator')],

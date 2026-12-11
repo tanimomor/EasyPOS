@@ -3,6 +3,7 @@ import { BranchInfoPage } from './pages/branch-info.page';
 import { ChangePasswordPage } from './pages/change-password.page';
 import { HelpCenterPage } from './pages/help-center.page';
 import { NotesPage } from './pages/notes.page';
+import { ProjectSettingsPage } from './pages/project-settings.page';
 import { ReminderListPage, ReminderPage } from './pages/reminder.pages';
 import { TaskListPage, TaskPage } from './pages/task.pages';
 import { TicketListPage, TicketPage } from './pages/ticket.pages';
@@ -20,6 +21,7 @@ export const SecurityRoutes = () => (
     <Route path="/security/new-ticket" element={<TicketPage />} />
     <Route path="/security/view-ticket" element={<TicketListPage />} />
     <Route path="/security/help-center" element={<HelpCenterPage />} />
+    <Route path="/security/project-settings" element={<ProjectSettingsPage />} />
     {/* The Menu Dashboard lists Installment under Security; the screens are in Others. */}
     <Route path="/security/installment-entry" element={<Navigate to="/others/installment" replace />} />
     <Route path="/security/installment-list" element={<Navigate to="/others/installment-list" replace />} />

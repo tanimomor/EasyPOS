@@ -1,4 +1,14 @@
-import { branchInfoSchema, labelDesignSchema, type BranchInfoDto, type CreateListOptionDto, type LabelDesignDto, type ListOptionDto, type UpdateBranchInfoDto } from '@easypos/shared';
+import {
+  branchInfoSchema,
+  labelDesignSchema,
+  projectSettingsSchema,
+  type BranchInfoDto,
+  type CreateListOptionDto,
+  type LabelDesignDto,
+  type ListOptionDto,
+  type ProjectSettingsDto,
+  type UpdateBranchInfoDto,
+} from '@easypos/shared';
 import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors';
 import { shopFolder, type PictureStorage } from '../../lib/storage';
 import type { TenantService } from '../tenants';
@@ -8,6 +18,7 @@ const toListOptionDto = (r: ListOptionRow): ListOptionDto => ({ id: r.id, kind: 
 
 const LABEL_DESIGN = 'label-design';
 const BRANCH_INFO = 'branch-info';
+const PROJECT_SETTINGS = 'project-settings';
 
 export class SettingService {
   constructor(
@@ -58,6 +69,16 @@ export class SettingService {
     await this.repository.put(tenantId, BRANCH_INFO, input);
     if (before.logoUrl && before.logoUrl !== input.logoUrl) await this.storage.remove(before.logoUrl).catch(() => undefined);
     return this.getBranchInfo(tenantId);
+  }
+
+  /** The branch's behaviour toggles and working hours. What was saved, or the defaults if nothing was. */
+  async getProjectSettings(tenantId: string): Promise<ProjectSettingsDto> {
+    return projectSettingsSchema.parse((await this.repository.get(tenantId, PROJECT_SETTINGS)) ?? {});
+  }
+
+  async saveProjectSettings(tenantId: string, input: ProjectSettingsDto): Promise<ProjectSettingsDto> {
+    await this.repository.put(tenantId, PROJECT_SETTINGS, input);
+    return input;
   }
 
   /** For another module that keeps one small saved setting of its own, under its own key. */

@@ -32,6 +32,7 @@ import type {
   DiscountDto,
   ImeiDto,
   InstallmentDto,
+  ProjectSettingsDto,
   ItemGroupDto,
   MbEntryDto,
   MbPersonDto,
@@ -79,6 +80,7 @@ export interface FakeApi {
   tickets: TicketDto[];
   stockAudits: StockAuditDto[];
   branchInfo: BranchInfoDto;
+  projectSettings: ProjectSettingsDto;
   banks: BankDto[];
   bankEntries: BankEntryDto[];
   pendingChecks: PendingCheckDto[];
@@ -170,6 +172,12 @@ export function installFakeApi(): FakeApi {
   const api: FakeApi = {
     groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], tasks: [], reminders: [], tickets: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
+    projectSettings: {
+      dealerMode: false, lossSales: false, changeActiveStatus: true, requireMobileNumber: false, smsAfterSave: false, autoFocusItemField: false,
+      billingPrice: true, mobileScanner: true, shareInvoicesAcrossUsers: true, manualStockManage: false, priceCalculation: true, govTax: false,
+      salesReturnInSales: true, itemImageOnSalesEntry: true, itemQuantityAutoSumOff: false, expenseGroupShowInExpense: false,
+      trackWorkOutsideWorkingHours: true, openingTime: '10:00 AM', closingTime: '08:00 PM',
+    },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
     mbServices: [], mbEntries: [], mbPeople: [], mbSettings: { handCashOpening: 0, handCashDate: '' },
@@ -420,6 +428,15 @@ export function installFakeApi(): FakeApi {
         return json(200, api.branchInfo);
       }
       return json(200, api.branchInfo);
+    }
+
+    // ---- project settings ----
+    if (path === '/settings/project-settings') {
+      if (method === 'PUT') {
+        api.projectSettings = { ...api.projectSettings, ...body } as typeof api.projectSettings;
+        return json(200, api.projectSettings);
+      }
+      return json(200, api.projectSettings);
     }
 
     // ---- banks ----

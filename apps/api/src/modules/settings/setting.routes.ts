@@ -1,4 +1,4 @@
-import { branchInfoSchema, createListOptionSchema, labelDesignSchema } from '@easypos/shared';
+import { branchInfoSchema, createListOptionSchema, labelDesignSchema, projectSettingsSchema } from '@easypos/shared';
 import { Router, type RequestHandler } from 'express';
 import { authorize } from '../../middleware/authorize';
 import { tenant } from '../../middleware/tenant';
@@ -16,5 +16,7 @@ export function settingRoutes({ controller, authenticate }: { controller: Settin
   router.post('/list-options', authorize('customer.write'), validateBody(createListOptionSchema), controller.addOption);
   router.get('/branch-info', authorize('settings.read'), controller.getBranchInfo);
   router.put('/branch-info', authorize('settings.write'), validateBody(branchInfoSchema), controller.saveBranchInfo);
+  router.get('/project-settings', authorize('settings.read'), controller.getProjectSettings);
+  router.put('/project-settings', authorize('settings.write'), validateBody(projectSettingsSchema), controller.saveProjectSettings);
   return router;
 }

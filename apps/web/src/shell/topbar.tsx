@@ -1,9 +1,11 @@
 import { Bell, Calculator, ChevronDown, ChevronsLeft, ChevronsRight, CircleHelp, Languages, LogOut, Mail, Monitor, Plus, Search } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/auth-store';
 import { ButtonLink, Button } from '@/shared/ui/button';
 import { useCalculator } from '@/shared/ui/calculator-store';
 import { notInDesign } from '@/shared/ui/toast';
+import { AddMenu } from './add-menu';
 
 interface TopbarProps {
   sidebarOpen: boolean;
@@ -25,6 +27,7 @@ export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
   const shop = useAuth((s) => s.tenant?.name) ?? 'My shop';
   const signOut = useAuth((s) => s.signOut);
   const toggleCalculator = useCalculator((s) => s.toggle);
+  const [addOpen, setAddOpen] = useState(false);
   return (
     <header className="topbar">
       <button type="button" className="topbar__collapse" aria-label={sidebarOpen ? 'Close the menu' : 'Open the menu'} onClick={onToggleSidebar}>
@@ -42,9 +45,12 @@ export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
         <input type="search" placeholder="Search items..." aria-label="Search items" />
       </form>
       <div className="topbar__actions">
-        <Button variant="soft" small icon={<Plus size={15} aria-hidden="true" />} onClick={() => notInDesign('Add')}>
-          Add
-        </Button>
+        <span style={{ position: 'relative' }}>
+          <Button variant="soft" small icon={<Plus size={15} aria-hidden="true" />} aria-haspopup="menu" aria-expanded={addOpen} onClick={() => setAddOpen((o) => !o)}>
+            Add
+          </Button>
+          {addOpen && <AddMenu onClose={() => setAddOpen(false)} />}
+        </span>
         <ButtonLink variant="dark" small icon={<Monitor size={15} aria-hidden="true" />} to="/sales/pos">
           POS
         </ButtonLink>

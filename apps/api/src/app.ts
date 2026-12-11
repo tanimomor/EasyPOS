@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { matchesOrigin } from './config/cors';
 import { isDatabaseUp } from './db/health';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { requestLogger } from './middleware/request-logger';
@@ -16,7 +17,12 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(requestLogger(logger));
   app.use(helmet());
-  app.use(cors({ origin: config.corsOrigins, exposedHeaders: ['x-request-id'] }));
+  app.use(
+    cors({
+      origin: (origin, callback) => callback(null, !origin || matchesOrigin(origin, config.corsOrigins)),
+      exposedHeaders: ['x-request-id'],
+    }),
+  );
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/health', async (_req, res) => {

@@ -51,7 +51,7 @@ Two Vercel projects from the same repository, and one Neon database.
 | `DB_POOL_MAX` | `2` (every warm function keeps its own connections) |
 | `JWT_SECRET` | 32 or more random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `NODE_ENV` | `production` |
-| `CORS_ORIGINS` | the address of the web project, for example `https://easypos.vercel.app` (several, comma separated) |
+| `CORS_ORIGINS` | the address of the web project, for example `https://easypos.vercel.app` (several, comma separated). An entry may use `*` as a wildcard, e.g. `https://*.mocommerce.biz` to allow every subdomain |
 
 Check it: open `https://<api-project>.vercel.app/health`; it says `{"status":"ok"}` when the database answers.
 

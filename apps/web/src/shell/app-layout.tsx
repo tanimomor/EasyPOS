@@ -25,8 +25,8 @@ export function AppLayout() {
           <Outlet />
         </main>
         <footer className="footer">
-          <span>2026 © EasyPOS. All Rights Reserved</span>
-          <span>EasyPOS</span>
+          <span>2026 © Mozaic ERP. All Rights Reserved</span>
+          <span>Mozaic ERP</span>
         </footer>
       </div>
       <ToastHost />

@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#C9430D"/><path d="M18 22h28M18 32h20M18 42h28" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <clipPath id="favicon-tri">
+      <path d="M54.11 16.01 L85.89 77.99 Q90 86 81 86 L19 86 Q10 86 14.11 77.99 L45.89 16.01 Q50 8 54.11 16.01 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#favicon-tri)">
+    <path d="M50 8 L47 86 L73 86 Z" fill="#F7941D" />
+    <path d="M50 8 L73 86 L90 86 Z" fill="#FFD400" />
+    <path d="M22 48 L40 62 L22 76 Z" fill="#F7941D" />
+    <path fill-rule="evenodd" d="M50 8 L10 86 L47 86 Z M22 48 L40 62 L22 76 Z" fill="#ED1B4D" />
+  </g>
+</svg>

@@ -1,5 +1,24 @@
-import type { Page, TransferListItemDto } from '@easypos/shared';
-import { clientsApi } from '@/features/clients';
+import type {
+  AssetDto,
+  AttendanceDto,
+  BankDto,
+  CashTransferDto,
+  ClientMoneyDto,
+  HonorariumDto,
+  ItemWiseDto,
+  OtherBillDto,
+  Page,
+  PendingCheckDto,
+  SalaryPaymentDto,
+  SalarySettingDto,
+  ShopVisitDto,
+  TransferListItemDto,
+  UtilityDocDto,
+  VoucherDto,
+  WarrantyDto,
+} from '@easypos/shared';
+import { clientPaymentsApi, clientReceivesApi, clientsApi, shopVisitsApi } from '@/features/clients';
+import { useEmployeesStore } from '@/features/employee';
 import { nameOf, productsApi, useGroupsStore } from '@/features/items';
 import { tradeApi, type Doc, type DocKind } from '@/features/trade';
 import { http } from '@/shared/api/http';
@@ -99,3 +118,68 @@ export const damaged = (docs: Doc[]): DamageRow[] =>
         })),
     )
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+/** A date falls in the range when a side is left blank. */
+export const inRange = (date: string, range: Range) => (!range.from || date >= range.from) && (!range.to || date <= range.to);
+
+const listAll = <T>(path: string) => readAll<T>((page, limit) => http.get<Page<T>>(path, { page, limit }));
+
+/** These resources have no date filter on the server, so every row is read once and then kept to its range here. */
+async function dated<T, R>(path: string, range: Range, dateOf: (row: T) => string, map: (row: T) => R): Promise<Rows<R>> {
+  const result = await listAll<T>(path);
+  const rows = result.rows.filter((row) => inRange(dateOf(row), range)).map(map);
+  return { rows, cut: result.cut };
+}
+
+export const clientMoney = (kind: 'payment' | 'receive', range: Range) => {
+  const api = kind === 'payment' ? clientPaymentsApi : clientReceivesApi;
+  return readAll<ClientMoneyDto>((page, limit) => api.list({ page, limit, ...range })).then((r) => ({ ...r, rows: r.rows.map((d) => ({ ...d, amount: toTaka(d.amount), discount: toTaka(d.discount) })) }));
+};
+
+export const shopVisits = (range: Range) => readAll<ShopVisitDto>((page, limit) => shopVisitsApi.list(page, limit)).then((r) => ({ ...r, rows: r.rows.filter((v) => inRange(v.visitDate, range)) }));
+
+export const salaryPayments = (range: Range) => dated<SalaryPaymentDto, SalaryPaymentDto & { amount: number }>('/salary-payments', range, (d) => d.date, (d) => ({ ...d, amount: toTaka(d.amount) }));
+
+export const salarySettings = (range: Range) =>
+  dated<SalarySettingDto, SalarySettingDto>('/salary-settings', range, (d) => d.date, (d) => ({ ...d, basic: toTaka(d.basic), overTimeAmount: toTaka(d.overTimeAmount), absentAmount: toTaka(d.absentAmount), totalSalary: toTaka(d.totalSalary), grandTotal: toTaka(d.grandTotal) }));
+
+export interface AttendanceRow {
+  date: string;
+  employee: string;
+  mark: 'P' | 'A' | 'L';
+}
+
+/** One row per date and the one employee it marks, with the employee's name resolved, never trusted from the row. */
+export const attendance = async (range: Range): Promise<Rows<AttendanceRow>> => {
+  if (useEmployeesStore.getState().status !== 'ready') await useEmployeesStore.getState().load();
+  const names = new Map(useEmployeesStore.getState().employees.map((e) => [e.id, e.name]));
+  const result = await listAll<AttendanceDto>('/attendance');
+  const rows = result.rows
+    .filter((r) => inRange(r.date, range))
+    .flatMap((r) => Object.entries(r.marks).map(([employeeId, mark]) => ({ date: r.date, employee: names.get(employeeId) ?? employeeId, mark })));
+  return { rows, cut: result.cut };
+};
+
+export const bankAccounts = () => listAll<BankDto>('/banks').then((r) => ({ ...r, rows: r.rows.map((b) => ({ ...b, opening: toTaka(b.opening), balance: toTaka(b.balance) })) }));
+
+export const pendingChecks = (range: Range) => dated<PendingCheckDto, PendingCheckDto & { amount: number }>('/pending-checks', range, (d) => d.date, (d) => ({ ...d, amount: toTaka(d.amount) }));
+
+export const assets = (range: Range) =>
+  dated<AssetDto, AssetDto>('/assets', range, (d) => d.purchaseDate, (d) => ({ ...d, cost: toTaka(d.cost), salvage: toTaka(d.salvage), bookValue: toTaka(d.bookValue) }));
+
+export const warranties = (range: Range) => dated<WarrantyDto, WarrantyDto>('/warranties', range, (d) => d.date, (d) => ({ ...d, supplierCost: toTaka(d.supplierCost), total: toTaka(d.total), paid: toTaka(d.paid) }));
+
+export const otherBills = (range: Range) => dated<OtherBillDto, OtherBillDto>('/other-bills', range, (d) => d.date, (d) => ({ ...d, cash: toTaka(d.cash), total: toTaka(d.total), due: toTaka(d.due) }));
+
+export const itemWise = (kind: 'income' | 'expense', range: Range) =>
+  dated<ItemWiseDto, ItemWiseDto>(`/item-wise-${kind}s`, range, (d) => d.date, (d) => ({ ...d, amount: toTaka(d.amount), discount: toTaka(d.discount) }));
+
+export const vouchers = (kind: 'income' | 'expense', range: Range) =>
+  dated<VoucherDto, VoucherDto>(`/account-${kind}s`, range, (d) => d.date, (d) => ({ ...d, cash: toTaka(d.cash), total: toTaka(d.total) }));
+
+export const utilityDocs = (kind: 'quotation' | 'chalan', range: Range) =>
+  dated<UtilityDocDto, UtilityDocDto>(`/${kind}s`, range, (d) => d.date, (d) => ({ ...d, transport: toTaka(d.transport), others: toTaka(d.others), discountAmt: toTaka(d.discountAmt), cash: toTaka(d.cash), total: toTaka(d.total), net: toTaka(d.net), due: toTaka(d.due) }));
+
+export const honoraria = (range: Range) => dated<HonorariumDto, HonorariumDto>('/honoraria', range, (d) => d.date, (d) => ({ ...d, total: toTaka(d.total) }));
+
+export const cashTransfers = (range: Range) => dated<CashTransferDto, CashTransferDto & { amount: number }>('/cash-transfers', range, (d) => d.date, (d) => ({ ...d, amount: toTaka(d.amount) }));

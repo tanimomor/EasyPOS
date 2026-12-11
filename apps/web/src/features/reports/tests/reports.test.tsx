@@ -36,8 +36,8 @@ describe('Reports Dashboard', () => {
     const all = screen.getByRole('list', { name: 'All Reports' });
     expect(within(all).getAllByRole('listitem')).toHaveLength(30);
     expect(within(all).getByRole('link', { name: /sales reports\s*view/i })).toHaveAttribute('href', '/reports/sales');
-    await user.click(within(all).getByRole('button', { name: /^bank reports/i }));
-    expect(await screen.findByText(/bank reports will come after/i)).toBeInTheDocument();
+    await user.click(within(all).getByRole('button', { name: /^cashbook reports/i }));
+    expect(await screen.findByText(/cashbook reports will come after/i)).toBeInTheDocument();
   });
 
   it('searches and pins', async () => {
@@ -81,9 +81,9 @@ describe('a report', () => {
   });
 
   it('goes back to the dashboard for a report that is not built', () => {
-    open('/reports/bank');
+    open('/reports/cashbook');
     expect(screen.getByRole('heading', { name: /reports dashboard/i })).toBeInTheDocument();
-    expect(REPORTS.bank).toBeUndefined();
+    expect(REPORTS.cashbook).toBeUndefined();
   });
 });
 

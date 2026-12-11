@@ -1,6 +1,31 @@
 import type { Doc, DocKind } from '@/features/trade';
 import { formatDate, formatFixed, formatNumber } from '@/shared/lib/format';
-import { byEmployee, clients, damaged, documents, groupNames, items, transfers, type Range, type Rows } from './reports-data';
+import {
+  assets,
+  attendance,
+  bankAccounts,
+  byEmployee,
+  cashTransfers,
+  clientMoney,
+  clients,
+  damaged,
+  documents,
+  groupNames,
+  honoraria,
+  itemWise,
+  items,
+  otherBills,
+  pendingChecks,
+  salaryPayments,
+  salarySettings,
+  shopVisits,
+  transfers,
+  utilityDocs,
+  vouchers,
+  warranties,
+  type Range,
+  type Rows,
+} from './reports-data';
 
 export interface ReportColumn {
   header: string;
@@ -56,6 +81,21 @@ type ClientRow = Awaited<ReturnType<typeof clients>>['rows'][number];
 type TransferRow = Awaited<ReturnType<typeof transfers>>['rows'][number];
 type EmployeeRow = ReturnType<typeof byEmployee>[number];
 type DamageRow = ReturnType<typeof damaged>[number];
+type ClientMoneyRow = Awaited<ReturnType<typeof clientMoney>>['rows'][number];
+type ShopVisitRow = Awaited<ReturnType<typeof shopVisits>>['rows'][number];
+type SalaryPaymentRow = Awaited<ReturnType<typeof salaryPayments>>['rows'][number];
+type SalarySettingRow = Awaited<ReturnType<typeof salarySettings>>['rows'][number];
+type AttendanceRow = Awaited<ReturnType<typeof attendance>>['rows'][number];
+type BankRow = Awaited<ReturnType<typeof bankAccounts>>['rows'][number];
+type PendingCheckRow = Awaited<ReturnType<typeof pendingChecks>>['rows'][number];
+type AssetRow = Awaited<ReturnType<typeof assets>>['rows'][number];
+type WarrantyRow = Awaited<ReturnType<typeof warranties>>['rows'][number];
+type OtherBillRow = Awaited<ReturnType<typeof otherBills>>['rows'][number];
+type ItemWiseRow = Awaited<ReturnType<typeof itemWise>>['rows'][number];
+type VoucherRow = Awaited<ReturnType<typeof vouchers>>['rows'][number];
+type UtilityDocRow = Awaited<ReturnType<typeof utilityDocs>>['rows'][number];
+type HonorariumRow = Awaited<ReturnType<typeof honoraria>>['rows'][number];
+type CashTransferRow = Awaited<ReturnType<typeof cashTransfers>>['rows'][number];
 
 export const REPORTS: Record<string, ReportDef> = {
   items: {
@@ -159,5 +199,293 @@ export const REPORTS: Record<string, ReportDef> = {
       const [fromSales, fromPurchases] = await Promise.all([documents('sales-return', range), documents('purchase-return', range)]);
       return { rows: damaged([...fromSales.rows, ...fromPurchases.rows]), cut: fromSales.cut || fromPurchases.cut };
     },
+  },
+  'client-payment': {
+    title: 'Client Payment Report',
+    description: 'Money paid to clients between two dates',
+    dated: true,
+    columns: [
+      col<ClientMoneyRow>('Date', (d) => formatDate(d.date)),
+      col<ClientMoneyRow>('Invoice No', (d) => d.invoiceNo),
+      col<ClientMoneyRow>('Client', (d) => d.clientName),
+      col<ClientMoneyRow>('Mobile', (d) => d.mobile),
+      col<ClientMoneyRow>('Pay Mode', (d) => d.payMode),
+      money<ClientMoneyRow>('Amount', (d) => d.amount),
+      money<ClientMoneyRow>('Discount', (d) => d.discount),
+      col<ClientMoneyRow>('Remarks', (d) => d.remarks),
+      col<ClientMoneyRow>('Entry', (d) => d.entry),
+    ],
+    load: (range) => clientMoney('payment', range),
+  },
+  'client-receive': {
+    title: 'Client Receive Report',
+    description: 'Money received from clients between two dates',
+    dated: true,
+    columns: [
+      col<ClientMoneyRow>('Date', (d) => formatDate(d.date)),
+      col<ClientMoneyRow>('Invoice No', (d) => d.invoiceNo),
+      col<ClientMoneyRow>('Client', (d) => d.clientName),
+      col<ClientMoneyRow>('Mobile', (d) => d.mobile),
+      col<ClientMoneyRow>('Pay Mode', (d) => d.payMode),
+      money<ClientMoneyRow>('Amount', (d) => d.amount),
+      money<ClientMoneyRow>('Discount', (d) => d.discount),
+      col<ClientMoneyRow>('Remarks', (d) => d.remarks),
+      col<ClientMoneyRow>('Entry', (d) => d.entry),
+    ],
+    load: (range) => clientMoney('receive', range),
+  },
+  'shop-visit': {
+    title: 'Shop Visit Report',
+    description: 'Visits to the shop and the follow-ups they need, between two dates',
+    dated: true,
+    columns: [
+      col<ShopVisitRow>('Visit Date', (d) => formatDate(d.visitDate)),
+      col<ShopVisitRow>('Type', (d) => d.clientType),
+      col<ShopVisitRow>('Name', (d) => d.name),
+      col<ShopVisitRow>('Mobile', (d) => d.mobile),
+      col<ShopVisitRow>('Visited By', (d) => d.visitedBy),
+      col<ShopVisitRow>('Follow Up', (d) => (d.followUp ? formatDate(d.followUp) : '')),
+      col<ShopVisitRow>('Purpose', (d) => d.purpose),
+      col<ShopVisitRow>('Remarks', (d) => d.remarks),
+    ],
+    load: shopVisits,
+  },
+  'salary-payment': {
+    title: 'Salary Payment Report',
+    description: 'Salary paid to employees between two dates',
+    dated: true,
+    columns: [
+      col<SalaryPaymentRow>('Date', (d) => formatDate(d.date)),
+      col<SalaryPaymentRow>('Invoice', (d) => d.invoice),
+      col<SalaryPaymentRow>('Employee', (d) => d.employeeName),
+      col<SalaryPaymentRow>('Mobile', (d) => d.mobile),
+      col<SalaryPaymentRow>('Pay Mode', (d) => d.payMode),
+      money<SalaryPaymentRow>('Amount', (d) => d.amount),
+      col<SalaryPaymentRow>('Note', (d) => d.note),
+    ],
+    load: salaryPayments,
+  },
+  attendance: {
+    title: 'Attendance Report',
+    description: 'Present, absent and leave marks between two dates',
+    dated: true,
+    columns: [
+      col<AttendanceRow>('Date', (d) => formatDate(d.date)),
+      col<AttendanceRow>('Employee', (d) => d.employee),
+      col<AttendanceRow>('Mark', (d) => ({ P: 'Present', A: 'Absent', L: 'Leave' })[d.mark]),
+    ],
+    load: attendance,
+  },
+  'salary-settings': {
+    title: 'Employee Salary Settings Report',
+    description: 'Salary settings worked out for employees, between two dates',
+    dated: true,
+    columns: [
+      col<SalarySettingRow>('Date', (d) => formatDate(d.date)),
+      col<SalarySettingRow>('Month', (d) => d.month),
+      col<SalarySettingRow>('Employee', (d) => (d.all ? 'All' : d.employeeName)),
+      col<SalarySettingRow>('Designation', (d) => d.designation),
+      money<SalarySettingRow>('Basic', (d) => d.basic),
+      money<SalarySettingRow>('OT Amount', (d) => d.overTimeAmount),
+      money<SalarySettingRow>('Absent Amount', (d) => d.absentAmount),
+      money<SalarySettingRow>('Total Salary', (d) => d.totalSalary),
+      money<SalarySettingRow>('Grand Total', (d) => d.grandTotal),
+    ],
+    load: salarySettings,
+  },
+  bank: {
+    title: 'Bank Report',
+    description: 'Every bank/cash account and its balance now',
+    dated: false,
+    columns: [
+      col<BankRow>('Account Name', (d) => d.accountName),
+      col<BankRow>('Account No', (d) => d.accountNo),
+      col<BankRow>('Type', (d) => d.type),
+      col<BankRow>('Mobile', (d) => d.mobile),
+      money<BankRow>('Opening', (d) => d.opening, false),
+      money<BankRow>('Balance', (d) => d.balance),
+    ],
+    load: bankAccounts,
+  },
+  'pending-cheque': {
+    title: 'Pending Cheque Report',
+    description: 'Cheques received or given and still pending, between two dates',
+    dated: true,
+    columns: [
+      col<PendingCheckRow>('Date', (d) => formatDate(d.date)),
+      col<PendingCheckRow>('Name', (d) => d.name),
+      col<PendingCheckRow>('Mobile', (d) => d.mobile),
+      col<PendingCheckRow>('Cheque No', (d) => d.checkNo),
+      col<PendingCheckRow>('Issue Date', (d) => formatDate(d.issueDate)),
+      col<PendingCheckRow>('Type', (d) => d.type),
+      money<PendingCheckRow>('Amount', (d) => d.amount),
+    ],
+    load: pendingChecks,
+  },
+  asset: {
+    title: 'Asset Report',
+    description: 'The asset register, bought between two dates, with its book value today',
+    dated: true,
+    columns: [
+      col<AssetRow>('Code', (d) => d.code),
+      col<AssetRow>('Asset Name', (d) => d.name),
+      col<AssetRow>('Category', (d) => d.category),
+      count<AssetRow>('Qty', (d) => d.qty, false),
+      col<AssetRow>('Purchase Date', (d) => formatDate(d.purchaseDate)),
+      col<AssetRow>('Status', (d) => d.status),
+      money<AssetRow>('Cost', (d) => d.cost),
+      money<AssetRow>('Book Value', (d) => d.bookValue),
+    ],
+    load: assets,
+  },
+  warranty: {
+    title: 'Warranty Report',
+    description: 'Warranty jobs received between two dates',
+    dated: true,
+    columns: [
+      col<WarrantyRow>('WID', (d) => d.wid),
+      col<WarrantyRow>('Date', (d) => formatDate(d.date)),
+      col<WarrantyRow>('Customer', (d) => d.customer),
+      col<WarrantyRow>('Mobile', (d) => d.mobile),
+      col<WarrantyRow>('Item', (d) => d.item),
+      col<WarrantyRow>('Serial', (d) => d.serial),
+      col<WarrantyRow>('Status', (d) => d.status),
+      col<WarrantyRow>('Supplier', (d) => d.supplier),
+      money<WarrantyRow>('Total', (d) => d.total),
+      money<WarrantyRow>('Paid', (d) => d.paid),
+    ],
+    load: warranties,
+  },
+  'others-bill': {
+    title: 'Others Bill Report',
+    description: 'Other bills raised between two dates',
+    dated: true,
+    columns: [
+      col<OtherBillRow>('Invoice', (d) => d.invoice),
+      col<OtherBillRow>('Date', (d) => formatDate(d.date)),
+      col<OtherBillRow>('Name', (d) => d.name),
+      col<OtherBillRow>('Mobile', (d) => d.mobile),
+      col<OtherBillRow>('Remarks', (d) => d.remarks),
+      money<OtherBillRow>('Total', (d) => d.total),
+      money<OtherBillRow>('Cash', (d) => d.cash),
+      money<OtherBillRow>('Due', (d) => d.due),
+    ],
+    load: otherBills,
+  },
+  'item-wise-income': {
+    title: 'Item Wise Income Report',
+    description: 'Income tied to one item and client, between two dates',
+    dated: true,
+    columns: [
+      col<ItemWiseRow>('Invoice', (d) => d.invoice),
+      col<ItemWiseRow>('Date', (d) => formatDate(d.date)),
+      col<ItemWiseRow>('Client', (d) => d.clientName),
+      col<ItemWiseRow>('Item', (d) => d.itemName),
+      col<ItemWiseRow>('Mode', (d) => d.mode),
+      money<ItemWiseRow>('Amount', (d) => d.amount),
+      money<ItemWiseRow>('Discount', (d) => d.discount),
+      col<ItemWiseRow>('Remarks', (d) => d.remarks),
+    ],
+    load: (range) => itemWise('income', range),
+  },
+  'item-wise-expense': {
+    title: 'Item Wise Expense Report',
+    description: 'Expense tied to one item and client, between two dates',
+    dated: true,
+    columns: [
+      col<ItemWiseRow>('Invoice', (d) => d.invoice),
+      col<ItemWiseRow>('Date', (d) => formatDate(d.date)),
+      col<ItemWiseRow>('Client', (d) => d.clientName),
+      col<ItemWiseRow>('Item', (d) => d.itemName),
+      col<ItemWiseRow>('Mode', (d) => d.mode),
+      money<ItemWiseRow>('Amount', (d) => d.amount),
+      money<ItemWiseRow>('Discount', (d) => d.discount),
+      col<ItemWiseRow>('Remarks', (d) => d.remarks),
+    ],
+    load: (range) => itemWise('expense', range),
+  },
+  income: {
+    title: 'Income Report',
+    description: 'Income vouchers between two dates',
+    dated: true,
+    columns: [
+      col<VoucherRow>('Invoice', (d) => d.invoice),
+      col<VoucherRow>('Date', (d) => formatDate(d.date)),
+      col<VoucherRow>('Items', (d) => d.itemNames),
+      col<VoucherRow>('Pay Type', (d) => d.payType),
+      col<VoucherRow>('Note', (d) => d.note),
+      money<VoucherRow>('Total', (d) => d.total),
+    ],
+    load: (range) => vouchers('income', range),
+  },
+  expense: {
+    title: 'Expense Report',
+    description: 'Expense vouchers between two dates',
+    dated: true,
+    columns: [
+      col<VoucherRow>('Invoice', (d) => d.invoice),
+      col<VoucherRow>('Date', (d) => formatDate(d.date)),
+      col<VoucherRow>('Items', (d) => d.itemNames),
+      col<VoucherRow>('Pay Type', (d) => d.payType),
+      col<VoucherRow>('Note', (d) => d.note),
+      money<VoucherRow>('Total', (d) => d.total),
+    ],
+    load: (range) => vouchers('expense', range),
+  },
+  quotation: {
+    title: 'Quotation Report',
+    description: 'Quotations given between two dates',
+    dated: true,
+    columns: [
+      col<UtilityDocRow>('Invoice', (d) => d.invoice),
+      col<UtilityDocRow>('Date', (d) => formatDate(d.date)),
+      col<UtilityDocRow>('Client', (d) => d.clientName),
+      col<UtilityDocRow>('Mobile', (d) => d.mobile),
+      count<UtilityDocRow>('Qty', (d) => d.totalQty, false),
+      money<UtilityDocRow>('Total', (d) => d.total),
+      money<UtilityDocRow>('Net', (d) => d.net),
+      money<UtilityDocRow>('Due', (d) => d.due),
+    ],
+    load: (range) => utilityDocs('quotation', range),
+  },
+  chalan: {
+    title: 'Chalan Report',
+    description: 'Delivery chalans between two dates',
+    dated: true,
+    columns: [
+      col<UtilityDocRow>('Invoice', (d) => d.invoice),
+      col<UtilityDocRow>('Date', (d) => formatDate(d.date)),
+      col<UtilityDocRow>('Client', (d) => d.clientName),
+      col<UtilityDocRow>('Mobile', (d) => d.mobile),
+      count<UtilityDocRow>('Qty', (d) => d.totalQty, false),
+      money<UtilityDocRow>('Total', (d) => d.total),
+    ],
+    load: (range) => utilityDocs('chalan', range),
+  },
+  honorarium: {
+    title: 'Honorarium Report',
+    description: 'Honoraria paid to employees between two dates',
+    dated: true,
+    columns: [
+      col<HonorariumRow>('Invoice', (d) => d.invoice),
+      col<HonorariumRow>('Date', (d) => formatDate(d.date)),
+      col<HonorariumRow>('Employee', (d) => d.employeeName),
+      col<HonorariumRow>('Remarks', (d) => d.remarks),
+      money<HonorariumRow>('Total', (d) => d.total),
+    ],
+    load: honoraria,
+  },
+  'cash-transfer': {
+    title: 'Cash Transfer Report',
+    description: 'Cash moved between registers, between two dates',
+    dated: true,
+    columns: [
+      col<CashTransferRow>('Invoice', (d) => d.invoice),
+      col<CashTransferRow>('Date', (d) => formatDate(d.date)),
+      col<CashTransferRow>('From', (d) => d.fromBranch),
+      col<CashTransferRow>('To', (d) => d.toBranch),
+      money<CashTransferRow>('Amount', (d) => d.amount),
+    ],
+    load: cashTransfers,
   },
 };

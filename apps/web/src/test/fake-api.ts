@@ -43,6 +43,7 @@ import type {
   LabelDesignDto,
   NoteDto,
   OtherBillDto,
+  ClientMoneyDto,
   PendingCheckDto,
   ProductDto,
   ReminderDto,
@@ -75,6 +76,8 @@ export interface FakeApi {
   discounts: DiscountDto[];
   labelDesign: LabelDesignDto | null;
   shopVisits: ShopVisitDto[];
+  clientPayments: ClientMoneyDto[];
+  clientReceives: ClientMoneyDto[];
   notes: NoteDto[];
   tasks: TaskDto[];
   reminders: ReminderDto[];
@@ -172,7 +175,7 @@ export function installFakeApi(): FakeApi {
   })).reverse();
   products.find((p) => p.code === 'I2589418')!.imei = true;
   const api: FakeApi = {
-    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], tasks: [], reminders: [], tickets: [], stockAudits: [],
+    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], clientPayments: [], clientReceives: [], notes: [], tasks: [], reminders: [], tickets: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     projectSettings: {
       dealerMode: false, lossSales: false, changeActiveStatus: true, requireMobileNumber: false, smsAfterSave: false, autoFocusItemField: false,
@@ -355,6 +358,19 @@ export function installFakeApi(): FakeApi {
       }
       return json(200, api.labelDesign ?? { lines: { department: false, branch: true, name: true, price: true, footer: false }, fontSize: { department: 6, branch: 12, name: 12, price: 10, code: 8, footer: 10 }, branchName: 'Rahim Electronics' });
     }
+    // ---- client payments / receives ----
+    if ((m = path.match(/^\/(client-payments|client-receives)$/))) {
+      const list = m[1] === 'client-payments' ? api.clientPayments : api.clientReceives;
+      const prefix = m[1] === 'client-payments' ? 'CP' : 'CR';
+      if (method === 'GET') return json(200, page(list.slice().reverse(), q));
+      if (method === 'POST') {
+        const v = { payMode: 'Cash', discount: 0, remarks: '', sms: false, ...body, id: id('cm'), invoiceNo: `${prefix}-${month}.${list.length + 1}`, entry: 'Demo', createdAt: new Date().toISOString() } as unknown as ClientMoneyDto;
+        list.push(v);
+        return json(201, v);
+      }
+    }
+    if ((m = path.match(/^\/(client-payments|client-receives)\/next-invoice$/))) return json(200, { invoiceNo: `${m[1] === 'client-payments' ? 'CP' : 'CR'}-${month}.1` });
+
     // ---- shop visits ----
     if (path === '/shop-visits' && method === 'GET') return json(200, page([...api.shopVisits].reverse(), q));
     if (path === '/shop-visits' && method === 'POST') {

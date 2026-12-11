@@ -43,6 +43,7 @@ import type {
   OtherBillDto,
   PendingCheckDto,
   ProductDto,
+  ReminderDto,
   ShopVisitDto,
   StockAuditDto,
   TargetDto,
@@ -73,6 +74,7 @@ export interface FakeApi {
   shopVisits: ShopVisitDto[];
   notes: NoteDto[];
   tasks: TaskDto[];
+  reminders: ReminderDto[];
   stockAudits: StockAuditDto[];
   branchInfo: BranchInfoDto;
   banks: BankDto[];
@@ -164,7 +166,7 @@ export function installFakeApi(): FakeApi {
   })).reverse();
   products.find((p) => p.code === 'I2589418')!.imei = true;
   const api: FakeApi = {
-    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], tasks: [], stockAudits: [],
+    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], tasks: [], reminders: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
@@ -1072,6 +1074,32 @@ export function installFakeApi(): FakeApi {
       const today = new Date().toISOString().slice(0, 10);
       task.reminded = task.remindDate !== '' && task.remindDate <= today && !task.completed;
       return json(200, task);
+    }
+
+    // ---- reminders ----
+    const weekdayOf = (date: string) => {
+      const [y, mo, d] = date.split('-').map(Number);
+      return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(Date.UTC(y!, mo! - 1, d!)).getUTCDay()]!;
+    };
+    if (path === '/reminders' && method === 'GET') return json(200, page(api.reminders.slice().reverse(), q));
+    if (path === '/reminders' && method === 'POST') {
+      if (!String(body.remarks ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'remarks', message: 'Remarks is required' }]);
+      const reminder = {
+        reminderType: 'Once', type: '', name: '', mobile: '', address: '', amount: 0, finished: false,
+        ...body,
+        id: id('rem'), invoiceNo: `REM-${String(api.reminders.length + 1).padStart(5, '0')}`,
+        day: weekdayOf(String(body.date)),
+        entry: 'Demo', createdAt: new Date().toISOString(),
+      } as unknown as ReminderDto;
+      api.reminders.push(reminder);
+      return json(201, reminder);
+    }
+    if ((m = path.match(/^\/reminders\/([^/]+)$/)) && method === 'PATCH') {
+      const reminder = api.reminders.find((x) => x.id === m![1]);
+      if (!reminder) return err(404, 'not_found', 'Reminder not found');
+      Object.assign(reminder, body);
+      if (body.date !== undefined) reminder.day = weekdayOf(reminder.date);
+      return json(200, reminder);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

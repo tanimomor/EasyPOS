@@ -323,6 +323,10 @@ The `payroll` module, under `employee.read` / `employee.write` (a cashier has ne
 
 `tasks`, under `task.read` / `task.write` (a cashier has neither). The server numbers each task (`TASK-00001`), and resolves `assignedToName` from `assignedToId` (an employee) the same way Payroll resolves an employee's name — never trusted from the screen. `reminded` is not stored: it is worked out on every read, from whether `remindDate` has come and the task is not `completed` yet. `GET /tasks`, `POST /tasks`, `PATCH /tasks/:id` (searches the task number and name, filters by date). The screens are `/security/task` (entry) and `/security/task-list`.
 
+## Reminders API
+
+`reminders`, under `reminder.read` / `reminder.write` (a cashier has neither). The server numbers each reminder (`REM-00001`) and works out `day` — the weekday of `date` — on every read, from the calendar date itself, never a time zone. `GET /reminders`, `POST /reminders`, `PATCH /reminders/:id` (searches the invoice number, name and remarks, filters by date). The screens are `/security/reminder-entry` and `/security/reminder-list`.
+
 ## Pictures
 
 `POST /api/files/images` (`product.write`) takes one JPG, PNG or WEBP of up to 4 MB as the request body, checks the bytes really are a picture, saves it under `shops/<tenant>/` in Vercel Blob (`lib/storage.ts`) and returns its public address. An item keeps that address in `imageUrl`; the server accepts only an address in the shop's own folder, and deletes the old picture when an item's picture changes. The web app makes a picture smaller (800px) before sending it. A picture's address is public to whoever has it.

@@ -27,6 +27,8 @@ export const PERMISSIONS = [
   'note.write',
   'task.read',
   'task.write',
+  'reminder.read',
+  'reminder.write',
   'user.manage',
   'settings.read',
   'settings.write',

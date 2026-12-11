@@ -278,7 +278,7 @@ export const MENU: MenuSection[] = [
         [leaf('Help Center', '/security/help-center', 'built')],
         [n('Project Settings', '/security/project-settings')],
         [n('New Ticket', '/security/new-ticket'), n('View Ticket', '/security/view-ticket')],
-        [n('Add Reminder', '/security/reminder-entry'), n('Reminder List', '/security/reminder-list')],
+        [leaf('Add Reminder', '/security/reminder-entry', 'built'), leaf('Reminder List', '/security/reminder-list', 'built')],
         [n('Calculator', '/security/calculator')],
         [leaf('Sorol Note', '/security/sorol-note', 'built')],
         [leaf('Add Task', '/security/task', 'built'), leaf('Task List', '/security/task-list', 'built')],

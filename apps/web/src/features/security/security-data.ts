@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { onSessionEnd } from '@/shared/api/session';
 import { branchInfoApi } from './security-api';
 
-export { uploadLogo } from './security-api';
+export { uploadImage, uploadLogo } from './security-api';
 
 /** Branch Information: one row per shop, kept in `settings` under its own key. */
 export type Branch = BranchInfoDto;

@@ -7,7 +7,8 @@ export const branchInfoApi = {
   save: (input: UpdateBranchInfoDto) => http.put<BranchInfoDto>('/settings/branch-info', input),
 };
 
-export const uploadLogo = async (file: File) => (await http.upload<UploadedImageDto>('/files/images', await shrinkImage(file))).url;
+export const uploadImage = async (file: File) => (await http.upload<UploadedImageDto>('/files/images', await shrinkImage(file))).url;
+export const uploadLogo = uploadImage;
 
 export const accountSecurityApi = {
   changePassword: (input: ChangePasswordDto) => http.patch<void>('/auth/me/password', input),

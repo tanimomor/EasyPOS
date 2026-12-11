@@ -48,6 +48,7 @@ import type {
   StockAuditDto,
   TargetDto,
   TaskDto,
+  TicketDto,
   TransferDto,
   WarrantyDto,
   UtilityDocDto,
@@ -75,6 +76,7 @@ export interface FakeApi {
   notes: NoteDto[];
   tasks: TaskDto[];
   reminders: ReminderDto[];
+  tickets: TicketDto[];
   stockAudits: StockAuditDto[];
   branchInfo: BranchInfoDto;
   banks: BankDto[];
@@ -166,7 +168,7 @@ export function installFakeApi(): FakeApi {
   })).reverse();
   products.find((p) => p.code === 'I2589418')!.imei = true;
   const api: FakeApi = {
-    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], tasks: [], reminders: [], stockAudits: [],
+    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], tasks: [], reminders: [], tickets: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
@@ -1100,6 +1102,27 @@ export function installFakeApi(): FakeApi {
       Object.assign(reminder, body);
       if (body.date !== undefined) reminder.day = weekdayOf(reminder.date);
       return json(200, reminder);
+    }
+
+    // ---- tickets ----
+    if (path === '/tickets' && method === 'GET') return json(200, page(api.tickets.slice().reverse(), q));
+    if (path === '/tickets' && method === 'POST') {
+      if (!String(body.subject ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'subject', message: 'Subject is required' }]);
+      if (!String(body.description ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'description', message: 'Description is required' }]);
+      const ticket = {
+        category: 'Other', attachments: [], status: 'Open', replied: false,
+        ...body,
+        id: id('tk'), ticketId: `TI-${String(api.tickets.length + 1).padStart(5, '0')}`,
+        entry: 'Demo', createdAt: new Date().toISOString(),
+      } as unknown as TicketDto;
+      api.tickets.push(ticket);
+      return json(201, ticket);
+    }
+    if ((m = path.match(/^\/tickets\/([^/]+)$/)) && method === 'PATCH') {
+      const ticket = api.tickets.find((x) => x.id === m![1]);
+      if (!ticket) return err(404, 'not_found', 'Ticket not found');
+      Object.assign(ticket, body);
+      return json(200, ticket);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

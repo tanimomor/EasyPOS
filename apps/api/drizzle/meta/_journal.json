@@ -211,6 +211,13 @@
       "when": 1796951337424,
       "tag": "0029_red_shaman",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796952663673,
+      "tag": "0030_neat_lake",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ export * from './notes/note.dto';
 export * from './reminders/reminder.dto';
 export * from './shop-visits/shop-visit.dto';
 export * from './tasks/task.dto';
+export * from './tickets/ticket.dto';
 export * from './stock-audits/stock-audit.dto';
 export * from './banks/bank.dto';
 export * from './checks/check.dto';

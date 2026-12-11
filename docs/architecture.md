@@ -327,6 +327,10 @@ The `payroll` module, under `employee.read` / `employee.write` (a cashier has ne
 
 `reminders`, under `reminder.read` / `reminder.write` (a cashier has neither). The server numbers each reminder (`REM-00001`) and works out `day` — the weekday of `date` — on every read, from the calendar date itself, never a time zone. `GET /reminders`, `POST /reminders`, `PATCH /reminders/:id` (searches the invoice number, name and remarks, filters by date). The screens are `/security/reminder-entry` and `/security/reminder-list`.
 
+## Tickets API
+
+`tickets`, under `ticket.read` / `ticket.write` (a cashier has neither). A support ticket: `category`, `subject`, `description`, up to 5 `attachments` (picture URLs already uploaded through `POST /files/images`), a `status` (`Open`/`Closed`) and a `replied` flag staff set by hand — there is no reply thread or notification engine here. The server numbers each ticket (`TI-00001`). `GET /tickets`, `POST /tickets`, `PATCH /tickets/:id` (searches the ticket id, subject and description). The screens are `/security/new-ticket` and `/security/view-ticket`.
+
 ## Pictures
 
 `POST /api/files/images` (`product.write`) takes one JPG, PNG or WEBP of up to 4 MB as the request body, checks the bytes really are a picture, saves it under `shops/<tenant>/` in Vercel Blob (`lib/storage.ts`) and returns its public address. An item keeps that address in `imageUrl`; the server accepts only an address in the shop's own folder, and deletes the old picture when an item's picture changes. The web app makes a picture smaller (800px) before sending it. A picture's address is public to whoever has it.

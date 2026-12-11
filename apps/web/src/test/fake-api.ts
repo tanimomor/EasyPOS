@@ -46,6 +46,7 @@ import type {
   ShopVisitDto,
   StockAuditDto,
   TargetDto,
+  TaskDto,
   TransferDto,
   WarrantyDto,
   UtilityDocDto,
@@ -71,6 +72,7 @@ export interface FakeApi {
   labelDesign: LabelDesignDto | null;
   shopVisits: ShopVisitDto[];
   notes: NoteDto[];
+  tasks: TaskDto[];
   stockAudits: StockAuditDto[];
   branchInfo: BranchInfoDto;
   banks: BankDto[];
@@ -162,7 +164,7 @@ export function installFakeApi(): FakeApi {
   })).reverse();
   products.find((p) => p.code === 'I2589418')!.imei = true;
   const api: FakeApi = {
-    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], stockAudits: [],
+    groups, products, changes: [], transfers: [], imeis: [], discounts: [], labelDesign: null, shopVisits: [], notes: [], tasks: [], stockAudits: [],
     branchInfo: { branchId: 'SH-RAHIM-STORE', name: 'Rahim Electronics', mobile: '', address: '', logoUrl: '' },
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
@@ -1043,6 +1045,34 @@ export function installFakeApi(): FakeApi {
     }
 
     if (path === '/sr-commissions' && method === 'GET') return json(200, page(api.srCommissions.slice().reverse(), q));
+
+    // ---- tasks ----
+    if (path === '/tasks' && method === 'GET') return json(200, page(api.tasks.slice().reverse(), q));
+    if (path === '/tasks' && method === 'POST') {
+      if (!String(body.title ?? '').trim()) return err(400, 'validation_error', 'Some fields are not valid', [{ path: 'title', message: 'Task Name is required' }]);
+      const today = new Date().toISOString().slice(0, 10);
+      const remindDate = String(body.remindDate ?? '');
+      const completed = Boolean(body.completed);
+      const task = {
+        remindDate: '', description: '', priority: 'Normal', status: 'Pending', completed: false, assignedToId: null,
+        ...body,
+        id: id('tsk'), taskNo: `TASK-${String(api.tasks.length + 1).padStart(5, '0')}`,
+        assignedToName: employeeOf(body.assignedToId)?.name ?? '',
+        reminded: remindDate !== '' && remindDate <= today && !completed,
+        entry: 'Demo', createdAt: new Date().toISOString(),
+      } as unknown as TaskDto;
+      api.tasks.push(task);
+      return json(201, task);
+    }
+    if ((m = path.match(/^\/tasks\/([^/]+)$/)) && method === 'PATCH') {
+      const task = api.tasks.find((x) => x.id === m![1]);
+      if (!task) return err(404, 'not_found', 'Task not found');
+      Object.assign(task, body);
+      if (body.assignedToId !== undefined) task.assignedToName = employeeOf(body.assignedToId)?.name ?? '';
+      const today = new Date().toISOString().slice(0, 10);
+      task.reminded = task.remindDate !== '' && task.remindDate <= today && !task.completed;
+      return json(200, task);
+    }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });
     const traded = api.trade.handle(method, path, q, body);

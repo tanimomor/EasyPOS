@@ -281,7 +281,7 @@ export const MENU: MenuSection[] = [
         [n('Add Reminder', '/security/reminder-entry'), n('Reminder List', '/security/reminder-list')],
         [n('Calculator', '/security/calculator')],
         [leaf('Sorol Note', '/security/sorol-note', 'built')],
-        [n('Add Task', '/security/task'), n('Task List', '/security/task-list')],
+        [leaf('Add Task', '/security/task', 'built'), leaf('Task List', '/security/task-list', 'built')],
       ]),
       group('sms', 'SMS', MessageSquare, [
         [

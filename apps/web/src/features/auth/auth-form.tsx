@@ -8,7 +8,7 @@ export function AuthFrame({ title, intro, children, footer }: { title: string; i
       <section className="card auth__card">
         <div className="auth__brand">
           <BrandMark />
-          <span className="brand__name">Posmo</span>
+          <span className="brand__name">Mozaic ERP</span>
         </div>
         <h1>{title}</h1>
         <p className="muted">{intro}</p>

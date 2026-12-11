@@ -71,7 +71,7 @@ export function Sidebar({ open }: { open: boolean }) {
     <nav className={cx('sidebar', open && 'sidebar--open')} aria-label="Main">
       <div className="brand">
         <BrandMark />
-        <span className="brand__name">Posmo</span>
+        <span className="brand__name">Mozaic ERP</span>
       </div>
       {MENU.map((section) => (
         <div key={section.heading} className="nav__section">

@@ -16,6 +16,7 @@ export * from '../modules/sales/sale.schema';
 export * from '../modules/employees/employee.schema';
 export * from '../modules/client-money/client-money.schema';
 export * from '../modules/notes/note.schema';
+export * from '../modules/software-updates/software-update.schema';
 export * from '../modules/reminders/reminder.schema';
 export * from '../modules/shop-visits/shop-visit.schema';
 export * from '../modules/tickets/ticket.schema';

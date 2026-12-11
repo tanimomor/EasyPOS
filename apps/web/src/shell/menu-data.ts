@@ -293,7 +293,7 @@ export const MENU: MenuSection[] = [
           n('SMS Purchase History', '/security/sms-history'),
         ],
       ]),
-      group('updates', 'Software Updates', Bell, [[n('All Updates', '/security/updates')]]),
+      group('updates', 'Software Updates', Bell, [[leaf('All Updates', '/security/updates', 'built')]]),
     ],
   },
   { heading: 'Reports', groups: [{ id: 'reports', label: 'Reports', icon: ChartLine, blocks: [[leaf('All Reports Overview', '/reports', 'built')]] }] },

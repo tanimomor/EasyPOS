@@ -417,3 +417,8 @@ The integration tests use the `easypos_test` database from `docker-compose.yml` 
 - `GET/PUT /settings/project-settings` reads and saves one JSON document, kept like Branch Information and the label design: a row in the generic `settings` table under its own key, so no migration was needed. `GET` needs `settings.read`, `PUT` needs `settings.write` (owner only — a manager may view but not change it).
 - The DTO (`ProjectSettingsDto`, in `packages/shared`) covers only what the reference design's General tab shows: the System Behaviour toggles and the Working Hours pair. Nothing reads these flags yet to change its own behaviour; the screen just saves and shows them, the same scope decision already made for Mobile Banking's settings.
 - The other six tabs shown in the design (Tracking, Pricing & Paper, Invoice Display, Banner & Note, Auto Coupon, Language) have no reference image yet; their buttons are visible but only show a "not in the design" toast, like the topbar's own unspecified drop-downs.
+
+## Software Updates
+
+- `GET /software-updates` lists release notes; `GET /software-updates/summary` gives the total/read/unread counts; `POST /software-updates/:id/read` and `POST /software-updates/read-all` mark them read. Every signed-in person may use all four, whatever their role — it is informational, not shop data.
+- The notes themselves (`software_updates`) are one global table, the same for every shop, seeded once by a migration (`drizzle/0031_silky_blue_marvel.sql`) from this project's own real commit history, not invented sample text. Whether a shop has read an entry is kept, like Project Settings, as one row in `settings` under its own key (`software-update-reads`) — no second per-tenant table was needed for a single growing list of numbers.

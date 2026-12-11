@@ -33,6 +33,7 @@ import type {
   ImeiDto,
   InstallmentDto,
   ProjectSettingsDto,
+  SoftwareUpdateDto,
   ItemGroupDto,
   MbEntryDto,
   MbPersonDto,
@@ -81,6 +82,7 @@ export interface FakeApi {
   stockAudits: StockAuditDto[];
   branchInfo: BranchInfoDto;
   projectSettings: ProjectSettingsDto;
+  softwareUpdates: SoftwareUpdateDto[];
   banks: BankDto[];
   bankEntries: BankEntryDto[];
   pendingChecks: PendingCheckDto[];
@@ -178,6 +180,10 @@ export function installFakeApi(): FakeApi {
       salesReturnInSales: true, itemImageOnSalesEntry: true, itemQuantityAutoSumOff: false, expenseGroupShowInExpense: false,
       trackWorkOutsideWorkingHours: true, openingTime: '10:00 AM', closingTime: '08:00 PM',
     },
+    softwareUpdates: [
+      { id: 'su1', number: 1, priority: 'High', title: 'Items, Clients, Purchase and Sales', body: 'The first screens.', read: false, publishedAt: '2026-12-07T18:06:25.000Z' },
+      { id: 'su2', number: 2, priority: 'Normal', title: 'Dashboard and reports', body: 'A Dashboard and ten reports.', read: false, publishedAt: '2026-12-07T22:00:14.000Z' },
+    ],
     banks: [], bankEntries: [], pendingChecks: [], checkEntries: [], assets: [], assetMaintenance: [], assetDisposals: [],
     accountItems: [], vouchers: [], itemWise: [], otherBills: [], cashTransfers: [], cashAdjustments: [], utilityDocs: [], coupons: [], giftCards: [], targets: [], installments: [], warranties: [], billItems: [], billings: [], billSettings: [], vehicles: [], drivers: [], vehicleCollections: [], vehicleExpenses: [], vehicleDowntimes: [],
     mbServices: [], mbEntries: [], mbPeople: [], mbSettings: { handCashOpening: 0, handCashDate: '' },
@@ -1140,6 +1146,23 @@ export function installFakeApi(): FakeApi {
       if (!ticket) return err(404, 'not_found', 'Ticket not found');
       Object.assign(ticket, body);
       return json(200, ticket);
+    }
+
+    // ---- software updates ----
+    if (path === '/software-updates' && method === 'GET') return json(200, api.softwareUpdates.slice().sort((a, b) => b.number - a.number));
+    if (path === '/software-updates/summary' && method === 'GET') {
+      const read = api.softwareUpdates.filter((u) => u.read).length;
+      return json(200, { total: api.softwareUpdates.length, read, unread: api.softwareUpdates.length - read });
+    }
+    if ((m = path.match(/^\/software-updates\/([^/]+)\/read$/)) && method === 'POST') {
+      const update = api.softwareUpdates.find((u) => u.id === m![1]);
+      if (!update) return err(404, 'not_found', 'Software update not found');
+      update.read = true;
+      return json(204, null);
+    }
+    if (path === '/software-updates/read-all' && method === 'POST') {
+      api.softwareUpdates.forEach((u) => (u.read = true));
+      return json(204, null);
     }
 
     if (path === '/files/images') return json(201, { url: `https://test.public.blob.vercel-storage.com/shops/t1/${n++}.png` });

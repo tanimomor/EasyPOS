@@ -5,6 +5,7 @@ import { HelpCenterPage } from './pages/help-center.page';
 import { NotesPage } from './pages/notes.page';
 import { ProjectSettingsPage } from './pages/project-settings.page';
 import { ReminderListPage, ReminderPage } from './pages/reminder.pages';
+import { SoftwareUpdatesPage } from './pages/software-updates.page';
 import { TaskListPage, TaskPage } from './pages/task.pages';
 import { TicketListPage, TicketPage } from './pages/ticket.pages';
 
@@ -22,6 +23,7 @@ export const SecurityRoutes = () => (
     <Route path="/security/view-ticket" element={<TicketListPage />} />
     <Route path="/security/help-center" element={<HelpCenterPage />} />
     <Route path="/security/project-settings" element={<ProjectSettingsPage />} />
+    <Route path="/security/updates" element={<SoftwareUpdatesPage />} />
     {/* The Menu Dashboard lists Installment under Security; the screens are in Others. */}
     <Route path="/security/installment-entry" element={<Navigate to="/others/installment" replace />} />
     <Route path="/security/installment-list" element={<Navigate to="/others/installment-list" replace />} />

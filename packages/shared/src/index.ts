@@ -39,3 +39,4 @@ export * from './vehicles/vehicle.dto';
 export * from './mobile-banking/mobile-banking.dto';
 export * from './cylinders/cylinder.dto';
 export * from './payroll/payroll.dto';
+export * from './software-updates/software-update.dto';

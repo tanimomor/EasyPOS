@@ -1,8 +1,8 @@
-import type { BranchInfoDto, ProjectSettingsDto, UpdateBranchInfoDto } from '@easypos/shared';
+import type { BranchInfoDto, ProjectSettingsDto, SoftwareUpdateDto, UpdateBranchInfoDto } from '@easypos/shared';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { onSessionEnd } from '@/shared/api/session';
-import { branchInfoApi, projectSettingsApi } from './security-api';
+import { branchInfoApi, projectSettingsApi, softwareUpdatesApi } from './security-api';
 
 export { uploadImage, uploadLogo } from './security-api';
 
@@ -86,4 +86,49 @@ export function useProjectSettings() {
     if (status === 'idle') void load();
   }, [status, load]);
   return { settings, status, save };
+}
+
+/** Software Updates: the shop's own release notes feed, with per-shop read state. */
+export type SoftwareUpdate = SoftwareUpdateDto;
+
+interface SoftwareUpdatesState {
+  updates: SoftwareUpdate[] | null;
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  load: () => Promise<void>;
+  markRead: (id: string) => Promise<void>;
+  markAllRead: () => Promise<void>;
+}
+
+export const useSoftwareUpdatesStore = create<SoftwareUpdatesState>((set, get) => ({
+  updates: null,
+  status: 'idle',
+  load: async () => {
+    if (get().status === 'loading') return;
+    set({ status: 'loading' });
+    try {
+      set({ updates: await softwareUpdatesApi.list(), status: 'ready' });
+    } catch {
+      set({ status: 'error' });
+    }
+  },
+  markRead: async (id) => {
+    await softwareUpdatesApi.markRead(id);
+    set({ updates: (get().updates ?? []).map((u) => (u.id === id ? { ...u, read: true } : u)) });
+  },
+  markAllRead: async () => {
+    await softwareUpdatesApi.markAllRead();
+    set({ updates: (get().updates ?? []).map((u) => ({ ...u, read: true })) });
+  },
+}));
+
+export const resetSoftwareUpdatesStore = () => useSoftwareUpdatesStore.setState({ updates: null, status: 'idle' });
+onSessionEnd(resetSoftwareUpdatesStore);
+
+/** The update feed, loading it the first time a screen asks. */
+export function useSoftwareUpdates() {
+  const { updates, status, load, markRead, markAllRead } = useSoftwareUpdatesStore();
+  useEffect(() => {
+    if (status === 'idle') void load();
+  }, [status, load]);
+  return { updates, status, markRead, markAllRead };
 }

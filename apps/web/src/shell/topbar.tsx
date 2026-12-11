@@ -1,7 +1,8 @@
-import { Bell, ChevronDown, ChevronsLeft, ChevronsRight, CircleHelp, Languages, LogOut, Mail, Monitor, Plus, ReceiptText, Search } from 'lucide-react';
+import { Bell, Calculator, ChevronDown, ChevronsLeft, ChevronsRight, CircleHelp, Languages, LogOut, Mail, Monitor, Plus, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/auth-store';
 import { ButtonLink, Button } from '@/shared/ui/button';
+import { useCalculator } from '@/shared/ui/calculator-store';
 import { notInDesign } from '@/shared/ui/toast';
 
 interface TopbarProps {
@@ -23,6 +24,7 @@ export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
   const navigate = useNavigate();
   const shop = useAuth((s) => s.tenant?.name) ?? 'My shop';
   const signOut = useAuth((s) => s.signOut);
+  const toggleCalculator = useCalculator((s) => s.toggle);
   return (
     <header className="topbar">
       <button type="button" className="topbar__collapse" aria-label={sidebarOpen ? 'Close the menu' : 'Open the menu'} onClick={onToggleSidebar}>
@@ -46,7 +48,7 @@ export function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
         <ButtonLink variant="dark" small icon={<Monitor size={15} aria-hidden="true" />} to="/sales/pos">
           POS
         </ButtonLink>
-        <Button variant="dark" small icon={<ReceiptText size={15} aria-hidden="true" />} aria-label="Quick receipt" onClick={() => notInDesign('Quick receipt')} />
+        <Button variant="dark" small icon={<Calculator size={15} aria-hidden="true" />} aria-label="Calculator" onClick={toggleCalculator} />
         <ButtonLink variant="violet" small to="/reports">
           Reports
         </ButtonLink>

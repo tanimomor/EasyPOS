@@ -2,7 +2,20 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cx } from '@/shared/lib/cx';
+import { useCalculator } from '@/shared/ui/calculator-store';
 import { MENU, type MenuGroup } from './menu-data';
+
+/** This one leaf has no screen of its own: it opens the floating calculator instead of navigating. */
+const CALCULATOR_PATH = '/security/calculator';
+
+function CalculatorLeaf({ label }: { label: string }) {
+  const toggle = useCalculator((s) => s.toggle);
+  return (
+    <button type="button" className="nav__leaf" style={{ width: '100%', border: 0, background: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer' }} onClick={toggle}>
+      {label}
+    </button>
+  );
+}
 
 function Group({ group, openByDefault }: { group: MenuGroup; openByDefault: boolean }) {
   const [open, setOpen] = useState(openByDefault);
@@ -33,9 +46,13 @@ function Group({ group, openByDefault }: { group: MenuGroup; openByDefault: bool
               <ul>
                 {block.map((leaf) => (
                   <li key={leaf.path}>
-                    <NavLink to={leaf.path} end className={({ isActive }) => cx('nav__leaf', isActive && 'nav__leaf--active')}>
-                      {leaf.label}
-                    </NavLink>
+                    {leaf.path === CALCULATOR_PATH ? (
+                      <CalculatorLeaf label={leaf.label} />
+                    ) : (
+                      <NavLink to={leaf.path} end className={({ isActive }) => cx('nav__leaf', isActive && 'nav__leaf--active')}>
+                        {leaf.label}
+                      </NavLink>
+                    )}
                   </li>
                 ))}
               </ul>
